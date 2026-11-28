@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "はじめてのなべアドオン",
+    "description": "/function nabe/hello でなべがあいさつするよ",
+    "uuid": "096ce322-27e6-4345-8bac-ad50432c1aac",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "0fba19b9-440e-464e-bd4c-86ef8874fd6c",
+      "version": [1, 0, 0]
+    }
+  ]
+}
