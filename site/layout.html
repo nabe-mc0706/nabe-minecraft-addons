@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-audience="{{MODE}}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light">
@@ -9,16 +9,18 @@
 <meta property="og:title" content="{{TITLE}}"><meta property="og:description" content="{{DESCRIPTION}}">
 <meta property="og:url" content="{{CANONICAL}}"><meta property="og:site_name" content="{{SITE_NAME}}">
 <meta property="og:image" content="{{SOCIAL_IMAGE}}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{{ROOT}}frame-mark.svg"><link rel="stylesheet" href="{{ROOT}}style.css">{{HEAD_EXTRA}}
+<link rel="icon" href="{{ASSETS}}frame-mark.svg"><link rel="stylesheet" href="{{ASSETS}}style.css">{{HEAD_EXTRA}}
 <script type="application/ld+json">{{JSONLD}}</script>
+<script src="{{ASSETS}}audience.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#content">本文へ</a>
-<header class="mast"><div class="mast-inner"><a class="brand" href="{{ROOT}}index.html"><img src="{{ROOT}}frame-mark.svg" width="54" height="54" alt=""><span>なべのアドオン集<small>マイクラ統合版のアドオン配布</small></span></a>
-<nav aria-label="サイト案内"><a href="{{ROOT}}index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8 M5 10v11h5v-7h4v7h5V10"/></svg>ホーム</a>
-<a href="{{ROOT}}index.html#list"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v10"/></svg>アドオン一覧</a>
-<a href="{{ROOT}}install/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4q5-2 10 2 5-4 10-2v15q-5-2-10 2-5-4-10-2z M12 6v15"/></svg>ダウンロード手順</a>
-<a href="{{ROOT}}index.html#about"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0z M12 11v6 M12 7v1"/></svg>このサイトについて</a></nav></div></header>
+<a class="skip" href="#content">{{SKIP}}</a>
+<header class="mast"><div class="mast-inner"><a class="brand" href="{{ROOT}}index.html"><img src="{{ASSETS}}frame-mark.svg" width="54" height="54" alt=""><span>{{BRAND}}<small>{{SUBTITLE}}</small></span></a>
+<nav aria-label="{{SITE_NAV}}"><a href="{{ROOT}}index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8 M5 10v11h5v-7h4v7h5V10"/></svg>{{HOME}}</a>
+<a href="{{ROOT}}index.html#list"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v10"/></svg>{{CATALOGUE}}</a>
+<a href="{{ROOT}}install/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4q5-2 10 2 5-4 10-2v15q-5-2-10 2-5-4-10-2z M12 6v15"/></svg>{{HOW}}</a>
+<a href="{{ROOT}}index.html#about"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0z M12 11v6 M12 7v1"/></svg>{{ABOUT}}</a></nav></div></header>
+<div class="reading-band"><div class="shell reading-inner"><span>{{READ_AS}}</span><nav aria-label="{{READ_AS}}"><a data-edition="staff" href="{{STAFF_LINK}}" {{STAFF_ACTIVE}}>社員向け</a><a data-edition="kids" href="{{KIDS_LINK}}" {{KIDS_ACTIVE}}>こどもむけ（ひらがな）</a></nav></div></div>
 <main id="content">{{BODY}}</main>
-<footer class="site-foot"><div><a class="brand" href="{{ROOT}}index.html"><img src="{{ROOT}}frame-mark.svg" width="31" height="31" alt="">{{SITE_NAME}}</a><a href="https://github.com/nabe-mc0706/nabe-minecraft-addons">GitHub で見る ↗</a></div><p>なべがつくった、マインクラフト統合版のファンサイトです。</p><small>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</small></footer>
+<footer class="site-foot"><div><a class="brand" href="{{ROOT}}index.html"><img src="{{ASSETS}}frame-mark.svg" width="31" height="31" alt="">{{BRAND}}</a><a href="https://github.com/nabe-mc0706/nabe-minecraft-addons">{{GITHUB}} ↗</a></div><p>{{FOOT}}</p><small>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</small></footer>
 </body></html>
