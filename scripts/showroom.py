@@ -13,42 +13,50 @@ def download(addon, prefix=''):
 
 def catalogue_card(a):
     link = f'addons/{e(a["id"])}/'
-    return f'''<a class="addon-card" href="{link}"><img src="{link}icon.png" width="110" height="110" loading="lazy" alt=""><div>
-<span class="tagline">{e("・".join(a["tags"]))}</span><h3>{e(a["name"])} <span aria-hidden="true">›</span></h3><p>{e(a["description"])}</p></div></a>'''
+    gallery = a["gallery"]
+    if a["id"] == FRAME:
+        gallery = sorted(gallery, key=lambda shot: shot["file"] != "torch.webp")
+    options = []
+    for i, shot in enumerate(gallery):
+        title = e(shot["title"])
+        src = link + "images/" + e(shot["file"])
+        options.append(f'<button type="button" aria-pressed="{str(i == 0).lower()}" aria-label="{title}を表示" data-image="{src}" data-alt="{e(shot["alt"])}" data-caption="{title}"><img src="{src}" width="80" height="60" alt=""></button>')
+    first = gallery[0] if gallery else {"alt": a["name"], "title": ""}
+    cover = link + ("images/" + e(first["file"]) if gallery else "icon.png")
+    subtitle = " ・ ".join(e(tag) for tag in a["tags"])
+    tech = f'<a class="outline" href="{link}tech/">{BOOK} 技術的な詳細</a>' if a["id"] == FRAME else ""
+    source = f'<a href="{link}source/">ソースコード全文 <b aria-hidden="true">↗</b></a>' if a["id"] == FRAME else ""
+    return f'''<article class="addon-card" data-search="{e(a['name'] + ' ' + ' '.join(a['tags']) + ' ' + a['description'] + ' ' + ' '.join(g['title'] for g in gallery))}">
+<div class="showcase" data-gallery><figure class="stage-photo"><img src="{cover}" alt="{e(first["alt"])}" width="960" height="720"><figcaption class="shot-label" aria-live="polite">{e(first["title"])}</figcaption></figure>
+<div class="pick-strip" role="group" aria-label="作例を切り替える">{''.join(options)}</div></div>
+<div class="card-copy"><span class="tagline">{subtitle}</span><h3><a href="{link}">{e(a["name"])}</a></h3><p>{e(a["description"])}</p>
+<div class="specs"><span>統合版 {e(a["minecraft"])}</span><span>バージョン {e(a["version"])}</span></div>
+<div class="actions">{download(a)}{tech}</div><div class="card-links"><a href="{link}">作例とあそび方 <b aria-hidden="true">→</b></a>{source}</div></div></article>'''
 
 
 def paths(prefix):
     return f'''<section class="study"><div class="shell section"><h2 class="s-title">つくるしくみをのぞく</h2><div class="paths">
-<a class="path" href="{prefix}tech/">{BOOK}<span><strong>図でわかる技術解説</strong><small>統合版とJava版のちがいと、重ね置きの工夫</small></span><i aria-hidden="true">→</i></a>
-<a class="path" href="{prefix}source/">{CODE}<span><strong>ソースコードを読む</strong><small>配布パックの全ファイルを開いて調べる</small></span><i aria-hidden="true">→</i></a></div></div></section>'''
+<a class="path" href="{prefix}tech/">{BOOK}<span><strong>図でわかる技術解説</strong><small>統合版とJava版のちがいと、重ね置きの工夫</small></span>→</a>
+<a class="path" href="{prefix}source/">{CODE}<span><strong>ソースコードを読む</strong><small>配布パックの全ファイルを開いて調べる</small></span>→</a></div></div></section>'''
 
 
 def front_page(addons, cards, site_name):
-    a = next((v for v in addons if v['id'] == FRAME), None)
-    intro = f'<header class="shell section"><h1>{e(site_name)}</h1></header>'
-    learning = ''
-    if a:
-        link = f'addons/{FRAME}/'
-        gallery = a['gallery']
-        buttons = []
-        for i, shot in enumerate(gallery):
-            title = e(shot['title'])
-            img = link + 'images/' + e(shot['file'])
-            button_label = ('タンス', '松明', 'ペーパー', 'タオル')[i] if i < 4 else title
-            buttons.append(f'<button type="button" aria-pressed="{str(i == 0).lower()}" aria-label="{title}を表示" data-image="{img}" data-alt="{e(shot["alt"])}" data-caption="{title}"><img src="{img}" width="33" height="30" alt="">{button_label}</button>')
-        intro = f'''<section class="hero-zone"><div class="shell hero-inner"><div class="front-copy">
-<div class="product-label">マイクラ統合版 ／ 重ね置き額縁</div><h1>かさねて、<br><span>家具をつくろう。</span></h1>
-<p>このタンスの取っ手、じつは石のハーフブロック。<br>かんばんと<ruby>額縁<rt>がくぶち</rt></ruby>を重ねて、きみの部屋をつくってみよう。</p>
-<div class="actions">{download(a)}<a class="text-link" href="{link}">あそび方を見る →</a></div><span class="meta-line">バージョン {e(a["version"])}　·　統合版 {e(a["minecraft"])}</span></div>
-<div class="showcase" data-gallery><figure class="stage-photo"><img src="{link}{e(a["hero"])}" alt="{e(gallery[0]["alt"])}" fetchpriority="high" width="1380" height="1035"><figcaption class="shot-label" aria-live="polite">{e(gallery[0]["title"])}</figcaption></figure>
-<div class="pick-strip" role="group" aria-label="作例を切り替える">{"".join(buttons)}</div></div></div></section><script src="gallery.js" defer></script>'''
-        learning = paths(link)
-    how = '''<section class="shell section" id="how"><h2 class="s-title">アドオンの入れ方</h2><ol class="how-steps">
-<li><strong>ファイルを保存する</strong><p>あそびたいアドオンの「無料でダウンロード」を押そう。</p></li>
-<li><strong>マイクラで開く</strong><p>保存した .mcaddon を開こう。アプリを選ぶ画面が出たら Minecraft を選んでね。</p></li>
-<li><strong>ワールドで使う</strong><p>ワールドの設定でパックを有効にしよう。必要な設定はそれぞれの「あそび方」で確認できるよ。</p></li></ol>
-<p class="support">外部ファイルを開ける統合版向けです。iPhone・iPad は「ファイル」アプリから開けます。</p></section>'''
-    return intro + '<section id="list" class="shell section"><h2 class="s-title s-head">アドオン一覧</h2><div class="catalog">' + ''.join(cards) + '</div></section>' + learning + how
+    count = len(cards)
+    cube = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5v10l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v10"/></svg>'
+    return f'''<section class="hero-zone"><div class="hero-photo" role="img" aria-label="マイクラの額縁で作った家具"></div><div class="shell hero-inner">
+<div class="product-label">マインクラフト 統合版</div><h1>なべのアドオン<span>集</span></h1>
+<p>いつものブロックで、なにをつくろう？</p></div></section>
+<div class="shell"><div class="tools-row"><a class="guide-button" href="install/">{BOOK}ダウンロード手順 <b aria-hidden="true">›</b></a>
+<p>はじめての人も<br>ここからはじめよう。</p>
+<label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="アドオンを検索…" aria-label="アドオンを検索"></label></div>
+<section id="list" class="catalogue"><div class="catalog-title">{cube}<h2>公開中のアドオン</h2><i></i><span class="count" aria-live="polite">全 {count} 件</span></div>
+<div class="catalog">{''.join(cards)}</div><p class="no-match" hidden>見つかりませんでした。<button type="button">すべて表示する</button></p></section></div>
+<section class="install" id="how"><div class="shell section"><h2 class="s-title">ダウンロード手順</h2><ol class="how-steps">
+<li><strong>ファイルを保存する</strong><p>「無料でダウンロード」を押そう。</p></li>
+<li><strong>マイクラで開く</strong><p>保存した .mcaddon を開こう。iPhone・iPad は「ファイル」アプリから開けるよ。</p></li>
+<li><strong>ワールドで使う</strong><p>ワールドの設定で、額縁のビヘイビアパックとリソースパックを有効にしよう。</p></li></ol><a class="guide-button" href="install/">写真で手順をひとつずつ見る　›</a></div></section>
+<section id="about" class="shell section about"><h2 class="s-title">このサイトについて</h2><p>なべが作ったマイクラ統合版のアドオンを無料で配っています。遊んでいて「どうやってできているの？」と思ったら、作例のとなりにある「技術的な詳細」を開いてみてね。</p></section>
+<script src="gallery.js" defer></script>'''
 
 
 def addon_page(a):
@@ -62,7 +70,7 @@ def addon_page(a):
     exp = ' ・ 実験的機能をオンにしてください' if a['experimental'] else ''
     body = f'''<div class="shell"><nav class="crumb" aria-label="現在地"><a href="../../">アドオン一覧</a>　/　{name}</nav>
 <header class="detail-lead {'' if frame else 'sample-lead'}"><div><div class="product-label">マイクラ統合版</div><h1>{name}</h1><p>{text}</p>
-<div class="actions">{download(a, '../../')}<a class="text-link" href="../../#how">入れ方を見る →</a></div>
+<div class="actions">{download(a, '../../')}<a class="text-link" href="../../install/">入れ方を見る →</a></div>
 <p class="spec">バージョン {e(a["version"])} ・ 統合版 {e(a["minecraft"])}<br>{e(spec+exp)}</p></div><img src="{cover}" alt="{e(a["gallery"][0]["alt"]) if a["gallery"] else name}"></header>
 <section class="section"><h2 class="s-title">あそび方</h2><ol class="how-steps">{usage}</ol>{notes}</section>'''
     if a['gallery']:

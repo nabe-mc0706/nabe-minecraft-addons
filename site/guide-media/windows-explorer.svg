@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 306" role="img" aria-labelledby="title desc">
+  <title id="title">Windows のタスクバーでエクスプローラーを開く</title>
+  <desc id="desc">画面の下にあるタスクバー。黄色いフォルダーのアイコンだけを赤い四角で囲み、「ここを押す」と示しています。</desc>
+  <defs>
+    <linearGradient id="desk" x2="1" y2="1"><stop stop-color="#d8ecfa"/><stop offset="1" stop-color="#a4c6ed"/></linearGradient>
+    <linearGradient id="wave" x2=".8" y2="1"><stop stop-color="#87c9ef"/><stop offset=".58" stop-color="#5090cf"/><stop offset="1" stop-color="#7daedc"/></linearGradient>
+    <clipPath id="clip"><rect x="12" y="12" width="536" height="278" rx="10"/></clipPath>
+  </defs>
+  <rect width="560" height="306" rx="14" fill="#e6eced"/>
+  <rect x="13" y="17" width="536" height="278" rx="10" fill="#6e8090" opacity=".17"/>
+  <g clip-path="url(#clip)" font-family="'Segoe UI','Yu Gothic UI','Hiragino Sans',Meiryo,sans-serif">
+    <rect x="12" y="12" width="536" height="278" fill="url(#desk)"/>
+    <path d="M-5 196Q86 40 184 63t81 81q-5 63-85 118H-5Z" fill="url(#wave)"/>
+    <path d="M27 226q75-124 156-125 70-1 79 37-57-37-130 24-32 28-57 66z" fill="#94c7e8"/>
+    <path d="M91 225q86-107 155-89 31 9 53 38-65-34-143 55z" fill="#3278ba" opacity=".7"/>
+    <rect x="12" y="213" width="536" height="77" fill="#edf3f8"/>
+    <path d="M12 213h536" stroke="#c3d1df"/>
+    <g fill="#2983cb"><path d="M67 235h14v14H67zm17 0h14v14H84zm-17 17h14v14H67zm17 0h14v14H84z"/></g>
+    <rect x="119" y="231" width="111" height="39" rx="19" fill="#fff" stroke="#c4ced5"/>
+    <g stroke="#344b5e" fill="none" stroke-width="2.4"><circle cx="139" cy="248" r="6.5"/><path d="m144 253 5 5"/></g>
+    <text x="162" y="257" font-size="17" fill="#344b5e">検索</text>
+    <g stroke="#6a7b86" stroke-width="1.5"><rect x="254" y="237" width="25" height="23" rx="2" fill="#d0dce4"/><rect x="260" y="243" width="25" height="22" rx="2" fill="#fff"/></g>
+    <rect x="310" y="222" width="64" height="58" rx="6" fill="#fff6e7" stroke="#b92637" stroke-width="4"/>
+    <path d="M321 237q0-2 3-2h11l6 5h21v23q0 3-3 3h-35q-3 0-3-3z" fill="#eaa229"/>
+    <path d="M321 243h42l-3 21q0 2-3 2h-34q-2 0-2-2z" fill="#ffcf59"/>
+    <path d="M331 261h19l-1 4h-18z" fill="#217eae"/>
+    <path d="M394 252q0-18 17-18 16 0 17 18-8-6-16-2-7 4-1 9 7 4 16-3-3 12-16 12-17 0-17-16Z" fill="#238ab1"/>
+    <path d="M396 251q5-10 15-11 10 0 15 7-1-12-17-13-13 1-15 16z" fill="#42b69a"/>
+    <path d="M342 219v-27" stroke="#b92637" stroke-width="3"/>
+    <rect x="275" y="145" width="134" height="47" rx="6" fill="#b92637"/>
+    <text x="342" y="176" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">ここを押す</text>
+  </g>
+  <rect x="12" y="12" width="536" height="278" rx="10" fill="none" stroke="#a6b2ba"/>
+</svg>
