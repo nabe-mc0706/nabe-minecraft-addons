@@ -8,7 +8,7 @@ CODE = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width=
 
 
 def download(addon, prefix=''):
-    return f'<a class="download" href="{prefix}downloads/{e(addon["id"])}.mcaddon" download>{DOWNLOAD}無料でダウンロード</a>'
+    return f'<a class="download" href="{prefix}downloads/{e(addon["download_name"])}" download="{e(addon["download_name"])}">{DOWNLOAD}無料でダウンロード</a>'
 
 
 def catalogue_card(a):
@@ -52,9 +52,9 @@ def front_page(addons, cards, site_name):
 <section id="list" class="catalogue"><div class="catalog-title">{cube}<h2>公開中のアドオン</h2><i></i><span class="count" aria-live="polite">全 {count} 件</span></div>
 <div class="catalog">{''.join(cards)}</div><p class="no-match" hidden>見つかりませんでした。<button type="button">すべて表示する</button></p></section></div>
 <section class="install" id="how"><div class="shell section"><h2 class="s-title">ダウンロード手順</h2><ol class="how-steps">
-<li><strong>ファイルを保存する</strong><p>「無料でダウンロード」を押そう。</p></li>
-<li><strong>マイクラで開く</strong><p>保存した .mcaddon を開こう。iPhone・iPad は「ファイル」アプリから開けるよ。</p></li>
-<li><strong>ワールドで使う</strong><p>ワールドの設定で、額縁のビヘイビアパックとリソースパックを有効にしよう。</p></li></ol><a class="guide-button" href="install/">写真で手順をひとつずつ見る　›</a></div></section>
+<li><strong>ファイルを保存する</strong><p>緑の「無料でダウンロード」を押します。</p></li>
+<li><strong>マイクラで開く</strong><p>保存したアドオンを開きます。iPhone・iPad では「ファイル」アプリから開けます。</p></li>
+<li><strong>ワールドで使う</strong><p>ワールドの設定で額縁のビヘイビアパックを有効にします。リソースパックも「使用中」に入れば準備完了です。</p></li></ol><a class="guide-button" href="install/">写真で手順をひとつずつ見る　›</a></div></section>
 <section id="about" class="shell section about"><h2 class="s-title">このサイトについて</h2><p>なべが作ったマイクラ統合版のアドオンを無料で配っています。遊んでいて「どうやってできているの？」と思ったら、作例のとなりにある「技術的な詳細」を開いてみてね。</p></section>
 <script src="gallery.js" defer></script>'''
 
