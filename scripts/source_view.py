@@ -45,6 +45,19 @@ def function_notes(source: list[str], notes: dict, path: str) -> dict:
     return dict(sorted(result.items()))
 
 
+def translated_comments(lines: list[str], translations: dict) -> dict:
+    """Replace the existing line and inline comments in the reading view only."""
+    changed = {}
+    for number, line in enumerate(lines, 1):
+        match = re.search(r"^\s*//\s*(.+?)\s*$|/\*\s*(.+?)\s*\*/", line)
+        if match:
+            group = 1 if match[1] is not None else 2
+            translation = translations[match[group]]
+            start, stop = match.span(group)
+            changed[number] = line[:start] + translation + line[stop:]
+    return changed
+
+
 def write_reading_copy(target: Path, lines: list[str], note: str, by_line: dict) -> None:
     """Save an annotated reading copy while retaining the original as a separate file."""
     annotated = ["// " + note, ""]
@@ -88,6 +101,7 @@ def build_source(addon_dir: Path, output_dir: Path) -> None:
     output_dir.mkdir(exist_ok=True, parents=True)
     notes = json.loads((NOTE_DIR / "notes_pack.json").read_text(encoding="utf-8"))
     notes["functions"]["BP/scripts/main.js"] = json.loads((NOTE_DIR / "notes_main.json").read_text(encoding="utf-8"))
+    translations = json.loads((NOTE_DIR / "source_comment_ja.json").read_text(encoding="utf-8"))
     entries = []
     for pack in PACK_NAMES:
         for file in sorted((addon_dir / pack).rglob("*")):
@@ -115,6 +129,11 @@ def build_source(addon_dir: Path, output_dir: Path) -> None:
                 text = data.decode("utf-8-sig")
                 lines = text.splitlines()
                 by_line = function_notes(lines, notes["functions"][path], path) if suffix == ".js" else {}
+                if suffix == ".js":
+                    translated = translated_comments(lines, translations)
+                    entry["translated"] = translated
+                    for number, line in translated.items():
+                        lines[number - 1] = line
                 if suffix == ".json":
                     lines = json.dumps(json.loads(text), ensure_ascii=False, indent=2).splitlines()
                 reading_path = "reading/" + path + ("c" if suffix == ".json" else "")
