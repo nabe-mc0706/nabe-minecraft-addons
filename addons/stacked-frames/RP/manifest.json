@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "重ね置き額縁（リソースパック）",
+    "description": "タンスの取っ手、じつは石のハーフブロック！\nきみなら何に使う？",
+    "uuid": "84d69f19-4dc7-4a3f-8e54-af76e892d29a",
+    "version": [
+      1,
+      6,
+      7
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "84ff5d80-f0bb-4aa4-acc5-d64b9b0144d6",
+      "version": [
+        1,
+        6,
+        7
+      ]
+    }
+  ]
+}

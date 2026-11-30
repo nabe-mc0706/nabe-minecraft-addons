@@ -1,0 +1,84 @@
+/* The source desk stays light while the code pane keeps its own high contrast. */
+.sv-shell {
+  --sv-ink: #20383a; --sv-accent: #12665a; --sv-line: #d7dacf;
+  --sv-paper: #faf7ef; --sv-white: #fffef9; --sv-muted: #536565;
+  color: var(--sv-ink); width: min(calc(100% - 80px), 1220px); margin: 0 auto;
+  font-family: "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  line-height: 1.65; letter-spacing: normal;
+}
+.sv-shell *, .sv-shell *::after, .sv-shell *::before {box-sizing:border-box}
+.sv-shell [hidden] {display:none!important}
+.sv-shell a {color:var(--sv-accent); text-underline-offset:3px}
+.sv-shell a:focus-visible,.sv-shell input:focus-visible,.sv-shell summary:focus-visible,.sv-shell button:focus-visible,.sv-scroll:focus-visible {outline:3px solid #c46b26;outline-offset:2px}
+.sv-breadcrumb {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;color:var(--sv-muted);font-size:.81rem;padding:1.15rem 0 0}
+.sv-intro {display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:2.1rem 0 1.65rem}
+.sv-shell .sv-product,.sv-shell .sv-lead {margin:0}
+.sv-product {color:var(--sv-accent);font-weight:700;font-size:.93rem}
+.sv-product span {margin-left:.45rem;font-family:ui-monospace,monospace;font-size:.82em}
+.sv-shell .sv-intro h1 {font-size:clamp(2.2rem,5vw,3.8rem);letter-spacing:-.065em;line-height:1.16;margin:.28rem 0 .55rem;color:var(--sv-ink)}
+.sv-lead {color:var(--sv-muted);font-size:1rem}
+.sv-shell .sv-guide {display:inline-flex;gap:.8rem;align-items:center;font-weight:bold;white-space:nowrap;text-decoration:none;border-bottom:2px solid var(--sv-accent);padding:.35rem 0}
+.sv-shortcuts {border-top:1px solid var(--sv-line);padding:1rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .65rem}
+.sv-shortcuts strong {font-size:.83rem;margin-right:.2rem;color:var(--sv-muted)}
+.sv-shortcuts a {display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--sv-line);border-radius:99px;text-decoration:none;padding:.28rem .75rem;font-size:.83rem;background:var(--sv-white)}
+.sv-shortcuts a:hover,.sv-shortcuts a:focus-visible {background:#eaf3e9;border-color:var(--sv-accent)}
+.sv-workbench {display:grid;grid-template-columns:minmax(230px,27%) minmax(0,1fr);gap:1.25rem;align-items:start;margin:.2rem 0 3rem}
+.sv-catalog,.sv-reader {min-width:0;background:var(--sv-white);border:1px solid var(--sv-line);border-radius:12px;overflow:hidden}
+.sv-catalog>summary {display:flex;align-items:center;justify-content:space-between;gap:.55rem;cursor:pointer;padding:.9rem 1rem;border-bottom:1px solid var(--sv-line);font-size:.98rem;list-style:none}
+.sv-catalog>summary::after {content:'▾';color:var(--sv-accent)}
+.sv-catalog:not([open])>summary::after {content:'▸'}
+.sv-catalog>summary span {margin-left:auto;color:var(--sv-muted);font-size:.76rem}
+.sv-filter {margin:1rem .7rem .7rem;display:flex;align-items:center;gap:.4rem;border:1px solid #b4c3b8;border-radius:6px;background:white;padding:.15rem .55rem;color:var(--sv-accent)}
+.sv-filter>span {font-size:1.35rem;line-height:1}
+.sv-filter input {width:100%;min-width:0;border:0;background:transparent;font:inherit;font-size:.81rem;color:var(--sv-ink);line-height:2.4}
+.sv-tree {max-height:65vh;overflow:auto;padding:0 .55rem .75rem;scrollbar-color:#bcc6b9 transparent}
+.sv-tree ul {list-style:none;margin:0;padding:0}
+.sv-tree ul ul {margin:.1rem 0 .25rem .65rem;padding-left:.4rem;border-left:1px solid var(--sv-line)}
+.sv-tree ul li {margin:0;padding:0}
+.sv-tree summary {cursor:pointer;font-size:.8rem;font-weight:650;overflow-wrap:anywhere;padding:.25rem .15rem;color:var(--sv-muted)}
+.sv-tree>ul>li>details>summary {font-size:.85rem;color:var(--sv-ink);padding:.45rem .2rem}
+.sv-tree .sv-file {display:block;border-left:3px solid transparent;border-radius:3px;margin:.08rem 0;padding:.3rem .3rem .3rem .5rem;text-decoration:none;font: .77rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#354849;overflow-wrap:anywhere}
+.sv-tree .sv-file:hover {background:#f0f3ec}
+.sv-tree .sv-file[aria-current] {background:#e0eee1;color:#0a554d;border-color:#168675;font-weight:700}
+#sv-empty {padding:0 .85rem;font-size:.83rem}
+.sv-file-head {padding:1.1rem 1.25rem .9rem}
+.sv-shell .sv-path {margin:0 0 .15rem;color:var(--sv-muted);font: .77rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.sv-file-head h2 {font:700 clamp(1.12rem,2.1vw,1.55rem)/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0;overflow-wrap:anywhere;letter-spacing:-.03em}
+.sv-shell .sv-note {font-size:.88rem;margin:.55rem 0 0;color:var(--sv-muted)}
+.sv-meta {display:flex;align-items:center;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.85rem;font-size:.76rem;color:var(--sv-muted)}
+.sv-meta a {margin-left:auto;font-weight:650}
+.sv-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .9rem;background:#eff2e9;border-top:1px solid var(--sv-line);padding:.55rem 1rem;font-size:.79rem}
+.sv-toolbar form,.sv-pages form {display:flex;align-items:center;gap:.4rem;margin:0 0 0 auto}
+.sv-shell input[type=search],.sv-shell input[type=number],.sv-shell button {font-family:inherit;color:var(--sv-ink)}
+.sv-toolbar input,.sv-pages input,.sv-shell .sv-toolbar button,.sv-shell .sv-pages button {font-size:.78rem;border:1px solid #bcc9bd;border-radius:5px;padding:.35rem .48rem;background:var(--sv-white);line-height:1.5}
+.sv-toolbar input {width:clamp(105px,13vw,155px);max-width:100%}
+.sv-shell button {cursor:pointer}
+.sv-shell button:hover:not(:disabled) {border-color:var(--sv-accent);color:#094e45}
+.sv-shell button:disabled {opacity:.38;cursor:default}
+.sv-shell .sv-status,#sv-match {margin:0;padding:.6rem 1rem;font-size:.85rem;background:#eff2e9}
+.sv-scroll {position:relative;overflow:auto;max-width:100%;height:clamp(295px,58vh,680px);background:#182e33;color:#ebf0e9;scrollbar-color:#5c7778 #182e33}
+.sv-code {position:relative;min-width:100%;width:max-content;min-height:100%;padding:12px 0;font:.8rem/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.sv-row {display:flex;align-items:stretch;min-height:1.8em}
+.sv-row.sv-marked {background:#3a5250}
+.sv-code .sv-row a {position:sticky;left:0;display:inline-block;min-width:5.2em;padding:0 .8em 0 .5em;margin-right:.8em;border-right:1px solid #385057;text-align:right;font:inherit;background:#1c3439;color:#aabebc;text-decoration:none;user-select:none}
+.sv-code .sv-row code {white-space:pre;background:none;border:0;color:inherit;font:inherit;padding:0 1.2em 0 0;letter-spacing:normal;tab-size:2}
+.sv-comment {color:#9bb0a8}.sv-keyword {color:#a4d9f4}.sv-string {color:#e6ce95}
+::highlight(sv-hit) {background:#f5c76b;color:#152b2a}
+.sv-pages {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .7rem;padding:.65rem .8rem;background:var(--sv-white);font-size:.77rem}
+.sv-pages input {width:5rem}
+.sv-pages label {display:inline-flex;align-items:center;gap:.25rem}
+#sv-preview {display:grid;place-items:center;padding:2rem;background-color:#eef2e9;background-image:linear-gradient(45deg,#dce5da 25%,transparent 25%),linear-gradient(-45deg,#dce5da 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#dce5da 75%),linear-gradient(-45deg,transparent 75%,#dce5da 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+#sv-preview img {display:block;width:min(256px,100%);height:auto;max-height:50vh;object-fit:contain;image-rendering:pixelated}
+@media(max-width:900px){.sv-toolbar form {margin-left:0}.sv-file-head {padding:.9rem 1rem}}
+@media(max-width:850px){.sv-shell {width:calc(100% - 40px)}}
+@media(max-width:740px){
+ .sv-intro {margin:1.45rem 0 1rem;align-items:flex-start;flex-direction:column;gap:.5rem}
+ .sv-workbench {display:block}.sv-catalog {margin-bottom:.9rem}.sv-tree {max-height:45vh}
+ .sv-file-head {padding:.8rem}.sv-meta a {margin-left:0}
+ .sv-shortcuts {gap:.4rem}.sv-shortcuts strong {width:100%}.sv-shortcuts a {font-size:.76rem;padding:.26rem .58rem}
+ .sv-toolbar {padding:.6rem .75rem}.sv-pages {gap:.5rem}.sv-scroll{height:55vh;min-height:270px}
+}
+@media(max-width:450px){.sv-toolbar form,.sv-pages form {margin-left:0}.sv-pages form {width:100%}}
+
+.sv-shell .sv-hex {margin:0;padding:1.1rem 1.25rem;max-height:55vh;overflow:auto;background:#182e33;color:#ebf0e9;font:.8rem/1.7 ui-monospace,Menlo,monospace;}
+#sv-preview.sv-binary {display:block;padding:0;background:none}

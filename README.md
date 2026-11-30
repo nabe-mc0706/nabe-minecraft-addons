@@ -22,9 +22,13 @@
 
 | アドオン | 説明 |
 |---|---|
+| [重ね置き額縁](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/) | かんばんに額縁を重ねて家具づくり。タンスの取っ手、松明の壁かざり、トイレットペーパー、タオルかけの作例を写真で紹介 |
 | [はじめてのなべアドオン](addons/hello-nabe) | コマンド1つでなべがあいさつしてケーキをくれる、お試し用のアドオン |
 
-<!-- アドオンを追加したらここにも1行足すと、GitHub で見た人にもわかりやすいよ -->
+## 額縁のしくみを知りたい人へ
+
+- [図で読む技術解説](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/tech/)では、統合版とJava版の額縁を公式資料で見くらべ、アドオンの階段を45度ずつ回して試せます。
+- [ソースコード全文](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/source/)では、配布版に入っているビヘイビアパックとリソースパックの全ファイルを開けます。
 
 ---
 
@@ -32,3 +36,5 @@
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 このリポジトリは Minecraft 公式とは関係のないファンメイドのアドオン配布ページです。
+
+このリポジトリの MIT ライセンスは作者の制作物に適用されます。Minecraft のゲーム画面や素材などの権利は各権利者に帰属します。

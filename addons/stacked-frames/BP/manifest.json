@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "重ね置き額縁（ビヘイビアパック）",
+    "description": "今日は、きみが家具屋さん！\nかんばんにがくぶちを重ねてみよう。",
+    "uuid": "2a21f32b-290a-4b4f-9626-469b54453d27",
+    "version": [
+      1,
+      6,
+      7
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "2da1536f-4099-40d8-87cc-be9783537ad2",
+      "version": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "type": "script",
+      "uuid": "f515a5c6-723d-428e-91ad-d8da8f7fcacc",
+      "version": [
+        1,
+        6,
+        7
+      ],
+      "language": "javascript",
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "84d69f19-4dc7-4a3f-8e54-af76e892d29a",
+      "version": [
+        1,
+        6,
+        7
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.3.0"
+    }
+  ]
+}

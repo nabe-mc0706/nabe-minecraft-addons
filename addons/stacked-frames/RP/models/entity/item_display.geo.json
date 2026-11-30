@@ -1,0 +1,93 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.wallframe.item_display",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "mount",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "frame",
+          "parent": "mount",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "size": [
+                0.01,
+                0.01,
+                0.01
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "display",
+          "parent": "frame",
+          "pivot": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "held_pose",
+          "parent": "display",
+          "pivot": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "held_sprite",
+          "parent": "held_pose",
+          "pivot": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "rightItem",
+          "parent": "held_sprite",
+          "pivot": [
+            0,
+            0,
+            1
+          ],
+          "neverRender": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,838 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "wallframe:frame",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "wallframe:face": {
+          "type": "enum",
+          "values": [
+            "north",
+            "east",
+            "south",
+            "west",
+            "up",
+            "down"
+          ],
+          "default": "north",
+          "client_sync": true
+        },
+        "wallframe:glow": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "wallframe:rotation": {
+          "type": "int",
+          "range": [
+            0,
+            7
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wallframe:ambient": {
+          "type": "int",
+          "range": [
+            0,
+            100
+          ],
+          "default": 35,
+          "client_sync": true
+        },
+        "wallframe:display": {
+          "type": "enum",
+          "values": [
+            "auto",
+            "held",
+            "carpet",
+            "slab",
+            "banner",
+            "sword",
+            "skull",
+            "weapon",
+            "block",
+            "sprite",
+            "shape",
+            "compound"
+          ],
+          "default": "auto",
+          "client_sync": true
+        },
+        "wallframe:weapon": {
+          "type": "int",
+          "range": [
+            0,
+            24
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wallframe:weapon_glint": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "wallframe:block_model": {
+          "type": "int",
+          "range": [
+            0,
+            642
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wallframe:block_shape": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wallframe:block_blend": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "wallframe:sprite": {
+          "type": "int",
+          "range": [
+            0,
+            957
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wallframe:sprite_turn": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wallframe:compound": {
+          "type": "int",
+          "range": [
+            0,
+            123
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wallframe:compound_layers": {
+          "type": "int",
+          "range": [
+            0,
+            7
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "wallframe:compound_blend": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "wallframe:item_color": {
+          "type": "int",
+          "range": [
+            0,
+            16777215
+          ],
+          "default": 16777215,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "wallframe:flat": {
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "pivot": [
+                0,
+                0,
+                0
+              ],
+              "width": 0.68,
+              "height": 0.13
+            }
+          ]
+        }
+      },
+      "wallframe:upright": {
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "pivot": [
+                0,
+                0.32,
+                0
+              ],
+              "width": 0.34,
+              "height": 0.67
+            }
+          ]
+        }
+      },
+      "wallframe:hitbox_north": {
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "pivot": [
+                -0.34375,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.28125,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.21875,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.15625,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.09375,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.03125,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.03125,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.09375,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.15625,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.21875,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.28125,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.34375,
+                0.32,
+                -0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            }
+          ]
+        }
+      },
+      "wallframe:hitbox_east": {
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                -0.34375
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                -0.28125
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                -0.21875
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                -0.15625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                -0.09375
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                -0.03125
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                0.03125
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                0.09375
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                0.15625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                0.21875
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                0.28125
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.05625,
+                0.32,
+                0.34375
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            }
+          ]
+        }
+      },
+      "wallframe:hitbox_south": {
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "pivot": [
+                -0.34375,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.28125,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.21875,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.15625,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.09375,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.03125,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.03125,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.09375,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.15625,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.21875,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.28125,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                0.34375,
+                0.32,
+                0.05625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            }
+          ]
+        }
+      },
+      "wallframe:hitbox_west": {
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                -0.34375
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                -0.28125
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                -0.21875
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                -0.15625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                -0.09375
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                -0.03125
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                0.03125
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                0.09375
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                0.15625
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                0.21875
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                0.28125
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            },
+            {
+              "pivot": [
+                -0.05625,
+                0.32,
+                0.34375
+              ],
+              "width": 0.0625,
+              "height": 0.75
+            }
+          ]
+        }
+      },
+      "wallframe:hitbox_up": {
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "pivot": [
+                0,
+                0.05625,
+                0
+              ],
+              "width": 0.75,
+              "height": 0.0625
+            }
+          ]
+        }
+      },
+      "wallframe:hitbox_down": {
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "pivot": [
+                0,
+                -0.05625,
+                0
+              ],
+              "width": 0.75,
+              "height": 0.0625
+            }
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "wallframe"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0,
+        "height": 0
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:health": {
+        "value": 1,
+        "max": 1
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:body_rotation_blocked": {},
+      "minecraft:persistent": {},
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:inventory": {
+        "inventory_size": 1,
+        "private": true
+      },
+      "minecraft:equipment": {
+        "table": "loot_tables/empty.json",
+        "slot_drop_chance": [
+          {
+            "slot": "slot.weapon.mainhand",
+            "drop_chance": 0
+          }
+        ]
+      }
+    },
+    "events": {
+      "wallframe:hitbox_north": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "wallframe:flat",
+                "wallframe:upright"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "wallframe:hitbox_north"
+              ]
+            }
+          }
+        ]
+      },
+      "wallframe:hitbox_east": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "wallframe:flat",
+                "wallframe:upright"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "wallframe:hitbox_east"
+              ]
+            }
+          }
+        ]
+      },
+      "wallframe:hitbox_south": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "wallframe:flat",
+                "wallframe:upright"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "wallframe:hitbox_south"
+              ]
+            }
+          }
+        ]
+      },
+      "wallframe:hitbox_west": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "wallframe:flat",
+                "wallframe:upright"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "wallframe:hitbox_west"
+              ]
+            }
+          }
+        ]
+      },
+      "wallframe:hitbox_up": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "wallframe:flat",
+                "wallframe:upright"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "wallframe:hitbox_up"
+              ]
+            }
+          }
+        ]
+      },
+      "wallframe:hitbox_down": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "wallframe:flat",
+                "wallframe:upright"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "wallframe:hitbox_down"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

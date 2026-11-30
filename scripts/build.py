@@ -16,6 +16,7 @@ import base64
 import datetime as dt
 import html
 import json
+from io import BytesIO
 import os
 import re
 import shutil
@@ -172,6 +173,9 @@ def read_addon(addon_dir: Path) -> dict | None:
         "packs": packs,
         "icon": icon,
         "images": images,
+        "gallery": info.get("gallery", []),
+        "hero": info.get("hero"),
+        "release": info.get("release"),
         "updated": last_updated(addon_dir),
     }
 
@@ -198,6 +202,22 @@ def check_uuids(addons: list[dict]) -> None:
 # ---------- .mcaddon を作る ----------
 def build_mcaddon(addon: dict, dest: Path) -> int:
     dest.parent.mkdir(parents=True, exist_ok=True)
+    if addon["release"]:
+        release = addon["dir"] / addon["release"]
+        expected = {p["uuid"]: p["dir"] for p in addon["packs"]}
+        with zipfile.ZipFile(release) as outer:
+            for name in outer.namelist():
+                with zipfile.ZipFile(BytesIO(outer.read(name))) as packed:
+                    header = json.loads(packed.read("manifest.json"))["header"]
+                    folder = expected.pop(header["uuid"])
+                    files = {f.relative_to(folder).as_posix(): f for f in folder.rglob("*")
+                             if f.is_file() and not any(part.startswith(".") for part in f.relative_to(folder).parts)}
+                    if sorted(packed.namelist()) != sorted(files) or any(packed.read(n) != f.read_bytes() for n, f in files.items()):
+                        raise ValueError(f"{name} の内容と公開用のソースが一致しません")
+        if expected:
+            raise ValueError("配布ファイルに必要なパックがありません")
+        shutil.copyfile(release, dest)
+        return dest.stat().st_size
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
         for p in addon["packs"]:
             base = p["dir"]
@@ -244,7 +264,8 @@ def build_site(config: dict, addons: list[dict]) -> None:
             TITLE=esc(title), DESCRIPTION=esc(description), SITE_NAME=esc(site_name),
             AUTHOR=esc(author), KEYWORDS=esc(", ".join(config.get("keywords", []))),
             CANONICAL=esc(base_url + path if base_url != "/" else "/" + path),
-            ROOT=root, BODY=body, YEAR=dt.date.today().year,
+            ROOT=root, BODY=body, HEAD_EXTRA="", NAV_GUIDE=root+"addons/stacked-frames/tech/",
+            SOCIAL_IMAGE=esc(base_url+"addons/stacked-frames/images/hero.webp"), YEAR=dt.date.today().year,
             JSONLD=json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/"),
             GSC=(f'<meta name="google-site-verification" content="{esc(config["google_site_verification"])}">'
                  if config.get("google_site_verification") else ""),
@@ -253,67 +274,32 @@ def build_site(config: dict, addons: list[dict]) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(out, encoding="utf-8")
 
+    from showroom import addon_page, catalogue_card, front_page
+    from frame_guide import render_guide
+    from source_view import build_source
     # --- アドオンごとのページ ---
     cards = []
     for a in addons:
         aid = a["id"]
         dl = f"downloads/{aid}.mcaddon"
-        size = human_size(a["size"])
         icon_out = OUT / "addons" / aid / "icon.png"
         icon_out.parent.mkdir(parents=True, exist_ok=True)
         if a["icon"]:
             shutil.copy2(a["icon"], icon_out)
         else:
             icon_out.write_bytes(base64.b64decode(DEFAULT_ICON_B64))
-        icon_html = f'<img class="icon" src="{{R}}addons/{esc(aid)}/icon.png" alt="{esc(a["name"])} のアイコン" width="96" height="96">'
+        asset_dir = icon_out.parent / "images"
+        asset_dir.mkdir(exist_ok=True)
+        for img in a["images"]:
+            shutil.copy2(img, asset_dir / img.name)
+        cards.append(catalogue_card(a))
+        body = addon_page(a)
+        if aid == "stacked-frames":
+            guide = f"addons/{aid}/tech/"
+            page(guide, f"額縁は、なぜ重なるの？ | {site_name}", "図とコードで読む統合版とJava版の額縁、重ね置きのしくみ。", render_guide(), 3,
+                 {"@context": "https://schema.org", "@type": "TechArticle", "headline": "額縁は、なぜ重なるの？"})
+            build_source(a["dir"], icon_out.parent / "source")
 
-        shots = []
-        for i, img in enumerate(a["images"]):
-            name = f"shot{i + 1}{img.suffix.lower()}"
-            shutil.copy2(img, OUT / "addons" / aid / name)
-            shots.append(f'<img src="{name}" alt="{esc(a["name"])} のスクリーンショット{i + 1}" loading="lazy">')
-
-        tags = "".join(f'<span class="tag">{esc(t)}</span>' for t in a["tags"])
-        exp = '<span class="tag tag-warn">実験的機能ON が必要</span>' if a["experimental"] else ""
-
-        cards.append(f"""
-<article class="card">
-  {icon_html.replace("{R}", "")}
-  <div class="card-body">
-    <h2><a href="addons/{esc(aid)}/">{esc(a["name"])}</a></h2>
-    <p>{esc(a["description"])}</p>
-    <div class="tags">{tags}{exp}</div>
-    <div class="meta">v{esc(a["version"])} ・ 更新 {esc(a["updated"])}</div>
-  </div>
-  <a class="btn" href="{dl}" download>ダウンロード</a>
-</article>""")
-
-        usage = "".join(f"<li>{esc(u)}</li>" for u in a["usage"])
-        notes = "".join(f"<li>{esc(n)}</li>" for n in a["notes"])
-        packs = "".join(f"<li>{esc(pack_label(p['type']))}：{esc(p['name'])}</li>" for p in a["packs"])
-        body = f"""
-<nav class="crumb"><a href="../../">{esc(site_name)}</a> › {esc(a["name"])}</nav>
-<section class="detail">
-  <div class="detail-head">
-    {icon_html.replace("{R}", "../../")}
-    <div>
-      <h1>{esc(a["name"])}</h1>
-      <p class="lead">{esc(a["description"])}</p>
-      <div class="tags">{tags}{exp}</div>
-    </div>
-  </div>
-  <a class="btn btn-big" href="../../{dl}" download>⬇ {esc(a["name"])} をダウンロード（{size}）</a>
-  <table class="spec">
-    <tr><th>バージョン</th><td>v{esc(a["version"])}</td></tr>
-    <tr><th>対応バージョン</th><td>{esc(a["minecraft"] or "-")}</td></tr>
-    <tr><th>最終更新</th><td>{esc(a["updated"])}</td></tr>
-    <tr><th>中身</th><td><ul class="plain">{packs}</ul></td></tr>
-  </table>
-  {f'<h2>あそびかた</h2><ol>{usage}</ol>' if usage else ''}
-  {f'<h2>ちゅうい</h2><ul>{notes}</ul>' if notes else ''}
-  {f'<h2>スクリーンショット</h2><div class="shots">{"".join(shots)}</div>' if shots else ''}
-  <p><a href="../../#how">▶ アドオンの入れ方はこちら</a></p>
-</section>"""
         page(
             f"addons/{aid}/",
             f"{a['name']} | {site_name}（マイクラ統合版アドオン）",
@@ -331,25 +317,7 @@ def build_site(config: dict, addons: list[dict]) -> None:
         )
 
     # --- トップページ ---
-    body = f"""
-<header class="hero">
-  <h1>{esc(site_name)}</h1>
-  <p>{esc(config.get("description", ""))}</p>
-</header>
-<section class="list">
-  {"".join(cards) if cards else '<p class="empty">まだアドオンはないよ。準備中！</p>'}
-</section>
-<section id="how" class="how">
-  <h2>アドオンの入れ方</h2>
-  <ol>
-    <li><b>ダウンロード</b>ボタンを押して <code>.mcaddon</code> ファイルを保存</li>
-    <li>保存したファイルを開く（タップ／ダブルクリック）と、マイクラが起動して自動で読み込まれる</li>
-    <li>ワールドの<b>設定 → ビヘイビアパック / リソースパック</b>から有効にする</li>
-    <li>「実験的機能ON が必要」と書いてあるアドオンは、ワールド設定の<b>実験</b>もONにしてね</li>
-  </ol>
-  <p class="small">対応：Windows・Android・iPhone/iPad など（Switch・PS・Xbox は自作アドオンを入れられないよ）</p>
-  <p class="small">iPhone の場合：Safari でダウンロード →「ファイル」アプリで開く → Minecraft を選ぶ</p>
-</section>"""
+    body = front_page(addons, cards, site_name)
     page(
         "", f"{site_name} | マイクラ統合版の無料アドオン配布", config.get("description", ""), body, 0,
         {"@context": "https://schema.org", "@type": "WebSite", "name": site_name, "url": base_url,
@@ -359,6 +327,8 @@ def build_site(config: dict, addons: list[dict]) -> None:
     # --- 検索エンジン用 ---
     if base_url.startswith("http"):
         urls = [base_url] + [f"{base_url}addons/{a['id']}/" for a in addons]
+        if any(a["id"] == "stacked-frames" for a in addons):
+            urls.extend(base_url + "addons/stacked-frames/" + view + "/" for view in ("tech", "source"))
         sitemap = "\n".join(f"  <url><loc>{esc(u)}</loc></url>" for u in urls)
         (OUT / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -406,7 +376,7 @@ def main() -> int:
         print(f"✅ {a['id']}.mcaddon  ({human_size(a['size'])}, パック{len(a['packs'])}個)")
 
     # 新しい順に並べる
-    addons.sort(key=lambda a: a["updated"], reverse=True)
+    addons.sort(key=lambda a: (a["updated"], a["id"] == "stacked-frames"), reverse=True)
     build_site(config, addons)
     print(f"\n🎉 完成！ {len(addons)}個のアドオン → {OUT.relative_to(ROOT)}/")
     return 0

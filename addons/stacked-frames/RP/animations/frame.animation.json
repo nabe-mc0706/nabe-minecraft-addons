@@ -1,0 +1,114 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.wallframe.position": {
+      "loop": true,
+      "bones": {
+        "mount": {
+          "position": [
+            "q.property('wallframe:face') == 'east' ? 0.4 : (q.property('wallframe:face') == 'west' ? -0.4 : 0)",
+            "q.property('wallframe:face') == 'up' ? 0.4 : (q.property('wallframe:face') == 'down' ? -0.4 : 0)",
+            "q.property('wallframe:face') == 'north' ? 0.4 : (q.property('wallframe:face') == 'south' ? -0.4 : 0)"
+          ]
+        },
+        "frame": {
+          "position": [
+            0,
+            "q.property('wallframe:face') == 'up' || q.property('wallframe:face') == 'down' ? 0 : 5.12",
+            0
+          ],
+          "rotation": [
+            "q.property('wallframe:face') == 'up' ? 90 : (q.property('wallframe:face') == 'down' ? -90 : 0)",
+            "q.property('wallframe:face') == 'east' ? 90 : (q.property('wallframe:face') == 'south' ? 180 : (q.property('wallframe:face') == 'west' ? -90 : 0))",
+            0
+          ]
+        },
+        "display": {
+          "rotation": [
+            0,
+            0,
+            "(q.property('wallframe:face') == 'up' || q.property('wallframe:face') == 'down' ? 180.0 : 0.0) - q.property('wallframe:rotation') * 45.0"
+          ]
+        },
+        "block_display": {
+          "rotation": [
+            0,
+            0,
+            "(q.property('wallframe:face') == 'up' || q.property('wallframe:face') == 'down' ? 180.0 : 0.0) - q.property('wallframe:rotation') * 45.0"
+          ]
+        },
+        "sprite_pose": {
+          "rotation": [
+            0,
+            0,
+            "q.property('wallframe:sprite_turn') * 90.0"
+          ]
+        }
+      }
+    },
+    "animation.wallframe.holder_position": {
+      "loop": true,
+      "bones": {
+        "mount": {
+          "position": [
+            "q.property('wallframe:face') == 'east' ? -3.6 : (q.property('wallframe:face') == 'west' ? 3.6 : 0)",
+            "q.property('wallframe:face') == 'up' ? -3.6 : (q.property('wallframe:face') == 'down' ? 3.6 : 0)",
+            "q.property('wallframe:face') == 'north' ? -3.6 : (q.property('wallframe:face') == 'south' ? 3.6 : 0)"
+          ]
+        },
+        "frame": {
+          "position": [
+            0,
+            "q.property('wallframe:face') == 'up' || q.property('wallframe:face') == 'down' ? 0 : 5.12",
+            0
+          ],
+          "rotation": [
+            "q.property('wallframe:face') == 'up' ? 90 : (q.property('wallframe:face') == 'down' ? -90 : 0)",
+            "q.property('wallframe:face') == 'east' ? 90 : (q.property('wallframe:face') == 'south' ? 180 : (q.property('wallframe:face') == 'west' ? -90 : 0))",
+            0
+          ]
+        },
+        "display": {
+          "rotation": [
+            0,
+            0,
+            "(q.property('wallframe:face') == 'up' || q.property('wallframe:face') == 'down' ? 180.0 : 0.0) - q.property('wallframe:rotation') * 45.0"
+          ]
+        },
+        "held_pose": {
+          "position": [
+            "q.property('wallframe:held_pose') == 'sprite' ? 1.8 : 0",
+            "q.property('wallframe:held_pose') == 'sprite' ? 2.5 : 0",
+            "q.property('wallframe:held_pose') == 'sprite' ? 0.7 : 0"
+          ],
+          "rotation": [
+            0,
+            "q.property('wallframe:held_pose') == 'sprite' ? -90 : 0",
+            "q.property('wallframe:held_pose') == 'shield' ? -60 : 0"
+          ],
+          "scale": "q.property('wallframe:held_pose') == 'shield' ? 0.6410256 : (q.property('wallframe:held_pose') == 'sprite' ? 2.0 : 1.0)"
+        },
+        "held_sprite": {
+          "rotation": [
+            0,
+            0,
+            "q.property('wallframe:held_pose') == 'sprite' ? 30 : 0"
+          ]
+        },
+        "rightItem": {
+          "position": [
+            3.1,
+            0.8,
+            1.5
+          ],
+          "rotation": [
+            0,
+            90,
+            -30
+          ],
+          "scale": 0.39
+        }
+      }
+    }
+  }
+}
