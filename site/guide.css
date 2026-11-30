@@ -51,3 +51,13 @@
  .fg .fg-code pre{font-size:.8rem}
  .fg .fg-plate svg text{font-size:20px}
 }
+
+/* 標準の額縁が持つ三つの状態と、その出典を並べて読めるようにします。 */
+.fg .fg-evidence-title { margin-top:1.5rem; }
+.fg .fg-fields { margin:1rem 0; border-block:1px solid var(--fg-line); }
+.fg .fg-fields > div { display:grid; grid-template-columns:minmax(12em, 36%) 1fr; gap:.35rem 1rem; padding:.75rem 0; }
+.fg .fg-fields > div + div { border-top:1px solid var(--fg-line); }
+.fg #frame-definition { background:#f6f8f2; scroll-margin-top:5rem; }
+@media (max-width:650px) {
+  .fg .fg-fields > div { grid-template-columns:1fr; }
+}

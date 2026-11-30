@@ -19,7 +19,7 @@
     const url = new URL(location.href);
     url.search = "";
     url.searchParams.set("file", file);
-    if (pretty) url.searchParams.set("view", "formatted");
+    if (file.endsWith(".json")) url.searchParams.set("view", pretty ? "formatted" : "original");
     url.hash = line ? "L" + line : "";
     return url;
   }
@@ -35,7 +35,7 @@
       el("filter").value = "";
       filterTree();
       if (narrow.matches) catalog.open = false;
-      go(link.dataset.file, 0, false);
+      go(link.dataset.file, 0, link.dataset.file.endsWith(".json"));
     });
   });
 
@@ -77,13 +77,28 @@
     el("download").download = file.path.slice(end + 1);
     el("download").hidden = false;
     el("raw").href = file.raw;
+    if (file.reading) {
+      el("reading").href = file.reading;
+      el("reading").download = file.reading.split("/").pop();
+    }
+    const select = el("function");
+    select.replaceChildren(new Option("関数を選んでください", ""));
+    for (const [line, note] of Object.entries(file.comments || {})) {
+      if (note.name) select.add(new Option(note.name + "（" + line + "行）", line));
+    }
+    el("functions").hidden = select.options.length < 2;
     resumeSelection(file);
   }
+  el("function").addEventListener("change", event => {
+    const line = Number(event.target.value);
+    if (line) go(active.path, line, false);
+  });
   function makeLines() {
     let view = source;
     if (readable) view = JSON.stringify(JSON.parse(source), null, 2);
     lines = view.split(/\r\n|\r|\n/);
     if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+    for (const [number, text] of Object.entries(active.translated || {})) lines[number - 1] = text;
     el("line").max = lines.length;
     el("format").hidden = !active.path.toLowerCase().endsWith(".json");
     el("format").textContent = readable ? "原文の行に戻す" : "JSONを整形して読む";
@@ -116,6 +131,13 @@
     const stop = Math.min(first + pageLength, lines.length), fragment = document.createDocumentFragment();
     for (let i = first; i < stop; i++) {
       const number = i + 1, row = document.createElement("div");
+      const note = active.comments?.[number];
+      if (note) {
+        const explanation = document.createElement("p");
+        explanation.className = "sv-annotation";
+        explanation.textContent = note.text;
+        fragment.append(explanation);
+      }
       const anchor = document.createElement("a"), code = document.createElement("code");
       row.className = "sv-row" + (number === marked ? " sv-marked" : "");
       row.dataset.line = number;
@@ -133,7 +155,10 @@
     el("next").disabled = stop === lines.length;
     el("scroll").scrollLeft = 0;
     const hit = el("code").querySelector(".sv-marked");
-    el("scroll").scrollTop = hit ? Math.max(0, hit.offsetTop - el("code").offsetTop - 34) : 0;
+    const note = hit?.previousElementSibling;
+    const focus = note?.classList.contains("sv-annotation") ? note : hit;
+    el("scroll").scrollTop = focus ? Math.max(0, focus.offsetTop - el("code").offsetTop - 8) : 0;
+    el("function").value = active.comments?.[marked]?.name ? String(marked) : "";
   }
   el("code").addEventListener("click", e => {
     const anchor = e.target.closest("a");
@@ -193,7 +218,8 @@
     latestURL = location.href;
     const url = new URL(location.href), path = url.searchParams.get("file") || primary;
     const file = byPath.get(path);
-    const pretty = url.searchParams.get("view") === "formatted" && file?.path.endsWith(".json");
+    const mode = url.searchParams.get("view");
+    const pretty = file?.path.endsWith(".json") && (mode === "formatted" || (!mode && !url.hash));
     const fragment = /^#L([1-9]\d*)$/.exec(url.hash);
     const line = fragment ? Number(fragment[1]) : 0;
     if (file && file === active && loaded && file.kind === "text") {

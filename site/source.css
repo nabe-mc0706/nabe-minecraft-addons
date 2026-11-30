@@ -82,3 +82,12 @@
 
 .sv-shell .sv-hex {margin:0;padding:1.1rem 1.25rem;max-height:55vh;overflow:auto;background:#182e33;color:#ebf0e9;font:.8rem/1.7 ui-monospace,Menlo,monospace;}
 #sv-preview.sv-binary {display:block;padding:0;background:none}
+
+.sv-shell .sv-role {margin:.8rem 0 0;color:var(--sv-accent);font-size:.76rem;font-weight:700}
+.sv-shell .sv-role + .sv-note {margin:.15rem 0 0;font-size:.94rem;line-height:1.7;color:var(--sv-ink)}
+.sv-reading-tools {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.2rem;padding:.65rem 1rem;border-top:1px solid var(--sv-line);font-size:.8rem}
+.sv-reading-tools label {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;max-width:100%;font-weight:600}
+.sv-reading-tools select {max-width:100%;min-width:0;padding:.35rem;border:1px solid #9cae9f;border-radius:4px;color:var(--sv-ink);background:var(--sv-white);font:inherit}
+.sv-reading-tools a {margin-left:auto}
+.sv-scroll {container-type:inline-size}
+.sv-code .sv-annotation {position:sticky;left:.65rem;box-sizing:border-box;width:calc(100cqi - 1.6rem);max-width:68ch;margin:.7rem .65rem .25rem;padding:.45rem .7rem;border-left:3px solid #82bc9b;background:#243f40;color:#d6eedb;font:normal .82rem/1.65 "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;white-space:normal;overflow-wrap:anywhere}
