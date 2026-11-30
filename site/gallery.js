@@ -12,3 +12,27 @@ if (viewer) {
     });
   }
 }
+
+const search = document.querySelector('.search input');
+if (search) {
+  const cards = Array.from(document.querySelectorAll('[data-search]'));
+  const empty = document.querySelector('.no-match');
+  const count = document.querySelector('.count');
+  function filterCards() {
+    const words = search.value.trim().normalize('NFKC').toLowerCase().split(/\s+/);
+    let visible = 0;
+    for (const card of cards) {
+      const description = card.dataset.search.normalize('NFKC').toLowerCase();
+      card.hidden = !words.every(word => description.includes(word));
+      if (!card.hidden) visible++;
+    }
+    empty.hidden = visible !== 0;
+    count.textContent = '全 ' + visible + ' 件';
+  }
+  search.addEventListener('input', filterCards);
+  empty.querySelector('button').addEventListener('click', () => {
+    search.value = '';
+    filterCards();
+    search.focus();
+  });
+}
