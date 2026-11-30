@@ -4,3 +4,4 @@ __pycache__/
 Thumbs.db
 *.mcaddon
 *.mcpack
+!addons/*/release.mcaddon
