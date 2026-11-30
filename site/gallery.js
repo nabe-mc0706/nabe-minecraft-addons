@@ -27,7 +27,7 @@ if (search) {
       if (!card.hidden) visible++;
     }
     empty.hidden = visible !== 0;
-    count.textContent = '全 ' + visible + ' 件';
+    count.textContent = document.documentElement.dataset.audience === 'kids' ? visible + 'こ' : '全 ' + visible + ' 件';
   }
   search.addEventListener('input', filterCards);
   empty.querySelector('button').addEventListener('click', () => {
