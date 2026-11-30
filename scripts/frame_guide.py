@@ -1,20 +1,19 @@
-"""Illustrated walkthrough of the 1.6.7 stacked item frame implementation."""
+"""Build the illustrated explanation from the same source files offered for download."""
 
+from functools import lru_cache
 from html import escape
+from pathlib import Path
+from urllib.parse import quote
 
+PACK = Path(__file__).resolve().parents[1] / "addons" / "stacked-frames"
+MAIN = "BP/scripts/main.js"
+ANIMATION = "RP/animations/frame.animation.json"
 BLOCKS = "https://raw.githubusercontent.com/Mojang/bedrock-samples/15701fa9c13923f12662984c32c124327e40e3d3/metadata/vanilladata_modules/mojang-blocks.json"
 STATES = "https://learn.microsoft.com/ja-jp/minecraft/creator/reference/content/blockreference/examples/intrinsicblockstateslist?view=minecraft-bedrock-stable"
 JAVA = "https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-5#:~:text=item_frame%20and%20glow_item_frame"
 
-
-def snippet(title, code, url, label):
-    return f'''<figure class="fg-code"><figcaption>{escape(title)}</figcaption><pre tabindex="0"><code>{escape(code)}</code></pre>
-<a href="{escape(url, quote=True)}">{escape(label)} <span aria-hidden="true">↗</span></a></figure>'''
-
-
-def render_guide():
-    """Return a self-contained article. Links are relative to the tech page."""
-    vanilla = snippet("Mojang の公開データ ｜ 標準の額縁 1 件分", '''{
+# Verified against the complete minecraft:frame entry in mojang-blocks.json (lines 9477–9492).
+FRAME_RECORD = """{
   "name": "minecraft:frame",
   "properties": [
     { "name": "facing_direction" },
@@ -23,77 +22,240 @@ def render_guide():
   ],
   "raw_id": 199,
   "serialization_id": "tile.frame"
-}''', BLOCKS, "公式データの全ブロック一覧を開く（JSON）")
-    spawn = snippet("設置位置を決めて額縁を作る処理 ｜ main.js 192–195 行", '''const location = add(center, faces[face], -0.525);
-const frame = dimension.spawnEntity(FRAME, location, {
-    spawnEvent: `wallframe:hitbox_${face}`, initialRotation: 0,
-});''', "../source/?file=BP/scripts/main.js#L192", "設置のコードを全文で読む")
-    rotate = snippet("回転を記録する処理 ｜ main.js 539–540 行", '''const rotation = (frame.getProperty(ROTATION) + 1) % 8;
-frame.setProperty(ROTATION, rotation);''', "../source/?file=BP/scripts/main.js#L539", "回転のコードを全文で読む")
-    return f'''<link rel="stylesheet" href="../../../guide.css">
-<article class="fg">
-<header class="fg-head"><a class="fg-back" href="../">← 重ね置き額縁</a>
-<p class="fg-kicker">重ね置き額縁の技術解説</p><h1>重ね置き額縁の仕組み</h1>
-<p class="fg-lead">このタンスの取っ手には、石のハーフブロックを使っています。<br>看板の前に額縁を置くと、どうして石が取っ手に見えるのでしょうか。</p></header>
-<figure class="fg-plate">
-<svg viewBox="0 0 680 230" role="img" aria-labelledby="fg-layer-title fg-layer-desc"><title id="fg-layer-title">引き出しの取っ手を分けた図</title><desc id="fg-layer-desc">壁に付けた看板、その手前に重なる額縁、額縁の中に飾る石のハーフブロックを、左から順に離して示しています。</desc>
-<defs><pattern id="fg-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#cfdfcf" stroke-width="1"/></pattern></defs>
-<rect width="680" height="230" rx="12" fill="#eef4e8"/><rect width="680" height="230" rx="12" fill="url(#fg-grid)"/>
-<path d="M84 122h493" fill="none" stroke="#778b76" stroke-dasharray="5 6" stroke-width="2"/>
-<g stroke="#583f2f" stroke-width="2.5" stroke-linejoin="round">
-<path d="m56 60 42-20 116 25-41 20z" fill="#d5aa70"/><path d="m173 85 41-20v73l-41 21z" fill="#875b37"/>
-<path d="m56 60 117 25v74L56 134z" fill="#ae7950"/><path d="m56 85 117 25m-117 0 117 25" fill="none" stroke="#896140"/>
-<path d="m66 80 99 21v41l-99-21z" fill="#dcad67"/><path d="m73 94 84 18m-75-3 44 10" stroke="#a77545" fill="none"/>
-</g>
-<g stroke="#73522e" stroke-width="2.5" stroke-linejoin="round">
-<path d="m296 53 12-6 101 22-12 6z" fill="#f5d99a"/><path d="m397 75 12-6v93l-12 6z" fill="#9d763f"/>
-<path d="m296 53 101 22v93l-101-22z" fill="#e7bf7a"/><path d="m305 65 83 18v73l-83-18z" fill="#a7643f"/>
-<path d="m312 76 68 15v55l-68-15z" fill="#965a39" stroke="none"/>
-</g><g stroke="#57585a" stroke-width="2.5" stroke-linejoin="round">
-<path d="m522 97 31-16 65 13-30 17z" fill="#d1d1c7"/><path d="m522 97 66 14v31l-66-14z" fill="#a3a59c"/>
-<path d="m588 111 30-17v30l-30 18z" fill="#777c75"/><path d="m531 105 21 5m10 13 16 3" stroke="#8a8e87"/>
-</g><g fill="#2d493b" font-family="system-ui,sans-serif" font-weight="700" font-size="17" text-anchor="middle">
-<text x="135" y="198">壁と看板</text><text x="351" y="198">重ねる額縁</text><text x="565" y="198">取っ手になる石</text></g></svg>
-<figcaption>図では、看板、額縁、石のハーフブロックを離して描いています。ゲームの中で重ねると、一つの引き出しに見えます。</figcaption></figure>
-<nav class="fg-toc" aria-label="解説の目次"><a href="#standard">標準の額縁</a><a href="#layers">重ね方</a><a href="#turn">回転の仕組み</a><a href="#cost">処理の軽さ</a></nav>
+}"""
 
-<section id="standard"><h2>統合版とJava版で、額縁の記録方法はどう違いますか？</h2>
-<div class="fg-pair"><div><h3>統合版 <small>ブロック</small></h3><p>標準の額縁は、壁の手前のマスを使うブロックです。そのマスには額縁の向きや、地図が入っているかどうかを記録します。看板が同じマスを使っていると、額縁を置く場所が重なってしまいます。</p></div>
-<div><h3>Java版 <small>エンティティ</small></h3><p>額縁は、ゲームの中で一つずつ扱う物体（エンティティ）です。どのブロックに取り付けたかを、額縁自身が座標として持っています。</p></div></div>
-<h3 class="fg-evidence-title">統合版の額縁には、どんな値が入っていますか？</h3>
-<p>Mojang の公開データで「額縁」を表す名前は <code>minecraft:frame</code> です。この額縁には、次の三つの状態が定義されています。</p>
-<dl class="fg-fields">
-<div><dt><code>facing_direction</code></dt><dd>額縁の向きです。公開データでは、六つの向きを 0～5 の整数で表します。</dd></div>
-<div><dt><code>item_frame_map_bit</code></dt><dd>地図が入っていれば <code>true</code>、入っていなければ <code>false</code> です。</dd></div>
-<div><dt><code>item_frame_photo_bit</code></dt><dd>写真が入っているかどうかも、同じように <code>true</code> と <code>false</code> で表します。</dd></div>
-</dl>
-<details id="frame-definition"><summary>公式データで額縁の定義を確認する（このページ内）</summary>
-<p>公式のブロック一覧から、額縁 1 件分を取り出しました。項目と値は原文のまま、改行と字下げを読みやすく整えています。</p>
-{vanilla}
-<p>出典は Mojang の <code>mojang-blocks.json</code>（版 <code>15701fa</code>、9477～9492 行）です。地図と写真の項目の意味は、<a href="{STATES}">Microsoft のブロック状態一覧</a>でも確認できます。</p></details>
-<p>Java版 1.21.5 の公式更新履歴では、額縁の取り付け位置を示す三つの座標を <code>block_pos</code> という一つの項目にまとめたと説明しています。<a href="{JAVA}">公式更新履歴の額縁の項目（英語）</a></p>
-<aside class="fg-aside"><strong>この違いをどう読むか</strong><p>統合版では「このマスに何があるか」、Java版では「この額縁はどこに付いているか」と考えると、データの形を追いやすくなります。ここまでは額縁の公開仕様をもとにした読み解きです。開発者がこの方式を選んだ理由や、両版の処理速度の差は、これらの資料からは分かりません。</p></aside>
-</section>
+# Each explanation points at an original source line, including its exact file and line number.
+# The identifying fragment also stops the build if a later pack revision moves that instruction.
+EXCERPTS = {
+    "input": (
+        MAIN, "看板を押したときの処理", "がくぶちを もって おしたとき",
+        [
+            (676, "if (frameItem(item))", "手に持っているものが、通常の額縁か輝く額縁かを調べます。", "てに もっているのが がくぶちか、しらべます。"),
+            (677, "event.cancel", "該当したときだけ、ゲームがこの操作に続けて行う標準の処理を止めます。", "がくぶちの ときは、いつもの おきかたを ここで とめます。"),
+            (678, "event.isFirstEvent", "押し続けても、額縁を置く処理は最初の1回だけ通します。", "おしっぱなしでも、はじめの 1かいだけ うけとります。"),
+            (679, "placementSite", "押したブロックと面から、額縁を付けるマスと向きを求めます。", "どこに、どの むきで つけるかを しらべます。"),
+            (680, "system.run(", "付ける場所が見つかったら、ワールドを変更できるタイミングで設置処理を呼びます。", "つけられる ばしょなら、そこに がくぶちを おく じゅんびを します。"),
+        ],
+    ),
+    "mount": (
+        MAIN, "支えと取り付け面の確認", "おなじ ところを たしかめる",
+        [
+            (214, "siteWithSupport", "その位置に額縁を置けて、後ろに支えるブロックがあるか、設置の直前にもう一度確かめます。", "うしろに ささえが あるか、つける まえに もういちど みます。"),
+            (215, "mountOf(frame) === face", "同じマスを使う専用額縁のうち、同じ面に付いたものがあれば、追加をやめます。", "おなじ マスの おなじ めんに がくぶちが あれば、これいじょう ふやしません。"),
+        ],
+    ),
+    "spawn": (
+        MAIN, "壁に沿って専用の額縁を作る処理", "かんばんの まえに わくを つくる",
+        [
+            (192, "faces[face], -0.525", "手前のマスの中心から壁に向かって、額縁の基準点を0.525ブロックずらします。", "がくぶちの ばしょを きめる しるしを、かべの ほうへ すこし ずらします。"),
+            (193, "dimension.spawnEntity(FRAME", "この位置にアドオン専用の額縁を作ります。FRAME は wallframe:frame を指します。", "きめた ところに、この アドオンの がくぶちを つくります。"),
+            (194, "spawnEvent:", "面に合う当たり判定を選び、額縁を作るときの向きを0度に指定します。", "つけた めんに あわせて、おしたときに あたる ところを きめます。"),
+            (195, "});", "ここで額縁を作る指示が終わり、できた額縁を frame として扱えます。", "ここまでで、がくぶちが ひとつ できあがります。"),
+        ],
+    ),
+    "item": (
+        MAIN, "保存が済んでから表示する処理", "いしを しまってから、みえる ように する",
+        [
+            (559, "getItem().clone()", "手に持っているアイテムを、名前などの情報ごと複製します。", "てに もっている アイテムを、なまえも いっしょに うつします。"),
+            (560, "display.amount = 1", "まとめて持っていても、額縁に入れるのは1個です。", "たくさん もっていても、かざるのは ひとつです。"),
+            (562, "items.setItem(0, display)", "額縁が持つ一つの収納欄に、そのアイテムを保存します。", "がくぶちの なかに、その アイテムを しまいます。"),
+            (563, "consume(player, slot)", "サバイバルでは手元から1個減らします。クリエイティブでは手元の数を保ちます。", "サバイバルでは、てに もっている かずが ひとつ へります。"),
+            (569, "renderItem(frame, display, player)", "保存できたアイテムを描く処理に渡します。石の形をどう見せるかは、ここから先の仕事です。", "しまった アイテムが みえる ように、かたちを えがきます。"),
+        ],
+    ),
+    "rotation": (
+        MAIN, "八つの向きを順にたどる処理", "おす たびに むきが かわる ひみつ",
+        [
+            (539, "% 8", "今の向きの番号に1を足し、8で割った余りを使います。7の次の番号は0です。", "つぎの むきの ばんごうを えらびます。7の つぎは 0です。"),
+            (540, "setProperty(ROTATION, rotation)", "選んだ番号を額縁に保存します。リソースパックがその番号を読んで描きます。", "えらんだ ばんごうを おぼえて、その むきで アイテムを みせます。"),
+        ],
+    ),
+    "map": (
+        MAIN, "記入済みの地図を構えたときの処理", "ちずを もったときの しらべかた",
+        [
+            (349, "aimsAtFrame", "中身のある額縁と、プレイヤーが狙っていない額縁をここで除きます。", "なかが からで、いま ねらっている がくぶちを えらびます。"),
+            (350, "mapSurface(frame)", "標準の額縁に使える空気のマスか、水源のマスかを調べます。", "ちずを はる ための ばしょが あるか、しらべます。"),
+            (351, "openMapFrame", "条件に合った場所だけ、向きと通常・発光の種類を引き継いだ標準の額縁に切り替えます。", "ばしょが あれば、マイクラの いつもの がくぶちに きりかえます。"),
+        ],
+    ),
+}
 
-<section id="layers"><h2>看板の前に、どうやって額縁を置きますか？</h2>
-<div class="fg-steps"><div><h3>付ける面を探す</h3><p>選んだ面の後ろに、額縁を支えるブロックがあるかを調べます。壁に付けた看板や旗では、その取り付け面も確かめます。</p></div><span aria-hidden="true">→</span><div><h3>枠を重ねる</h3><p>看板があるマスに、専用の額縁 <code>wallframe:frame</code> をエンティティとして作ります。看板は壁に付いたままです。</p></div><span aria-hidden="true">→</span><div><h3>中身をかざる</h3><p>額縁の中にアイテムを一つ保存します。リソースパックが種類と向きに合わせて描くので、横向きの石のハーフブロックが取っ手に見えます。</p></div></div>
-{spawn}<p><code>-0.525</code> は、額縁の基準点を壁の方へ 0.525 ブロックずらす指定です。額縁の見た目は壁の手前に残し、ゲームがブロックを置けるか調べるときに使う基準点を、壁の内側に寄せています。</p>
-<details><summary>地図を入れると、どうなりますか？</summary><p>記入済みの地図を手に持ち、中身のない額縁に照準を合わせます。標準の額縁を置ける場所なら、その額縁に切り替わり、ゲーム本来の地図を貼れます。看板などが同じマスを使っている場合は、前の空いた面に貼るよう案内します。<a href="../source/?file=BP/scripts/main.js#L345">地図の行き先を決める処理</a></p></details>
-<details><summary>前から置いてある額縁の向きはどうなりますか？</summary><p>地図や写真の入った額縁は標準のまま残します。移し替える額縁は、空き場所に一時的なコピーを作り、コンパレーターの信号を使って中身の向きを調べます。元のアイテムと向きを受け渡し、一時的な装置を片づけます。<a href="../source/?file=BP/scripts/migration.js#L138">レッドストーン信号の強さを読み取る処理</a></p></details>
-</section>
 
-<section id="turn"><h2>額縁を回すと、何が変わりますか？</h2>
-<div class="fg-demo"><svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#644832" d="M9 9h102v102H9z"/><path fill="#e6bf79" d="M13 13h94v94H13z"/><path fill="#955f40" d="M22 22h76v76H22z"/><g id="fg-stair"><path d="M34 62h20V42h28v39H34z" fill="#ddaa61" stroke="#614529" stroke-width="3"/><path d="M37 71h42m-22-18h21" fill="none" stroke="#ac793e" stroke-width="3"/></g></svg>
-<div><p>額縁を1回押すと、中の階段が45度回ります。下のボタンで、階段がフックに見える向きを探してみてください。</p>
-<button type="button" id="fg-turn" aria-label="図の階段を45度回す">↻　45度回す</button> <output id="fg-angle" aria-live="polite">0度</output></div></div>
-{rotate}<p><code>% 8</code> は8で割った余りです。向きの番号は <code>0 → 1 → … → 7 → 0</code> と進むので、8回押すと最初の向きに戻ります。リソースパックでは、この番号を45倍して、飾ったアイテムの角度を求めます。<a href="../source/?file=RP/animations/frame.animation.json#L30">角度を姿に反映する式</a></p>
-</section>
+@lru_cache(maxsize=None)
+def source_lines(path):
+    return (PACK / path).read_text(encoding="utf-8-sig").splitlines()
 
-<section id="cost"><h2>どこで処理の量を減らしていますか？</h2>
-<dl class="fg-facts"><div><dt>置くとき</dt><dd>額縁を1枚置くときは、選んだマスの中心から1ブロック以内を探します。その中からマスと取り付け面が一致するものを調べると、同じ面にすでに額縁があるか分かります。<a href="../source/?file=BP/scripts/main.js#L138">検索範囲の指定</a></dd></div>
-<div><dt>かざるとき</dt><dd>石のハーフブロックのように枠だけで描けるものは、表示を助けるエンティティを片づけます。手に持ったときの姿を使うアイテムだけに、この表示役を用意します。<a href="../source/?file=BP/scripts/main.js#L507">表示役の切り替え</a></dd></div>
-<div><dt>置いたあと</dt><dd>通常世界、ネザー、エンドで、読み込み済みの専用額縁と表示役を10ティックごとに点検します。ティックはゲーム内の時間の単位です。地図を貼る準備では、毎ティック、各プレイヤーが何を持っているかも確かめます。額縁やプレイヤーが増えるほど、点検の対象も増えます。<a href="../source/?file=BP/scripts/main.js#L738">定期点検のコード</a></dd></div></dl>
-<details><summary>既設の額縁を探すときの工夫</summary><p>地形を管理する区画を「チャンク」と呼びます。プレイヤーのいるチャンクと周囲2チャンクを、高さ32ブロックずつに分けて調べます。2人の近くに同じチャンクがあっても、一巡で調べるのは1回です。最後まで調べたチャンクは、次の1200ティックは休みます。<a href="../source/?file=BP/scripts/scan_existing_frames.js#L3">範囲と間隔の設定</a></p></details>
-<p class="fg-note">上のコードからは、探す場所や表示役の数を絞る工夫を確認できます。標準の額縁と同じ数を並べたときのフレームレートやメモリ使用量、統合版とJava版の速度差は、今回の検証では測っていません。</p></section>
-<footer class="fg-end"><a href="../source/">アドオンのソースコードをすべて見る →</a><a href="../">作例とダウンロードに戻る</a></footer></article>
-<script>document.getElementById("fg-turn").addEventListener("click",function(){{const stair=document.getElementById("fg-stair");const next=((Number(stair.dataset.step)||0)+1)%8;stair.dataset.step=next;stair.setAttribute("transform","rotate("+next*45+" 60 60)");document.getElementById("fg-angle").textContent=next*45+"度";}});</script>'''
+
+def source_url(path, number):
+    return f"../source/?file={quote(path, safe='/')}#L{number}"
+
+
+def annotated_excerpt(key, kids=False):
+    path, adult_title, child_title, rows = EXCERPTS[key]
+    parts = []
+    for number, expected, adult, child in rows:
+        line = source_lines(path)[number - 1].strip()
+        if expected not in line:
+            raise ValueError(f"{path}:{number} の解説と配布ソースの行をご確認ください。")
+        parts.append(
+            f'<li><div class="fg-instruction"><a href="{source_url(path, number)}" '
+            f'aria-label="{escape(path)} の {number} 行目">{number}</a>'
+            f'<code>{escape(line)}</code></div><p>{escape(child if kids else adult)}</p></li>'
+        )
+    label = "ゲームの コードを のぞく" if kids else "配布版のコード"
+    expanded = " open" if key == "spawn" and not kids else ""
+    return (
+        f'<details class="fg-source"{expanded}><summary>{label}'
+        f'<span>{escape(child_title if kids else adult_title)}</span></summary>'
+        f'<p class="fg-filename">{escape(path)}'
+        f'　{"すうじを おすと、その ぎょうが ひらきます。" if kids else "行番号から、解説付きのソース全文を開けます。"}</p>'
+        f'<ul class="fg-lines">{"".join(parts)}</ul></details>'
+    )
+
+
+def stages(kids, asset_root):
+    entries = (
+        ("tech-sign", "壁にオークの看板を付けます", "かべに かんばんを つけます"),
+        ("tech-frame", "看板と同じ面に額縁を重ねます", "かんばんに がくぶちを かさねます"),
+        ("tech-handle", "滑らかな石のハーフブロックを取っ手にします", "いしを ひとつ いれると、とってに みえます"),
+    )
+    images = []
+    for i, (file, adult, child) in enumerate(entries, 1):
+        title = child if kids else adult
+        url = f"{asset_root}guide-media/{file}.svg"
+        images.append(
+            f'<li><figure><a href="{url}" aria-label="{title}の写真を大きく見る">'
+            f'<img src="{url}" alt="{title}" width="640" height="480"></a>'
+            f'<figcaption><b aria-hidden="true">{i}</b>{title}</figcaption></figure></li>'
+        )
+    return f'<ol class="fg-shots" aria-label="{"とってが できるまで" if kids else "ゲーム内で取っ手ができるまで"}">{"".join(images)}</ol>'
+
+
+def rotation_photos(kids, asset_root):
+    labels = (
+        ("tech-handle", "回す前の取っ手", "まわす まえ"),
+        ("tech-turned", "1回押した後の取っ手（45度）", "1かい おした あと（45ど）"),
+    )
+    photos = []
+    for filename, adult, child in labels:
+        label = child if kids else adult
+        url = f"{asset_root}guide-media/{filename}.svg"
+        photos.append(f'<figure><a href="{url}"><img src="{url}" alt="{label}" '
+                      f'width="640" height="480" loading="lazy"></a><figcaption>{label}</figcaption></figure>')
+    return '<div class="fg-rotation-photos">' + "".join(photos) + '</div>'
+
+
+def mount_diagram(kids):
+    title = "うえから みた、かべと がくぶちの ばしょ" if kids else "壁を上から見た断面図"
+    wall = "かべ" if kids else "壁"
+    cell = "かんばんの マス" if kids else "看板があるマス"
+    anchor = "がくぶちの しるし" if kids else "額縁の基準点"
+    center = "マスの まんなか" if kids else "マスの中心"
+    caption = ("みどりの まるは、がくぶちの ばしょを おぼえる しるしです。かべの なかに すこしだけ はいっています。"
+               if kids else "緑の点がコードの location です。マスの中心から壁までの0.5ブロックと、壁に入る0.025ブロックを合わせた位置です。")
+    return f'''<figure class="fg-mount"><figcaption>{title}</figcaption>
+<svg viewBox="0 0 400 130" role="img" aria-label="{title}。{caption}" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="4" width="160" height="80" fill="#d3c4ab"/>
+<rect x="160" y="4" width="240" height="80" fill="#eaf0e8"/>
+<path d="M160 4V84" stroke="#6d634f" stroke-width="2"/>
+<g fill="#273e32" font-size="16"><text x="16" y="32">{wall}</text><text x="176" y="32">{cell}</text></g>
+<path d="M280 58H154" stroke="#31644c" stroke-dasharray="4 3"/>
+<path d="M154 64V79L119 100H16 M280 64V100H374" fill="none" stroke="#586c5e" stroke-width="1.5"/>
+<circle cx="154" cy="58" r="4.5" fill="#12643c"/><circle cx="280" cy="58" r="4.5" fill="white" stroke="#31483b" stroke-width="2"/>
+<g fill="#213d2e" font-size="15" font-weight="650"><text x="16" y="121">{anchor}</text><text x="389" y="121" text-anchor="end">{center}</text></g>
+</svg><p>{caption}</p></figure>'''
+
+
+def evidence(kids):
+    heading = "マイクラが がくぶちに つけた なまえを みる" if kids else "公式データで額縁の定義を確認する（このページ内）"
+    intro = ("いつもの がくぶちの なまえは minecraft:frame です。どちらを むいているか、ちずや しゃしんが はいっているかを おぼえています。"
+             if kids else
+             "標準の額縁は minecraft:frame というブロックです。Mojang のブロック一覧から額縁1件分を抜き出し、改行を整えました。")
+    field_notes = (
+        ("facing_direction", "がくぶちの むきです。", "向きです。公開データでは、六つの向きを0～5の整数で表します。"),
+        ("item_frame_map_bit", "ちずが はいっているかを あらわします。", "地図が入っていると true、入っていないと false です。"),
+        ("item_frame_photo_bit", "しゃしんが はいっているかを あらわします。", "写真が入っているかどうかも、同じ二つの値で記録します。"),
+    )
+    definitions = "".join(
+        f"<div><dt><code>{key}</code></dt><dd>{child if kids else adult}</dd></div>"
+        for key, child, adult in field_notes
+    )
+    return f"""<details id="frame-definition"><summary>{heading}</summary><p>{intro}</p>
+<dl class="fg-fields">{definitions}</dl>
+<pre class="fg-record" tabindex="0"><code>{escape(FRAME_RECORD)}</code></pre>
+<p class="fg-origin">Mojang · mojang-blocks.json · 15701fa · 9477–9492 行</p>
+<p><a href="{BLOCKS}">{"もとの データを ひらく" if kids else "公式の元データ全体を開く（JSON）"}</a>　<a href="{STATES}">{"ちずと しゃしんの こうしき せつめい" if kids else "地図と写真の状態を公式資料で確認する"}</a></p></details>"""
+
+
+def adult_article(asset_root):
+    return f"""
+<section id="standard"><h2>標準の額縁が看板と同じ面に置けない理由</h2>
+<p>壁に付けた看板は薄く見えますが、統合版では壁の手前の1マスを使うブロックです。標準の額縁も同じマスを使います。そのため、看板の正面を狙っても、そこに二つ目のブロックは置けません。</p>
+<p>看板の定義はゲーム標準のままです。このアドオンで追加したのは <code>wallframe:frame</code> という専用の額縁です。ゲーム内で独立した物体（エンティティ）として扱うため、看板のブロックをその場に残したまま、額縁を重ねられます。</p>
+{evidence(False)}</section>
+<section id="layers"><h2>壁を押した1回を、額縁の設置につなげます</h2>
+<p>額縁を手に持って看板を押すと、通常の操作が実行される直前にアドオンがその操作を受け取ります。壁付きの看板から向きを読み、後ろに支えがあるか、同じ場所の同じ面に額縁がないかを確かめます。長押しで何枚も付くことも防ぎます。</p>
+{annotated_excerpt("input")}{annotated_excerpt("mount")}
+<h3>なぜ 0.525 ブロックずらすのでしょうか</h3>
+<p>額縁を置くマスの中心から壁の表面までは0.5ブロックです。そこで、壁に向かって0.525ブロックずらし、額縁の基準点だけを壁の内側に0.025ブロック入れます。額縁は壁の手前に見えますが、後からブロックを置くときには、手前のマスに基準点が残りません。</p>
+{mount_diagram(False)}
+{annotated_excerpt("spawn")}</section>
+<section id="contents"><h2>石のハーフブロックは、額縁の中にあります</h2>
+<p>額縁には<a href="{source_url('BP/entities/frame.json', 708)}">一つだけ収納欄</a>があります。手に持った石を1個分そこに保存してから、ビヘイビアパックが種類に合った形を選び、リソースパックが額縁の内側に描きます。取り出すときに受け取るのは、この収納欄に入っていたアイテムです。</p>
+{annotated_excerpt("item")}</section>
+<section id="turn"><h2>額縁を押すと、中身だけが45度回ります</h2>
+<p>額縁を壁に付けた面と、中のアイテムの向きは別々に記録しています。中身が入った額縁を使うと、向きの番号が <strong>0 → 1 → … → 7 → 0</strong> と一つ進みます。リソースパックはこの番号を45倍して角度を求めるので、看板を付けたまま取っ手の傾きだけを変えられます。下の写真で、横向きの取っ手が1回分の回転で右下がりになる様子を見比べられます。</p>
+{rotation_photos(False, asset_root)}{annotated_excerpt("rotation")}<p><a href="{source_url(ANIMATION, 30)}">リソースパックで角度を計算する行を見る</a></p></section>
+<section id="map"><h2>地図には、ゲーム標準の額縁を使います</h2>
+<p>地図には、そのワールドで歩いて記録した地形が入っています。記入済みの地図を手に持ち、中身のない専用額縁を狙うと、空気のマスか水源なら、同じ向きの標準額縁に切り替えます。そこに地図を貼ると、マイクラ自身が地形を描いてくれます。</p>
+<p>取っ手の例では、同じマスを看板が使っています。ここに標準額縁を置くと看板の場所を取ってしまうので、地図を貼るときは、正面が空いた別の面を使います。</p>
+{annotated_excerpt("map")}</section>
+<section id="cost"><h2>点検する場所と、表示に使う物体の数</h2>
+<p>1枚置くために周囲の額縁を探す範囲は、指定したマスの中心から1ブロック以内です。枠だけでアイテムを描けるときは、表示を助けるエンティティを片づけます。すでにある額縁と表示役については、読み込み済みの範囲を10ティックごとに点検します。額縁の数が増えると点検の対象も増えます。</p>
+<p><a href="{source_url(MAIN, 138)}">周辺を探す範囲</a>　<a href="{source_url(MAIN, 507)}">表示役の切り替え</a>　<a href="{source_url(MAIN, 747)}">定期点検の処理</a></p>
+<details><summary>以前から置いてある額縁はどうなりますか？</summary><p>プレイヤーの近くのチャンクを高さ32ブロックずつに分けて調べます。地図や写真の入った額縁はその場に残します。通常のアイテムが入った額縁を移すときは、一時的なコピーにコンパレーターをつないで信号の強さを読み、中身の向きまで引き継ぎます。</p><p><a href="{source_url('BP/scripts/scan_existing_frames.js', 3)}">調べる範囲の設定</a>　<a href="{source_url('BP/scripts/migration.js', 138)}">信号から向きを読み取る処理</a></p></details>
+<details><summary>参考：Java版では、額縁をどう記録しますか？</summary><p>Java版の標準額縁はエンティティです。1.21.5 の更新履歴には、額縁の取り付け先を示す三つの座標を <code>block_pos</code> にまとめたとあります。統合版の「このマスにどのブロックがあるか」と合わせて読むと、似た見た目にも異なる表現があることが分かります。この資料から両版の処理速度は比べられません。</p><p><a href="{JAVA}">Java版の公式更新履歴（英語）</a></p></details></section>"""
+
+
+def child_article(asset_root):
+    return f"""
+<section id="standard"><h2>うすい かんばんも、1マス つかいます</h2>
+<p>かべに ついた かんばんの まえは、あいている ように みえますね。でも、マイクラでは そこは かんばんの マスです。いつもの がくぶちも、おなじ マスを つかいます。</p>
+{evidence(True)}</section>
+<section id="layers"><h2>かんばんを のこして、わくを かさねます</h2>
+<p>この アドオンは、かんばんを おしたとき、うしろに かべが あるかを たしかめます。そこに ちいさな がくぶちを ひとつ つくります。かんばんは かべに ついたままです。</p>
+{mount_diagram(True)}
+{annotated_excerpt("spawn", True)}</section>
+<section id="contents"><h2>いしを ひとつ、いれて みましょう</h2>
+<p>「なめらかな いしの ハーフブロック」を もって、からの がくぶちを おします。いしが かんばんの まえに みえます。タンスの とって みたいですね。いしは がくぶちの なかに しまってあるので、あとで とりだせます。</p>
+{annotated_excerpt("item", True)}</section>
+<section id="turn"><h2>おすと、いしだけが まわります</h2>
+<p>いしが はいった がくぶちを もういちど おしてみて ください。すこし ななめに なります。1かいで 45ど、8かい おすと もとの むきです。かんばんは まわりません。</p>
+{rotation_photos(True, asset_root)}{annotated_excerpt("rotation", True)}</section>
+<section id="map"><h2>ちずを はるなら、まえが あいた かべへ</h2>
+<p>かんばんが ついていない ところに、からの がくぶちを つけます。あるいて つくった ちずを もって そこを ねらうと、いつもの がくぶちに きりかわります。ちずを はると、あるいた ばしょが かべに うつります。</p></section>
+<section id="cost"><h2>ちかくの がくぶちを しらべます</h2>
+<p>がくぶちを つけるとき、アドオンは つけたい マスの すぐ ちかくを しらべます。おなじ めんに もう ひとつ あれば、それいじょう ふやしません。</p></section>"""
+
+
+def render_guide(kids=False):
+    asset_root = "../../../../" if kids else "../../../"
+    title = "かんばんに とってが つく ひみつ" if kids else "看板に額縁を重ね、取っ手を作る仕組み"
+    lead = ("この タンスの とって、なにで できていると おもいますか？　しゃしんを じゅんに みてみましょう。"
+            if kids else "オークの看板が引き出しの前板に、滑らかな石のハーフブロックが取っ手になります。石を支えているのは、看板に重ねた額縁です。壁を押してから取っ手が画面に映るまでを、写真と配布版のコードで追います。")
+    capture = ("おなじ ばしょから とった、マイクラの ほんものの しゃしんです。" if kids else
+               "撮影用のワールドで配布版の設置・収納・回転の処理を順に動かし、同じ位置から撮影しました。")
+    back = "かさねおき がくぶち" if kids else "重ね置き額縁"
+    source = "がくぶちの プログラムを みる" if kids else "解説付きのソースコード全文を見る"
+    label = "とっての つくりかた" if kids else "技術的詳細"
+    links = (("standard", "かんばんの マス", "標準の額縁"), ("layers", "わく", "設置"),
+             ("contents", "いし", "中身と表示"), ("turn", "むき", "回転"), ("map", "ちず", "地図"),
+             ("cost", "ちかくを しらべる", "処理の範囲"))
+    toc = "".join(f'<a href="#{anchor}">{child if kids else adult}</a>' for anchor, child, adult in links)
+    return f"""<link rel="stylesheet" href="{asset_root}guide.css">
+<article class="fg"><header class="fg-head"><a href="../">← {back}</a>
+<p class="fg-kicker">{label}</p><h1>{title}</h1><p class="fg-lead">{lead}</p></header>
+{stages(kids, asset_root)}<p class="fg-capture">{capture}</p>
+<nav class="fg-toc" aria-label="{"もくじ" if kids else "解説の目次"}">{toc}</nav>
+{child_article(asset_root) if kids else adult_article(asset_root)}
+<footer class="fg-end"><a href="../source/">{source} →</a><a href="../">← {back}</a></footer></article>"""
