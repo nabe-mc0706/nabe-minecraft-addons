@@ -110,7 +110,7 @@ def build_source(addon_dir: Path, output_dir: Path) -> None:
     metadata = json.dumps(entries, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     body = f"""
 <div class="sv-shell">
-<nav class="sv-breadcrumb" aria-label="現在地"><a href="../../../">作品一覧</a><span>／</span><a href="../">{html.escape(name)}</a><span>／</span>ソースコード</nav>
+<nav class="sv-breadcrumb" aria-label="現在地"><a href="../../../#list">アドオン一覧</a><span>／</span><a href="../">{html.escape(name)}</a><span>／</span>ソースコード</nav>
 <header class="sv-intro"><div><p class="sv-product">{html.escape(name)} <span>v{html.escape(version)}</span></p>
 <h1>ソースコード</h1><p class="sv-lead">配布ファイルの中身を、そのまま読めます。</p></div>
 <a class="sv-guide" href="../tech/">図で仕組みを読む <span aria-hidden="true">→</span></a></header>
@@ -144,7 +144,7 @@ def build_source(addon_dir: Path, output_dir: Path) -> None:
                   TITLE=esc(title), DESCRIPTION=esc(f"{name} {version} のコード全文と画像・構造データをファイル別に閲覧できます。"),
                   SITE_NAME=esc(config["site_name"]), AUTHOR=esc(config["author"]), YEAR=str(datetime.date.today().year),
                   KEYWORDS=esc(", ".join(config.get("keywords", []))), GSC="", CANONICAL=esc(canonical),
-                  SOCIAL_IMAGE=esc(f"{base}/addons/{quote(addon_dir.name)}/icon.png"), NAV_GUIDE="../tech/",
+                  SOCIAL_IMAGE=esc(f"{base}/addons/{quote(addon_dir.name)}/icon.png"),
                   JSONLD=json.dumps({"@context":"https://schema.org","@type":"WebPage","name":title,"url":canonical},
                                     ensure_ascii=False).replace("<", "\\u003c"))
     layout = (ROOT / "site/layout.html").read_text(encoding="utf-8")
