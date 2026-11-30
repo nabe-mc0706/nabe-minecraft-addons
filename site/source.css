@@ -91,3 +91,9 @@
 .sv-reading-tools a {margin-left:auto}
 .sv-scroll {container-type:inline-size}
 .sv-code .sv-annotation {position:sticky;left:.65rem;box-sizing:border-box;width:calc(100cqi - 1.6rem);max-width:68ch;margin:.7rem .65rem .25rem;padding:.45rem .7rem;border-left:3px solid #82bc9b;background:#243f40;color:#d6eedb;font:normal .82rem/1.65 "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;white-space:normal;overflow-wrap:anywhere}
+.sv-shell[data-kids="true"] .sv-lead {max-width:38rem;line-height:1.9}
+.sv-shell[data-kids="true"] .sv-tree .sv-file {font:inherit;font-size:.87rem}
+.sv-tree .sv-file small {display:block;margin-top:.1rem;font:.71rem/1.45 ui-monospace,monospace;color:var(--sv-muted)}
+.sv-shell[data-kids="true"] .sv-file-head h2 {font-family:inherit;letter-spacing:normal}
+.sv-shell[data-kids="true"] .sv-code .sv-annotation {font-size:.93rem;line-height:1.85}
+.sv-shell[data-kids="true"] .sv-reading-tools select {width:21rem;max-width:100%}

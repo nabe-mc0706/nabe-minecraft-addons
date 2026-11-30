@@ -10,9 +10,9 @@
 
 ## アドオンの入れ方
 
-1. 上のサイトで **ダウンロード** ボタンを押して `.mcaddon` ファイルを保存
-2. 保存したファイルを開くと、マイクラが起動して自動で読み込まれる
-3. ワールドの **設定 → ビヘイビアパック / リソースパック** から有効にする
+Windowsでは、配布ページから **重ね置き額縁.mcaddon** を保存し、ダブルクリックしてマイクラで開きます。ワールドの設定でビヘイビアパックを有効にしたら、リソースパックも「使用中」に表示されることをご確認ください。
+
+押す場所は写真の赤い枠で確認できます。[社員向けのダウンロード手順](https://nabe-mc0706.github.io/nabe-minecraft-addons/install/)・[こどもむけの いれかた](https://nabe-mc0706.github.io/nabe-minecraft-addons/kids/install/)
 
 - 対応：Windows・Android・iPhone / iPad など
 - Switch・PlayStation・Xbox は自作アドオンを入れられません
@@ -26,7 +26,8 @@
 
 ## 額縁のしくみを知りたい人へ
 
-- [図で読む技術解説](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/tech/)では、統合版とJava版の額縁を公式資料で見くらべ、アドオンの階段を45度ずつ回して試せます。
+- 看板に額縁を重ね、石の取っ手を取り付けて回すまでを、統合版で撮影した4枚の写真と配布版のコードで解説します。[社員向けの技術解説](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/tech/)
+- こどもむけの ページでは、しゃしんを みながら、とってが できるまでを たどれます。[かんばんに とってが つく ひみつ](https://nabe-mc0706.github.io/nabe-minecraft-addons/kids/addons/stacked-frames/tech/)
 - [ソースコード全文](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/source/)では、配布版に入っているビヘイビアパックとリソースパックの全ファイルを開けます。
 
 ---

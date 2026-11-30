@@ -27,6 +27,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from install_guide import DOWNLOAD_NAME
+from audience import page_layout
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDONS_DIR = ROOT / "addons"
@@ -260,7 +261,6 @@ def pack_label(t: str) -> str:
 
 def build_site(config: dict, addons: list[dict]) -> None:
     base_url = site_base_url(config)
-    layout = (SITE_SRC / "layout.html").read_text(encoding="utf-8")
     site_name = config.get("site_name", "なべのマイクラアドオン")
     author = config.get("author", "なべ")
 
@@ -271,8 +271,10 @@ def build_site(config: dict, addons: list[dict]) -> None:
     media = SITE_SRC / "guide-media"
     shutil.copytree(media, OUT / "guide-media", ignore=shutil.ignore_patterns("game-steps.json"))
 
-    def page(path: str, title: str, description: str, body: str, depth: int, jsonld: dict) -> None:
-        root = "../" * depth
+    def page(route: str, title: str, description: str, body: str, jsonld: dict, kids: bool) -> None:
+        layout = page_layout(kids, route)
+        path = ("kids/" if kids else "") + route
+        root = "../" * len(Path(route).parts)
         out = render(
             layout,
             TITLE=esc(title), DESCRIPTION=esc(description), SITE_NAME=esc(site_name),
@@ -288,15 +290,13 @@ def build_site(config: dict, addons: list[dict]) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(out, encoding="utf-8")
 
-    from showroom import addon_page, catalogue_card, front_page
+    from showroom import addon_page, catalogue_card, front_page, edition_copy
     from install_guide import render_install
     from frame_guide import render_guide
     from source_view import build_source
     # --- アドオンごとのページ ---
-    cards = []
     for a in addons:
         aid = a["id"]
-        dl = "downloads/" + quote(a["download_name"])
         icon_out = OUT / "addons" / aid / "icon.png"
         icon_out.parent.mkdir(parents=True, exist_ok=True)
         if a["icon"]:
@@ -307,46 +307,47 @@ def build_site(config: dict, addons: list[dict]) -> None:
         asset_dir.mkdir(exist_ok=True)
         for img in a["images"]:
             shutil.copy2(img, asset_dir / img.name)
-        cards.append(catalogue_card(a))
-        body = addon_page(a)
-        if aid == "stacked-frames":
-            guide = f"addons/{aid}/tech/"
-            page(guide, f"重ね置き額縁の仕組み | {site_name}", "統合版とJava版の額縁の違いと、看板の上に額縁を重ねる仕組みを、図とコードで紹介します。", render_guide(), 3,
-                 {"@context": "https://schema.org", "@type": "TechArticle", "headline": "重ね置き額縁の仕組み"})
-            build_source(a["dir"], icon_out.parent / "source")
+    for kids in (False, True):
+        edition_root = OUT / "kids" if kids else OUT
+        edition_name = "なべのアドオンしゅう" if kids else site_name
+        cards = []
+        for addon in addons:
+            a = edition_copy(addon, kids)
+            aid = a["id"]
+            detail = f"addons/{aid}/"
+            cards.append(catalogue_card(a, kids))
+            if aid == "stacked-frames":
+                title = "かんばんに とってが つく ひみつ" if kids else "看板に額縁を重ね、取っ手を作る仕組み"
+                desc = ("しゃしんを じゅんばんに みながら、いしの とってが つく しくみを たどります。" if kids else
+                        "看板に額縁を設置し、石を保存して45度ずつ回すまでを、実際のゲーム画面と配布版のコードで解説します。")
+                page(detail + "tech/", f"{title} | {edition_name}", desc, render_guide(kids),
+                     {"@context": "https://schema.org", "@type": "TechArticle", "headline": title}, kids)
+                build_source(a["dir"], edition_root / detail / "source", kids=kids)
+            page(detail, f"{a['name']} | {edition_name}", a["description"], addon_page(a, kids),
+                 {"@context": "https://schema.org", "@type": "SoftwareApplication",
+                  "name": addon["name"], "description": a["description"], "applicationCategory": "GameApplication",
+                  "operatingSystem": "Minecraft Bedrock Edition", "softwareVersion": a["version"], "dateModified": a["updated"],
+                  "author": {"@type": "Person", "name": author},
+                  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
+                  "downloadUrl": base_url + "downloads/" + quote(a["download_name"])}, kids)
 
-        page(
-            f"addons/{aid}/",
-            f"{a['name']} | {site_name}（マイクラ統合版アドオン）",
-            f"{a['description']} マインクラフト統合版（Bedrock）向けの無料アドオン。",
-            body, 2,
-            {
-                "@context": "https://schema.org", "@type": "SoftwareApplication",
-                "name": a["name"], "description": a["description"],
-                "applicationCategory": "GameApplication", "operatingSystem": "Minecraft Bedrock Edition",
-                "softwareVersion": a["version"], "dateModified": a["updated"],
-                "author": {"@type": "Person", "name": author},
-                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
-                "downloadUrl": base_url + dl,
-            },
-        )
-
-    page("install/", f"ダウンロード手順 | {site_name}", "Windowsで重ね置き額縁を入れる方法を、赤枠つきの写真と図で順番に紹介します。",
-         render_install(media), 1, {"@context": "https://schema.org", "@type": "WebPage", "name": "重ね置き額縁のダウンロード手順"})
-
-    # --- トップページ ---
-    body = front_page(addons, cards, site_name)
-    page(
-        "", f"{site_name} | マイクラ統合版の無料アドオン配布", config.get("description", ""), body, 0,
-        {"@context": "https://schema.org", "@type": "WebSite", "name": site_name, "url": base_url,
-         "author": {"@type": "Person", "name": author}},
-    )
+        install_title = "がくぶちの いれかた" if kids else "ダウンロード手順"
+        install_desc = ("あかい わくと おなじ ばしょを おして、ワールドに がくぶちを いれます。" if kids else
+                        "Windows で重ね置き額縁を導入する手順を、赤枠付きの写真と説明図で紹介します。")
+        page("install/", f"{install_title} | {edition_name}", install_desc, render_install(media, kids),
+             {"@context": "https://schema.org", "@type": "WebPage", "name": install_title}, kids)
+        home_desc = "がくぶちを かさねて、マイクラで かぐを つくります。" if kids else "マイクラ統合版で家具を作れるアドオンを無料で配布しています。作例、導入手順、技術解説、ソースコードをご覧いただけます。"
+        page("", f"{edition_name} | {'マイクラで あそぼう' if kids else 'マイクラ統合版の無料アドオン配布'}",
+             home_desc, front_page(addons, cards, site_name, kids),
+             {"@context": "https://schema.org", "@type": "WebSite", "name": edition_name,
+              "url": base_url + ("kids/" if kids else ""), "author": {"@type": "Person", "name": author}}, kids)
 
     # --- 検索エンジン用 ---
     if base_url.startswith("http"):
         urls = [base_url, base_url + "install/"] + [f"{base_url}addons/{a['id']}/" for a in addons]
         if any(a["id"] == "stacked-frames" for a in addons):
             urls.extend(base_url + "addons/stacked-frames/" + view + "/" for view in ("tech", "source"))
+        urls += [base_url + "kids/" + url.removeprefix(base_url) for url in urls]
         sitemap = "\n".join(f"  <url><loc>{esc(u)}</loc></url>" for u in urls)
         (OUT / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n'

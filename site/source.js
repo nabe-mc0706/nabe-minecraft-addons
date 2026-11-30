@@ -1,6 +1,8 @@
 (() => {
   "use strict";
   const el = id => document.getElementById("sv-" + id);
+  const kids = document.querySelector(".sv-shell").dataset.kids === "true";
+  const say = (staff, child) => kids ? child : staff;
   const files = JSON.parse(el("files").textContent);
   const byPath = new Map(files.map(file => [file.path, file]));
   const primary = byPath.has("BP/scripts/main.js") ? "BP/scripts/main.js" : files[0].path;
@@ -42,7 +44,8 @@
   function filterTree() {
     const query = el("filter").value.trim().toLowerCase();
     tree.querySelectorAll(".sv-file").forEach(link => {
-      link.parentElement.hidden = !link.dataset.file.toLowerCase().includes(query);
+      const searchable = link.dataset.file + " " + (byPath.get(link.dataset.file).title || "");
+      link.parentElement.hidden = !searchable.toLowerCase().includes(query);
     });
     folders.slice().reverse().forEach(folder => {
       const matches = !!folder.querySelector("li:not([hidden]) > .sv-file");
@@ -67,8 +70,8 @@
   }
   function showMeta(file) {
     const end = file.path.lastIndexOf("/");
-    el("name").textContent = file.path.slice(end + 1);
-    el("path").textContent = file.path.slice(0, end);
+    el("name").textContent = file.title || file.path.slice(end + 1);
+    el("path").textContent = kids ? file.path : file.path.slice(0, end);
     el("note").textContent = file.note;
     el("note").hidden = !file.note;
     el("type").textContent = file.label;
@@ -82,9 +85,11 @@
       el("reading").download = file.reading.split("/").pop();
     }
     const select = el("function");
-    select.replaceChildren(new Option("関数を選んでください", ""));
+    select.replaceChildren(new Option(say("関数を選んでください", "どんな しごとを みますか？"), ""));
     for (const [line, note] of Object.entries(file.comments || {})) {
-      if (note.name) select.add(new Option(note.name + "（" + line + "行）", line));
+      if (!note.name) continue;
+      const label = kids ? line + "ぎょう　" + note.text.split("。")[0] : note.name + "（" + line + "行）";
+      select.add(new Option(label, line));
     }
     el("functions").hidden = select.options.length < 2;
     resumeSelection(file);
@@ -101,7 +106,7 @@
     for (const [number, text] of Object.entries(active.translated || {})) lines[number - 1] = text;
     el("line").max = lines.length;
     el("format").hidden = !active.path.toLowerCase().endsWith(".json");
-    el("format").textContent = readable ? "原文の行に戻す" : "JSONを整形して読む";
+    el("format").textContent = readable ? say("原文の行に戻す", "もとの ならびに もどす") : say("JSONを整形して読む", "よみやすく ならべる");
     el("format").setAttribute("aria-pressed", String(readable));
     lastQuery = "";
     matchLine = -1;
@@ -142,15 +147,15 @@
       row.className = "sv-row" + (number === marked ? " sv-marked" : "");
       row.dataset.line = number;
       anchor.href = linkTo(active.path, number, readable);
-      anchor.setAttribute("aria-label", number + "行目へのリンク");
+      anchor.setAttribute("aria-label", number + say("行目へのリンク", "ぎょうめを ひらく"));
       anchor.textContent = number;
       tokenise(code, lines[i]);
       row.append(anchor, code);
       fragment.append(row);
     }
     el("code").replaceChildren(fragment);
-    el("range").textContent = (readable ? "整形表示 " : "") + (first + 1).toLocaleString() + "–" +
-      stop.toLocaleString() + " / " + lines.length.toLocaleString() + " 行";
+    el("range").textContent = (readable ? say("整形表示 ", "ならべかえた コード　") : "") + (first + 1).toLocaleString() + "–" +
+      stop.toLocaleString() + " / " + lines.length.toLocaleString() + say(" 行", " ぎょう");
     el("prev").disabled = first === 0;
     el("next").disabled = stop === lines.length;
     el("scroll").scrollLeft = 0;
@@ -181,14 +186,19 @@
     const start = continuing ? matchLine : Math.max(0, marked - 1);
     for (let n = 0; n <= lines.length; n++) {
       const index = (start + n) % lines.length;
-      const at = lines[index].indexOf(term, n === 0 && continuing ? matchOffset + 1 : 0);
-      if (at < 0) continue;
-      lastQuery = term; matchLine = index; matchOffset = at;
+      const note = active.comments?.[index + 1]?.text;
+      const prefix = note ? note + "\n" : "";
+      const found = (prefix + lines[index]).indexOf(term, n === 0 && continuing ? matchOffset + 1 : 0);
+      if (found < 0) continue;
+      lastQuery = term; matchLine = index; matchOffset = found;
+      const inNote = found < prefix.length;
+      const at = inNote ? found : found - prefix.length;
       go(active.path, index + 1, readable);
-      el("match").textContent = (index + 1).toLocaleString() + "行目に見つかりました。";
+      el("match").textContent = (index + 1).toLocaleString() + say("行目に見つかりました。", "ぎょうめに ありました。");
       el("match").hidden = false;
       // Reveal the match even in generated JSON that occupies a single long line.
-      const code = el("code").querySelector('[data-line="' + (index + 1) + '"] code');
+      const row = el("code").querySelector('[data-line="' + (index + 1) + '"]');
+      const code = inNote ? row?.previousElementSibling : row?.querySelector("code");
       if (code) {
         const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
         let node, count = 0, startNode, startOffset;
@@ -209,7 +219,7 @@
       }
       return;
     }
-    el("match").textContent = "一致する文字はありません。";
+    el("match").textContent = say("一致する文字はありません。", "その ことばは みつかりません。");
     el("match").hidden = false;
   });
 
@@ -238,11 +248,11 @@
     el("preview").replaceChildren(); el("preview").classList.remove("sv-binary"); el("code").replaceChildren();
     el("query").value = ""; el("line").value = ""; el("match").hidden = true;
     if (!file) {
-      el("name").textContent = "ファイルが見つかりません";
+      el("name").textContent = say("ファイルが見つかりません", "ファイルが みつかりません");
       for (const id of ["path", "note", "type", "weight"]) el(id).textContent = "";
       el("download").hidden = true;
       tree.querySelectorAll("[aria-current]").forEach(link => link.removeAttribute("aria-current"));
-      message("一覧からファイルを選んでください。");
+      message(say("一覧からファイルを選んでください。", "「ファイルを えらぶ」から、みたい ものを おしてください。"));
       return;
     }
     showMeta(file);
@@ -250,12 +260,12 @@
       if (file.kind === "image") {
         const img = document.createElement("img");
         img.src = file.raw;
-        img.alt = el("name").textContent + " の画像";
+        img.alt = el("name").textContent + say(" の画像", " の え");
         el("preview").append(img);
         el("preview").hidden = false;
         message("");
       } else {
-        message("保存されたバイト列を16進数で表示します。左端は、先頭から数えた位置です。");
+        message(say("保存されたバイト列を16進数で表示します。左端は、先頭から数えた位置です。", "たてものの かたちを、ゲームが よめる すうじに しています。ひだりの すうじで、はじめからの ばしょが わかります。"));
         try {
           const response = await fetch(file.raw, {signal:pending.signal});
           if (!response.ok) throw Error(response.status);
@@ -272,12 +282,12 @@
           el("preview").append(pre); el("preview").classList.add("sv-binary");
           el("preview").hidden = false;
         } catch (error) {
-          if (sequence === request && error.name !== "AbortError") message("「元のファイルを保存」から構造データを取得できます。");
+          if (sequence === request && error.name !== "AbortError") message(say("「元のファイルを保存」から構造データを取得できます。", "「もとの ファイルを ほぞん」から、この たてものの データを うけとれます。"));
         }
       }
       return;
     }
-    message("コードを読み込んでいます…");
+    message(say("コードを読み込んでいます…", "コードを ひらいています…"));
     try {
       const response = await fetch(file.raw, {signal: pending.signal});
       if (!response.ok) throw Error(response.status);
@@ -291,7 +301,7 @@
       loaded = true;
     } catch (error) {
       if (sequence !== request || error.name === "AbortError") return;
-      message("表示できませんでした。「元のファイルを保存」から原文を開けます。");
+      message(say("表示できませんでした。「元のファイルを保存」から原文を開けます。", "コードを ひらけませんでした。「もとの ファイルを ほぞん」も ためせます。"));
     }
   }
   window.addEventListener("popstate", refresh);
