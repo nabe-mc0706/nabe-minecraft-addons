@@ -78,6 +78,7 @@ UUID も全部新しく作ってくれるよ
 | name | サイトに出る名前 |
 | description | 1〜2行の説明（Google の検索結果にも出る） |
 | version | バージョン。更新したら上げよう |
+| listed | 配布サイトに載せるか。省略または `true` で掲載。`false` の作品は詳細ページやダウンロードも作りません。 |
 | minecraft | 対応バージョン |
 | tags | ジャンル |
 | experimental | 「実験的機能」が必要なら `true` |
