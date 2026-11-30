@@ -98,6 +98,7 @@
     if (readable) view = JSON.stringify(JSON.parse(source), null, 2);
     lines = view.split(/\r\n|\r|\n/);
     if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
+    for (const [number, text] of Object.entries(active.translated || {})) lines[number - 1] = text;
     el("line").max = lines.length;
     el("format").hidden = !active.path.toLowerCase().endsWith(".json");
     el("format").textContent = readable ? "原文の行に戻す" : "JSONを整形して読む";
