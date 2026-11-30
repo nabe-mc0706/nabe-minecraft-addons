@@ -276,3 +276,11 @@ body:has(.hero-zone) .mast nav a:first-child:after,.mast nav a:hover:after { con
 }
 
 .install-heading .capture-note { margin-top:1rem; font-size:.88rem; color:var(--muted); }
+
+/* Keep the photographed furniture in the reading area on ultrawide displays and when zoomed out. */
+@media (min-width:108rem) {
+  .hero-zone { background:#222722; }
+  .hero-photo { left:50%; right:auto; width:56rem; background-position:70% 50%; }
+  .hero-zone:before { left:calc(50% - 60rem); right:auto; width:66rem; clip-path:polygon(0 0,100% 0,90% 100%,0 100%); }
+  .hero-zone:after { left:calc(50% - 52rem); }
+}
