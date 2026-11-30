@@ -24,6 +24,9 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from urllib.parse import quote
+
+from install_guide import DOWNLOAD_NAME
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDONS_DIR = ROOT / "addons"
@@ -168,6 +171,7 @@ def read_addon(addon_dir: Path) -> dict | None:
     min_engine = main["min_engine"]
     return {
         "id": addon_dir.name,
+        "download_name": DOWNLOAD_NAME if addon_dir.name == "stacked-frames" else f"{addon_dir.name}.mcaddon",
         "dir": addon_dir,
         "name": info.get("name") or main["name"],
         "description": info.get("description") or main["description"],
@@ -292,7 +296,7 @@ def build_site(config: dict, addons: list[dict]) -> None:
     cards = []
     for a in addons:
         aid = a["id"]
-        dl = f"downloads/{aid}.mcaddon"
+        dl = "downloads/" + quote(a["download_name"])
         icon_out = OUT / "addons" / aid / "icon.png"
         icon_out.parent.mkdir(parents=True, exist_ok=True)
         if a["icon"]:
@@ -307,8 +311,8 @@ def build_site(config: dict, addons: list[dict]) -> None:
         body = addon_page(a)
         if aid == "stacked-frames":
             guide = f"addons/{aid}/tech/"
-            page(guide, f"額縁は、なぜ重なるの？ | {site_name}", "図とコードで読む統合版とJava版の額縁、重ね置きのしくみ。", render_guide(), 3,
-                 {"@context": "https://schema.org", "@type": "TechArticle", "headline": "額縁は、なぜ重なるの？"})
+            page(guide, f"重ね置き額縁の仕組み | {site_name}", "統合版とJava版の額縁の違いと、看板の上に額縁を重ねる仕組みを、図とコードで紹介します。", render_guide(), 3,
+                 {"@context": "https://schema.org", "@type": "TechArticle", "headline": "重ね置き額縁の仕組み"})
             build_source(a["dir"], icon_out.parent / "source")
 
         page(
@@ -355,7 +359,7 @@ def build_site(config: dict, addons: list[dict]) -> None:
     # 機械向けの一覧（あとでアプリやBotから使える）
     (OUT / "addons.json").write_text(json.dumps([
         {"id": a["id"], "name": a["name"], "description": a["description"], "version": a["version"],
-         "download": f"{base_url}downloads/{a['id']}.mcaddon", "updated": a["updated"]}
+         "download": base_url + "downloads/" + quote(a["download_name"]), "updated": a["updated"]}
         for a in addons
     ], ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -386,8 +390,12 @@ def main() -> int:
         return 1
 
     for a in addons:
-        a["size"] = build_mcaddon(a, OUT / "downloads" / f"{a['id']}.mcaddon")
-        print(f"✅ {a['id']}.mcaddon  ({human_size(a['size'])}, パック{len(a['packs'])}個)")
+        dest = OUT / "downloads" / a["download_name"]
+        a["size"] = build_mcaddon(a, dest)
+        legacy = dest.with_name(f"{a['id']}.mcaddon")
+        if legacy != dest:
+            shutil.copyfile(dest, legacy)
+        print(f"✅ {a['download_name']}  ({human_size(a['size'])}, パック{len(a['packs'])}個)")
 
     # 新しい順に並べる
     addons.sort(key=lambda a: (a["updated"], a["id"] == "stacked-frames"), reverse=True)
