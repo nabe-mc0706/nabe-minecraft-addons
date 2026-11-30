@@ -128,17 +128,24 @@ def find_packs(addon_dir: Path) -> list[dict]:
 
 
 def read_addon(addon_dir: Path) -> dict | None:
+    info = {}
+    info_path = addon_dir / "addon.json"
+    if info_path.exists():
+        try:
+            info = load_json(info_path)
+        except Exception as e:
+            errors.append(f"[{addon_dir.name}] addon.json を読み込めません: {e}")
+            return None
+        if not isinstance(info, dict) or not isinstance(info.get("listed", True), bool):
+            errors.append(f"[{addon_dir.name}] addon.json はオブジェクト形式で、listed は true または false で指定してください")
+            return None
+        if info.get("listed") is False:
+            return None
+
     packs = find_packs(addon_dir)
     if not packs:
         errors.append(f"[{addon_dir.name}] manifest.json が1つも見つからない（BP/RP フォルダごと入れてね）")
         return None
-
-    info = {}
-    if (addon_dir / "addon.json").exists():
-        try:
-            info = load_json(addon_dir / "addon.json")
-        except Exception as e:
-            errors.append(f"[{addon_dir.name}] addon.json の書き方が間違ってるかも: {e}")
 
     main = next((p for p in packs if p["type"] in ("data", "script")), packs[0])
 
@@ -257,6 +264,9 @@ def build_site(config: dict, addons: list[dict]) -> None:
         if f.name != "layout.html" and f.is_file():
             shutil.copy2(f, OUT / f.name)
 
+    media = SITE_SRC / "guide-media"
+    shutil.copytree(media, OUT / "guide-media", ignore=shutil.ignore_patterns("game-steps.json"))
+
     def page(path: str, title: str, description: str, body: str, depth: int, jsonld: dict) -> None:
         root = "../" * depth
         out = render(
@@ -264,7 +274,7 @@ def build_site(config: dict, addons: list[dict]) -> None:
             TITLE=esc(title), DESCRIPTION=esc(description), SITE_NAME=esc(site_name),
             AUTHOR=esc(author), KEYWORDS=esc(", ".join(config.get("keywords", []))),
             CANONICAL=esc(base_url + path if base_url != "/" else "/" + path),
-            ROOT=root, BODY=body, HEAD_EXTRA="", NAV_GUIDE=root+"addons/stacked-frames/tech/",
+            ROOT=root, BODY=body, HEAD_EXTRA="",
             SOCIAL_IMAGE=esc(base_url+"addons/stacked-frames/images/hero.webp"), YEAR=dt.date.today().year,
             JSONLD=json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/"),
             GSC=(f'<meta name="google-site-verification" content="{esc(config["google_site_verification"])}">'
@@ -275,6 +285,7 @@ def build_site(config: dict, addons: list[dict]) -> None:
         target.write_text(out, encoding="utf-8")
 
     from showroom import addon_page, catalogue_card, front_page
+    from install_guide import render_install
     from frame_guide import render_guide
     from source_view import build_source
     # --- アドオンごとのページ ---
@@ -316,6 +327,9 @@ def build_site(config: dict, addons: list[dict]) -> None:
             },
         )
 
+    page("install/", f"ダウンロード手順 | {site_name}", "Windowsで重ね置き額縁を入れる方法を、赤枠つきの写真と図で順番に紹介します。",
+         render_install(media), 1, {"@context": "https://schema.org", "@type": "WebPage", "name": "重ね置き額縁のダウンロード手順"})
+
     # --- トップページ ---
     body = front_page(addons, cards, site_name)
     page(
@@ -326,7 +340,7 @@ def build_site(config: dict, addons: list[dict]) -> None:
 
     # --- 検索エンジン用 ---
     if base_url.startswith("http"):
-        urls = [base_url] + [f"{base_url}addons/{a['id']}/" for a in addons]
+        urls = [base_url, base_url + "install/"] + [f"{base_url}addons/{a['id']}/" for a in addons]
         if any(a["id"] == "stacked-frames" for a in addons):
             urls.extend(base_url + "addons/stacked-frames/" + view + "/" for view in ("tech", "source"))
         sitemap = "\n".join(f"  <url><loc>{esc(u)}</loc></url>" for u in urls)
