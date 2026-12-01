@@ -336,7 +336,8 @@ def build_site(config: dict, addons: list[dict]) -> None:
                         "Windows で重ね置き額縁を導入する手順を、赤枠付きの写真と説明図で紹介します。")
         page("install/", f"{install_title} | {edition_name}", install_desc, render_install(media, kids),
              {"@context": "https://schema.org", "@type": "WebPage", "name": install_title}, kids)
-        home_desc = "がくぶちを かさねて、マイクラで かぐを つくります。" if kids else "マイクラ統合版で家具を作れるアドオンを無料で配布しています。作例、導入手順、技術解説、ソースコードをご覧いただけます。"
+        home_desc = ("なべが つくった アドオンで あそべます。マイクラへの いれかたも、しゃしんで わかります。" if kids else
+                     "なべが作ったマイクラ統合版のアドオンを無料でダウンロードできます。遊び方や入れ方を写真で紹介しています。")
         page("", f"{edition_name} | {'マイクラで あそぼう' if kids else 'マイクラ統合版の無料アドオン配布'}",
              home_desc, front_page(addons, cards, site_name, kids),
              {"@context": "https://schema.org", "@type": "WebSite", "name": edition_name,
