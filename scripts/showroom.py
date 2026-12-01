@@ -34,9 +34,9 @@ def edition_copy(addon, kids):
                       "いしの ハーフブロックを もって、がくぶちを おします。もう いちど おすと、いしの むきが かわります。"]}
 
 
-def download(addon, prefix='', kids=False):
-    label = '<ruby>無料<rt>むりょう</rt></ruby>でダウンロード' if kids else '無料でダウンロード'
-    return f'<a class="download" href="{prefix}downloads/{e(addon["download_name"])}" download="{e(addon["download_name"])}">{DOWNLOAD}{label}</a>'
+def download(filename, prefix=''):
+    name = e(filename)
+    return f'<a class="download" href="{prefix}downloads/{name}" download="{name}">{DOWNLOAD}ダウンロード</a>'
 
 
 def catalogue_card(a, kids=False):
@@ -68,7 +68,7 @@ def catalogue_card(a, kids=False):
 <div class="pick-strip" role="group" aria-label="{gallery_label}">{''.join(options)}</div></div>
 <div class="card-copy"><span class="tagline">{subtitle}</span><h3><a href="{link}">{e(a["name"])}</a></h3><p>{e(a["description"])}</p>
 <div class="specs"><span>{edition} {e(a["minecraft"])}</span><span>バージョン {e(a["version"])}</span></div>
-<div class="actions">{download(a, media, kids)}{tech}</div><div class="card-links"><a href="{link}">{examples} <b aria-hidden="true">→</b></a>{source}</div></div></article>'''
+<div class="actions">{download(a["download_name"], media)}{tech}</div><div class="card-links"><a href="{link}">{examples} <b aria-hidden="true">→</b></a>{source}</div></div></article>'''
 
 
 def paths(prefix, kids):
@@ -97,8 +97,8 @@ def front_page(addons, cards, site_name, kids=False):
     about = "このサイトのこと" if kids else "このサイトについて"
     whos = ("なべが つくった アドオンで あそべます。つくりかたが きになったら、「じぶんで しくみを みる」を おしてみてください。"
              if kids else "なべが制作したマイクラ統合版のアドオンを無料で配布しています。それぞれの作例から、実際のコードと開発時の工夫をご覧いただけます。")
-    steps = ([("ファイルを もらう", "みどりの ダウンロードボタンを おします。"), ("マイクラで ひらく", "もらった がくぶちの ファイルを すばやく 2かい おします。"), ("ワールドで あそぶ", "がくぶちを つかえるように します。おす ばしょは、しゃしんで みられます。")]
-             if kids else [("ファイルを保存する", "緑の「無料でダウンロード」を押します。"), ("マイクラで開く", "保存したアドオンを開きます。iPhone・iPad では「ファイル」アプリから開けます。"), ("ワールドで使う", "ビヘイビアパックを有効にし、リソースパックも「使用中」に入ったことを確認します。")])
+    steps = ([("ファイルを もらう", "みどりの「ダウンロード」を おします。"), ("マイクラで ひらく", "もらった がくぶちの ファイルを すばやく 2かい おします。"), ("ワールドで あそぶ", "がくぶちを つかえるように します。おす ばしょは、しゃしんで みられます。")]
+             if kids else [("ファイルを保存する", "緑の「ダウンロード」を押します。"), ("マイクラで開く", "保存したアドオンを開きます。iPhone・iPad では「ファイル」アプリから開けます。"), ("ワールドで使う", "ビヘイビアパックを有効にし、リソースパックも「使用中」に入ったことを確認します。")])
     how = ''.join(f"<li><strong>{name}</strong><p>{detail}</p></li>" for name, detail in steps)
     more = "しゃしんを みながら はじめる" if kids else "写真で手順をひとつずつ見る"
     platform = "マイクラ とうごうばん" if kids else "マインクラフト 統合版"
@@ -135,7 +135,7 @@ def addon_page(a, kids=False):
     exp = ' ・ 実験的機能をオンにしてください' if a['experimental'] else ''
     body = f'''<div class="shell"><nav class="crumb" aria-label="現在地"><a href="../../">{crumb}</a>　/　{name}</nav>
 <header class="detail-lead {'' if frame else 'sample-lead'}"><div><div class="product-label">{platform}</div><h1>{name}</h1><p>{text}</p>
-<div class="actions">{download(a, shared, kids)}<a class="text-link" href="../../install/">{guide} →</a></div>
+<div class="actions">{download(a["download_name"], shared)}<a class="text-link" href="../../install/">{guide} →</a></div>
 <p class="spec">バージョン {e(a["version"])} ・ {edition} {e(a["minecraft"])}<br>{e(spec+exp)}</p></div><img src="{photo}{cover}" alt="{e(a["gallery"][0]["alt"]) if a["gallery"] else name}"></header>
 <section class="section"><h2 class="s-title">{play}</h2><ol class="how-steps">{usage}</ol>{notes}</section>'''
     if a['gallery']:
