@@ -1,5 +1,4 @@
-const viewer = document.querySelector('[data-gallery]');
-if (viewer) {
+for (const viewer of document.querySelectorAll('[data-gallery]')) {
   const image = viewer.querySelector('.stage-photo img');
   const label = viewer.querySelector('.shot-label');
   const choices = viewer.querySelectorAll('button[data-image]');

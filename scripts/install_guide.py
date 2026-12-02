@@ -35,7 +35,16 @@ KIDS_STEPS = {
 }
 
 
-def render_install(media: Path, kids=False) -> str:
+def guide_choices(kids, camera=False):
+    frames, cctv = ("かさねおき がくぶち", "ぼうはん カメラ") if kids else ("重ね置き額縁", "防犯カメラ")
+    name = "いれかたを えらぶ" if kids else "入れ方を選ぶ"
+    frames_url, cctv_url = ("../../../install/", "./") if camera else ("./", "../addons/redstone-cctv/install/")
+    return (f'<nav class="guide-choices" aria-label="{name}"><span>{name}</span>'
+            f'<a href="{frames_url}" {"" if camera else "aria-current=page"}>{frames}</a>'
+            f'<a href="{cctv_url}" {"aria-current=page" if camera else ""}>{cctv}</a></nav>')
+
+
+def render_install(media: Path, kids=False, camera_available=False) -> str:
     root = "../../" if kids else "../"
     title = "がくぶちの いれかた" if kids else "ダウンロード手順"
     product = "Windows ／ かさねおき がくぶち" if kids else "Windows 版 ／ 重ね置き額縁"
@@ -48,6 +57,7 @@ def render_install(media: Path, kids=False) -> str:
     for entry in json.loads((media / "game-steps.json").read_text()):
         steps[entry["group"]].append((entry["file"], entry["title"], entry["text"], entry["alt"], "統合版の実機画面"))
     body = [f'''<div class="install-guide shell"><nav class="crumb" aria-label="現在地"><a href="../">ホーム</a>　/　{title}</nav>
+{guide_choices(kids) if camera_available else ""}
 <header class="install-heading"><p class="product-label">{product}</p><h1>{title}</h1><p>{intro}</p>
 {download(DOWNLOAD_NAME, root)}
 <p class="capture-note">{note}</p></header><nav class="guide-jumps" aria-label="{'もくじ' if kids else '手順の目次'}">''']

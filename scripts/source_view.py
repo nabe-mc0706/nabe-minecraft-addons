@@ -11,6 +11,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 from audience import page_layout
+from cctv_notes import cctv_file_role, cctv_functions
+from showroom import CCTV
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK_NAMES = {"BP": "ビヘイビアパック", "RP": "リソースパック"}
@@ -100,13 +102,16 @@ def file_tree(entries: list[dict], kids: bool = False) -> str:
     return draw(tree)
 
 
-def build_source(addon_dir: Path, output_dir: Path, kids: bool = False) -> None:
-    addon_dir, output_dir = Path(addon_dir), Path(output_dir)
+def build_source(addon: dict, output_dir: Path, kids: bool = False) -> None:
+    addon_dir, output_dir = addon["source_dir"], Path(output_dir)
+    camera = addon["id"] == CCTV
     output_dir.mkdir(exist_ok=True, parents=True)
     def say(staff: str, child: str) -> str:
         return child if kids else staff
 
-    if kids:
+    if camera:
+        notes, translations = {}, {}
+    elif kids:
         notes = json.loads((NOTE_DIR / "source_kids.json").read_text(encoding="utf-8"))
         translations = notes["translated"]
     else:
@@ -133,11 +138,15 @@ def build_source(addon_dir: Path, output_dir: Path, kids: bool = False) -> None:
             target = output_dir / raw_path
             target.parent.mkdir(exist_ok=True, parents=True)
             target.write_bytes(data)
-            note = notes["files"][path]
+            if camera:
+                child_title, note = cctv_file_role(path, kids)
+            else:
+                note = notes["files"][path]
+                child_title = notes["titles"][path] if kids else ""
             entry = dict(path=path, raw=quote(raw_path, safe="/"), kind=kind,
                          label=TYPES.get(suffix, suffix.lstrip(".").upper()), size=len(data), note=note)
             if kids:
-                entry["title"] = notes["titles"][path]
+                entry["title"] = child_title
                 if kind == "binary":
                     entry["label"] = "たてものの データ"
                 elif kind == "image":
@@ -145,12 +154,15 @@ def build_source(addon_dir: Path, output_dir: Path, kids: bool = False) -> None:
             if kind == "text":
                 text = data.decode("utf-8-sig")
                 lines = text.splitlines()
-                by_line = function_notes(lines, notes["functions"][path], path) if suffix == ".js" else {}
+                by_line = {}
                 if suffix == ".js":
-                    translated = translated_comments(lines, translations)
-                    entry["translated"] = translated
-                    for number, line in translated.items():
-                        lines[number - 1] = line
+                    source_notes = cctv_functions(path, kids) if camera else notes["functions"][path]
+                    by_line = function_notes(lines, source_notes, path)
+                    if translations:
+                        translated = translated_comments(lines, translations)
+                        entry["translated"] = translated
+                        for number, line in translated.items():
+                            lines[number - 1] = line
                 if suffix == ".json":
                     lines = json.dumps(json.loads(text), ensure_ascii=False, indent=2).splitlines()
                 reading_path = "reading/" + path + ("c" if suffix == ".json" else "")
@@ -160,22 +172,26 @@ def build_source(addon_dir: Path, output_dir: Path, kids: bool = False) -> None:
     if not entries:
         raise ValueError(f"配布ファイルが見つかりません。{addon_dir}")
 
-    info = json.loads((addon_dir / "addon.json").read_text(encoding="utf-8-sig"))
-    name = say(info["name"], "かさねおき がくぶち")
-    manifest = json.loads((addon_dir / entries[0]["path"].split("/")[0] / "manifest.json").read_text(encoding="utf-8-sig"))
-    version = '.'.join(map(str, manifest["header"]["version"]))
+    name, version = addon["name"], addon["version"]
     raw_list = ''.join(f'<li><a href="{html.escape(e["raw"])}">{html.escape(e["path"])}</a></li>' for e in entries)
-    shortcuts = [(path, label) for path, label in (("BP/scripts/main.js", say("操作を受け取る", "がくぶちを おすと？")),
-                 ("BP/entities/frame.json", say("額縁の状態を決める", "どこに しまう？")),
-                 ("RP/entity/frame.entity.json", say("形を描く", "かたちは どこから？")))
-                 if any(e["path"] == path for e in entries)]
+    shortcuts = (
+        ("BP/scripts/main.js", say("レバーで映す", "レバーを おすと？")),
+        ("BP/scripts/receiver-targets.js", say("カメラを選んで保存する", "チェックを おぼえる")),
+        ("BP/scripts/camera-program.js", say("映し方の命令を見る", "カメラの めいれい"))
+    ) if camera else (
+        ("BP/scripts/main.js", say("操作を受け取る", "がくぶちを おすと？")),
+        ("BP/entities/frame.json", say("額縁の状態を決める", "どこに しまう？")),
+        ("RP/entity/frame.entity.json", say("形を描く", "かたちは どこから？"))
+    )
     quick_links = ''.join(f'<a data-file="{path}" href="?file={path}">{label}<span aria-hidden="true"> ↗</span></a>' for path,label in shortcuts)
     metadata = json.dumps(entries, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    child_intro = ("レバーを おすと、どうして カメラの えが みえるのでしょう。めいれいを ならべたり、もとの めに もどったり する コードを のぞいて みましょう。"
+                   if camera else "がくぶちを おすと、どうして なかみが まわるのでしょう。みどりの せつめいと いっしょに、マイクラを うごかす コードを のぞいてみましょう。")
     body = f"""
 <div class="sv-shell" data-kids="{str(kids).lower()}">
 <nav class="sv-breadcrumb" aria-label="{say('現在地', 'いま いる ところ')}"><a href="../../../#list">{say('アドオン一覧', 'アドオンを えらぶ')}</a><span>／</span><a href="../">{html.escape(name)}</a><span>／</span>{say('ソースコード', 'コードの なかを みる')}</nav>
 <header class="sv-intro"><div><p class="sv-product">{html.escape(name)} <span>v{html.escape(version)}</span></p>
-<h1>{say('ソースコード', 'コードの なかを みる')}</h1><p class="sv-lead">{say('各ファイルの役割と、関数ごとの日本語解説を添えました。行番号から配布版のコードをたどれます。', 'がくぶちを おすと、どうして なかみが まわるのでしょう。みどりの せつめいと いっしょに、マイクラを うごかす コードを のぞいてみましょう。')}</p></div>
+<h1>{say('ソースコード', 'コードの なかを みる')}</h1><p class="sv-lead">{say('各ファイルの役割と、関数ごとの日本語解説を添えました。行番号から配布版のコードをたどれます。', child_intro)}</p></div>
 <a class="sv-guide" href="../tech/">{say('図で仕組みを読む', 'えで しくみを みる')} <span aria-hidden="true">→</span></a></header>
 <div class="sv-shortcuts"><strong>{say('読みはじめるなら', 'どこから みますか？')}</strong>{quick_links}</div>
 <div class="sv-workbench">
@@ -206,7 +222,7 @@ def build_source(addon_dir: Path, output_dir: Path, kids: bool = False) -> None:
     esc = lambda text: html.escape(str(text), quote=True)
     values = dict(BODY=body, ROOT="../../../", HEAD_EXTRA='<link rel="stylesheet" href="source.css">',
                   TITLE=esc(title), DESCRIPTION=esc(say(f"{name} {version} のコード全文と画像・構造データをファイル別に閲覧できます。",
-                                                    "がくぶちに ものを かざると、マイクラの なかで なにが おきるでしょう。せつめいつきの コードを よめます。")),
+                                                    child_intro)),
                   SITE_NAME=esc(config["site_name"]), AUTHOR=esc(config["author"]), YEAR=str(datetime.date.today().year),
                   KEYWORDS=esc(", ".join(config.get("keywords", []))), GSC="", CANONICAL=esc(canonical),
                   SOCIAL_IMAGE=esc(f"{base}/addons/{quote(addon_dir.name)}/icon.png"),

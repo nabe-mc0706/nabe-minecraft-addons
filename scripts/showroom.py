@@ -2,6 +2,7 @@
 from html import escape as e
 
 FRAME = 'stacked-frames'
+CCTV = 'redstone-cctv'
 DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>'
 BOOK = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7c5-2 12-1 17 3 5-4 12-5 17-3v23c-6-2-12-1-17 3-5-4-11-5-17-3zm17 3v23"/></svg>'
 CODE = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m12 12-8 8 8 8m16-16 8 8-8 8m-6-23-5 30"/></svg>'
@@ -9,6 +10,8 @@ CODE = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width=
 
 def edition_copy(addon, kids):
     """Keep the pack name on downloads; explain each build in the reader's vocabulary."""
+    if kids and addon.get("kids"):
+        return {**addon, **addon["kids"], "minecraft": addon["minecraft"].replace("以上", "から")}
     if addon["id"] != FRAME:
         return addon
     if not kids:
@@ -53,6 +56,8 @@ def catalogue_card(a, kids=False):
     keywords = [a["name"], a["download_name"], *a["tags"], a["description"], *(shot["title"] for shot in gallery)]
     if a["id"] == FRAME:
         keywords += ["額縁", "がくぶち", "かさねおきがくぶち", "たんす", "タンス", "松明", "たいまつ", "取っ手", "とって"]
+    if a["id"] == CCTV:
+        keywords += ["防犯カメラ", "ぼうはん カメラ", "受信機", "じゅしんき", "監視", "レバー", "カメラスタジオ"]
     options = []
     for i, shot in enumerate(gallery):
         title = e(shot["title"])
@@ -61,8 +66,9 @@ def catalogue_card(a, kids=False):
     first = gallery[0] if gallery else {"alt": a["name"], "title": ""}
     cover = media + link + ("images/" + e(first["file"]) if gallery else "icon.png")
     subtitle = " ・ ".join(e(tag) for tag in a["tags"])
-    tech = f'<a class="outline" href="{link}tech/">{BOOK} {tech_label}</a>' if a["id"] == FRAME else ""
-    source = f'<a href="{link}source/">{source_label} <b aria-hidden="true">↗</b></a>' if a["id"] == FRAME else ""
+    guided = a["id"] in (FRAME, CCTV)
+    tech = f'<a class="outline" href="{link}tech/">{BOOK} {tech_label}</a>' if guided else ""
+    source = f'<a href="{link}source/">{source_label} <b aria-hidden="true">↗</b></a>' if guided else ""
     return f'''<article class="addon-card" data-search="{e(' '.join(keywords))}">
 <div class="showcase" data-gallery><figure class="stage-photo"><img src="{cover}" alt="{e(first["alt"])}" width="960" height="720"><figcaption class="shot-label" aria-live="polite">{e(first["title"])}</figcaption></figure>
 <div class="pick-strip" role="group" aria-label="{gallery_label}">{''.join(options)}</div></div>
@@ -71,10 +77,13 @@ def catalogue_card(a, kids=False):
 <div class="actions">{download(a["download_name"], media)}{tech}</div><div class="card-links"><a href="{link}">{examples} <b aria-hidden="true">→</b></a>{source}</div></div></article>'''
 
 
-def paths(prefix, kids):
+def paths(prefix, kids, camera=False):
     section = "どうやって できているの？" if kids else "アドオンの仕組みを読む"
     tech = "がくぶちを かさねる しくみ" if kids else "重ね置きの技術解説"
     detail = "かんばんに いしの とってが つくまで" if kids else "看板への設置から、アイテムの保存と回転まで"
+    if camera:
+        tech = "カメラが うつる しくみ" if kids else "レバーで映像が切り替わる仕組み"
+        detail = "レバーを おすと、どうして カメラの えになる？" if kids else "カメラの角度保存、信号の検知、視点の復帰"
     code = "ほんものの コードを みる" if kids else "ソースコードを読む"
     what = "がくぶちを うごかす ことばを よめます" if kids else "配布版の全ファイルを解説付きで確認できます"
     return f'''<section class="study"><div class="shell section"><h2 class="s-title">{section}</h2><div class="paths">
@@ -97,7 +106,7 @@ def front_page(addons, cards, site_name, kids=False):
     about = "このサイトのこと" if kids else "このサイトについて"
     whos = ("なべが つくった アドオンで あそべます。つくりかたが きになったら、「じぶんで しくみを みる」を おしてみてください。"
              if kids else "なべが制作したマイクラ統合版のアドオンを無料で配布しています。それぞれの作例から、実際のコードと開発時の工夫をご覧いただけます。")
-    steps = ([("ファイルを もらう", "みどりの「ダウンロード」を おします。"), ("マイクラで ひらく", "もらった がくぶちの ファイルを すばやく 2かい おします。"), ("ワールドで あそぶ", "がくぶちを つかえるように します。おす ばしょは、しゃしんで みられます。")]
+    steps = ([("ファイルを もらう", "みどりの「ダウンロード」を おします。"), ("マイクラで ひらく", "もらった ファイルを すばやく 2かい おします。"), ("ワールドで あそぶ", "アドオンを つかえるように します。おす ばしょは、しゃしんや えで みられます。")]
              if kids else [("ファイルを保存する", "緑の「ダウンロード」を押します。"), ("マイクラで開く", "保存したアドオンを開きます。iPhone・iPad では「ファイル」アプリから開けます。"), ("ワールドで使う", "ビヘイビアパックを有効にし、リソースパックも「使用中」に入ったことを確認します。")])
     how = ''.join(f"<li><strong>{name}</strong><p>{detail}</p></li>" for name, detail in steps)
     more = "しゃしんを みながら はじめる" if kids else "写真で手順をひとつずつ見る"
@@ -126,6 +135,10 @@ def addon_page(a, kids=False):
     play = "あそびかた" if kids else "あそび方"
     showcase = "こんな かぐが つくれます" if kids else "額縁を使った家具の作例"
     frame = a['id'] == FRAME
+    camera = a['id'] == CCTV
+    guide_path = "install/" if camera else "../../install/"
+    if camera:
+        showcase = "カメラで あそんで みよう" if kids else "ゲーム内で見られるもの"
     name = e(a['name'])
     cover = e(a['hero']) if a['hero'] else 'icon.png'
     text = e(a['description'])
@@ -134,14 +147,14 @@ def addon_page(a, kids=False):
     spec = ' ・ '.join(name for key, name in [('data', 'ビヘイビアパック'), ('resources', 'リソースパック')] if any(p['type'] == key for p in a['packs']))
     exp = ' ・ 実験的機能をオンにしてください' if a['experimental'] else ''
     body = f'''<div class="shell"><nav class="crumb" aria-label="現在地"><a href="../../">{crumb}</a>　/　{name}</nav>
-<header class="detail-lead {'' if frame else 'sample-lead'}"><div><div class="product-label">{platform}</div><h1>{name}</h1><p>{text}</p>
-<div class="actions">{download(a["download_name"], shared)}<a class="text-link" href="../../install/">{guide} →</a></div>
+<header class="detail-lead {'' if frame or camera else 'sample-lead'}"><div><div class="product-label">{platform}</div><h1>{name}</h1><p>{text}</p>
+<div class="actions">{download(a["download_name"], shared)}<a class="text-link" href="{guide_path}">{guide} →</a></div>
 <p class="spec">バージョン {e(a["version"])} ・ {edition} {e(a["minecraft"])}<br>{e(spec+exp)}</p></div><img src="{photo}{cover}" alt="{e(a["gallery"][0]["alt"]) if a["gallery"] else name}"></header>
-<section class="section"><h2 class="s-title">{play}</h2><ol class="how-steps">{usage}</ol>{notes}</section>'''
+<section class="section" id="play"><h2 class="s-title">{play}</h2><ol class="how-steps">{usage}</ol>{notes}</section>'''
     if a['gallery']:
         pictures = ''.join(f'<figure><img src="{photo}images/{e(g["file"])}" width="900" height="675" loading="lazy" alt="{e(g["alt"])}"><figcaption><strong>{e(g["title"])}</strong><small>{e(g["materials"])}</small></figcaption></figure>' for g in a['gallery'])
     else:
         pictures = ''.join(f'<figure><img src="{photo}images/{e(g.name)}" alt="{name} の作例" loading="lazy"></figure>' for g in a["images"])
     if pictures:
-        body += f'<section class="section"><h2 class="s-title">{showcase}</h2><div class="gallery">{pictures}</div></section>' if frame else f'<section class="section"><h2 class="s-title">作例</h2><div class="gallery">{pictures}</div></section>'
-    return body + '</div>' + (paths('', kids) if frame else '')
+        body += f'<section class="section"><h2 class="s-title">{showcase if frame or camera else "作例"}</h2><div class="gallery">{pictures}</div></section>'
+    return body + '</div>' + (paths('', kids, camera) if frame or camera else '')
