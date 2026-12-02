@@ -23,7 +23,8 @@ import shutil
 import subprocess
 import sys
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
 from install_guide import DOWNLOAD_NAME
@@ -105,6 +106,35 @@ def site_base_url(config: dict) -> str:
 
 
 # ---------- アドオンを読む ----------
+def unpack_release(release: Path, source_dir: Path) -> None:
+    """Open the supplied packs for validation and the browser's source viewer."""
+    with zipfile.ZipFile(release) as outer:
+        folders = set()
+        for member in outer.infolist():
+            if member.is_dir() or not member.filename.endswith(".mcpack"):
+                continue
+            with zipfile.ZipFile(BytesIO(outer.read(member))) as pack:
+                manifest = json.loads(pack.read("manifest.json").decode("utf-8-sig"))
+                types = {module["type"] for module in manifest["modules"]}
+                folder = "BP" if types & {"data", "script"} else "RP" if "resources" in types else None
+                if folder is None or folder in folders:
+                    raise ValueError("ビヘイビアパックとリソースパックの構成を確認してください")
+                folders.add(folder)
+                paths = set()
+                for entry in pack.infolist():
+                    name = PurePosixPath(entry.filename)
+                    if entry.is_dir():
+                        continue
+                    if name.is_absolute() or ".." in name.parts or "\\" in entry.filename or name in paths:
+                        raise ValueError(f"パック内のファイル名が無効です: {entry.filename}")
+                    paths.add(name)
+                    dest = source_dir / folder / name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(pack.read(entry))
+        if folders != {"BP", "RP"}:
+            raise ValueError("配布ファイルには両方のパックが必要です")
+
+
 def find_packs(addon_dir: Path) -> list[dict]:
     packs = []
     for manifest in sorted(addon_dir.rglob("manifest.json")):
@@ -112,7 +142,7 @@ def find_packs(addon_dir: Path) -> list[dict]:
         try:
             m = load_json(manifest)
         except Exception as e:
-            errors.append(f"[{addon_dir.name}] {manifest.relative_to(ROOT)} が読めない: {e}")
+            errors.append(f"[{addon_dir.name}] {manifest.relative_to(addon_dir)} が読めない: {e}")
             continue
         header = m.get("header", {})
         modules = m.get("modules", [])
@@ -131,7 +161,7 @@ def find_packs(addon_dir: Path) -> list[dict]:
     return packs
 
 
-def read_addon(addon_dir: Path) -> dict | None:
+def read_addon(addon_dir: Path, unpacked: Path) -> dict | None:
     info = {}
     info_path = addon_dir / "addon.json"
     if info_path.exists():
@@ -146,7 +176,16 @@ def read_addon(addon_dir: Path) -> dict | None:
         if info.get("listed") is False:
             return None
 
-    packs = find_packs(addon_dir)
+    source_dir = addon_dir
+    packs = find_packs(source_dir)
+    if not packs and info.get("release"):
+        source_dir = unpacked / addon_dir.name
+        try:
+            unpack_release(addon_dir / info["release"], source_dir)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
+            errors.append(f"[{addon_dir.name}] 配布ファイルを開けません: {error}")
+            return None
+        packs = find_packs(source_dir)
     if not packs:
         errors.append(f"[{addon_dir.name}] manifest.json が1つも見つからない（BP/RP フォルダごと入れてね）")
         return None
@@ -170,10 +209,16 @@ def read_addon(addon_dir: Path) -> dict | None:
         images = sorted(f for f in img_dir.iterdir() if f.suffix.lower() in IMAGE_EXTS)
 
     min_engine = main["min_engine"]
+    download_name = info.get("download_name") or (DOWNLOAD_NAME if addon_dir.name == "stacked-frames" else f"{addon_dir.name}.mcaddon")
+    if not isinstance(download_name, str) or not re.fullmatch(r'[^/?#\\]+\.mcaddon', download_name):
+        errors.append(f"[{addon_dir.name}] 配布ファイル名は .mcaddon で終わる名前を指定してください")
+        return None
     return {
         "id": addon_dir.name,
-        "download_name": DOWNLOAD_NAME if addon_dir.name == "stacked-frames" else f"{addon_dir.name}.mcaddon",
+        "download_name": download_name,
         "dir": addon_dir,
+        "source_dir": source_dir,
+        "kids": info.get("kids", {}),
         "name": info.get("name") or main["name"],
         "description": info.get("description") or main["description"],
         "version": str(info.get("version") or main["version"]),
@@ -271,7 +316,8 @@ def build_site(config: dict, addons: list[dict]) -> None:
     media = SITE_SRC / "guide-media"
     shutil.copytree(media, OUT / "guide-media", ignore=shutil.ignore_patterns("game-steps.json"))
 
-    def page(route: str, title: str, description: str, body: str, jsonld: dict, kids: bool) -> None:
+    def page(route: str, title: str, description: str, body: str, jsonld: dict, kids: bool,
+             social_image="addons/stacked-frames/images/hero.webp") -> None:
         layout = page_layout(kids, route)
         path = ("kids/" if kids else "") + route
         root = "../" * len(Path(route).parts)
@@ -281,7 +327,7 @@ def build_site(config: dict, addons: list[dict]) -> None:
             AUTHOR=esc(author), KEYWORDS=esc(", ".join(config.get("keywords", []))),
             CANONICAL=esc(base_url + path if base_url != "/" else "/" + path),
             ROOT=root, BODY=body, HEAD_EXTRA="",
-            SOCIAL_IMAGE=esc(base_url+"addons/stacked-frames/images/hero.webp"), YEAR=dt.date.today().year,
+            SOCIAL_IMAGE=esc(base_url + social_image), YEAR=dt.date.today().year,
             JSONLD=json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/"),
             GSC=(f'<meta name="google-site-verification" content="{esc(config["google_site_verification"])}">'
                  if config.get("google_site_verification") else ""),
@@ -290,10 +336,12 @@ def build_site(config: dict, addons: list[dict]) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(out, encoding="utf-8")
 
-    from showroom import addon_page, catalogue_card, front_page, edition_copy
+    from showroom import CCTV, FRAME, addon_page, catalogue_card, front_page, edition_copy
     from install_guide import render_install
     from frame_guide import render_guide
+    from cctv_guide import cctv_tech_title, render_cctv_install, render_cctv_tech
     from source_view import build_source
+    camera_available = any(a["id"] == CCTV for a in addons)
     # --- アドオンごとのページ ---
     for a in addons:
         aid = a["id"]
@@ -316,25 +364,38 @@ def build_site(config: dict, addons: list[dict]) -> None:
             aid = a["id"]
             detail = f"addons/{aid}/"
             cards.append(catalogue_card(a, kids))
-            if aid == "stacked-frames":
+            if aid == FRAME:
                 title = "かんばんに とってが つく ひみつ" if kids else "看板に額縁を重ね、取っ手を作る仕組み"
                 desc = ("しゃしんを じゅんばんに みながら、いしの とってが つく しくみを たどります。" if kids else
                         "看板に額縁を設置し、石を保存して45度ずつ回すまでを、実際のゲーム画面と配布版のコードで解説します。")
                 page(detail + "tech/", f"{title} | {edition_name}", desc, render_guide(kids),
                      {"@context": "https://schema.org", "@type": "TechArticle", "headline": title}, kids)
-                build_source(a["dir"], edition_root / detail / "source", kids=kids)
+            if aid == CCTV:
+                cover = detail + a["hero"]
+                title = cctv_tech_title(kids)
+                desc = ("レバーの しらせで、カメラが うつる しくみを みます。" if kids else
+                        "カメラの向きの保存からレッドストーン信号での再生まで、ゲームの画像と配布版のコードで説明します。")
+                page(detail + "tech/", f"{title} | {edition_name}", desc, render_cctv_tech(a, kids),
+                     {"@context": "https://schema.org", "@type": "TechArticle", "headline": title}, kids, cover)
+                install_title = "ぼうはん カメラの いれかた" if kids else "防犯カメラのダウンロード手順"
+                install_desc = ("カメラの パックを いれて、レバーで カメラを ためします。" if kids else
+                                "Windows で防犯カメラを有効にし、受信機とレバーで映すまでを案内します。")
+                page(detail + "install/", f"{install_title} | {edition_name}", install_desc, render_cctv_install(a, kids),
+                     {"@context": "https://schema.org", "@type": "WebPage", "name": install_title}, kids, cover)
+            if aid in (FRAME, CCTV):
+                build_source(a, edition_root / detail / "source", kids=kids)
             page(detail, f"{a['name']} | {edition_name}", a["description"], addon_page(a, kids),
                  {"@context": "https://schema.org", "@type": "SoftwareApplication",
                   "name": addon["name"], "description": a["description"], "applicationCategory": "GameApplication",
                   "operatingSystem": "Minecraft Bedrock Edition", "softwareVersion": a["version"], "dateModified": a["updated"],
                   "author": {"@type": "Person", "name": author},
                   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
-                  "downloadUrl": base_url + "downloads/" + quote(a["download_name"])}, kids)
+                  "downloadUrl": base_url + "downloads/" + quote(a["download_name"])}, kids, detail + (a["hero"] or "icon.png"))
 
         install_title = "がくぶちの いれかた" if kids else "ダウンロード手順"
         install_desc = ("あかい わくと おなじ ばしょを おして、ワールドに がくぶちを いれます。" if kids else
                         "Windows で重ね置き額縁を導入する手順を、赤枠付きの写真と説明図で紹介します。")
-        page("install/", f"{install_title} | {edition_name}", install_desc, render_install(media, kids),
+        page("install/", f"{install_title} | {edition_name}", install_desc, render_install(media, kids, camera_available),
              {"@context": "https://schema.org", "@type": "WebPage", "name": install_title}, kids)
         home_desc = ("なべが つくった アドオンで あそべます。マイクラへの いれかたも、しゃしんで わかります。" if kids else
                      "なべが作ったマイクラ統合版のアドオンをダウンロードできます。遊び方や入れ方を写真で紹介しています。")
@@ -346,8 +407,10 @@ def build_site(config: dict, addons: list[dict]) -> None:
     # --- 検索エンジン用 ---
     if base_url.startswith("http"):
         urls = [base_url, base_url + "install/"] + [f"{base_url}addons/{a['id']}/" for a in addons]
-        if any(a["id"] == "stacked-frames" for a in addons):
-            urls.extend(base_url + "addons/stacked-frames/" + view + "/" for view in ("tech", "source"))
+        for a in addons:
+            if a["id"] in (FRAME, CCTV):
+                views = ("install", "tech", "source") if a["id"] == CCTV else ("tech", "source")
+                urls.extend(f"{base_url}addons/{a['id']}/{view}/" for view in views)
         urls += [base_url + "kids/" + url.removeprefix(base_url) for url in urls]
         sitemap = "\n".join(f"  <url><loc>{esc(u)}</loc></url>" for u in urls)
         (OUT / "sitemap.xml").write_text(
@@ -372,6 +435,11 @@ def main() -> int:
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
+    with TemporaryDirectory(prefix="nabe-addon-packs-") as unpacked:
+        return build_addons(config, Path(unpacked))
+
+
+def build_addons(config: dict, unpacked: Path) -> int:
 
     addon_dirs = sorted(
         d for d in ADDONS_DIR.iterdir()
@@ -382,8 +450,11 @@ def main() -> int:
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", d.name):
             errors.append(f"[{d.name}] フォルダ名は 半角小文字・数字・ハイフン だけにしてね（例: super-sword）")
 
-    addons = [a for a in (read_addon(d) for d in addon_dirs) if a]
+    addons = [a for a in (read_addon(d, unpacked) for d in addon_dirs) if a]
     check_uuids(addons)
+    download_names = [addon["download_name"].casefold() for addon in addons]
+    if len(download_names) != len(set(download_names)):
+        errors.append("ダウンロード用のファイル名が重複しています")
 
     if errors:
         print("❌ 直してほしいところがあるよ:\n")
@@ -395,12 +466,12 @@ def main() -> int:
         dest = OUT / "downloads" / a["download_name"]
         a["size"] = build_mcaddon(a, dest)
         legacy = dest.with_name(f"{a['id']}.mcaddon")
-        if legacy != dest:
+        if a["id"] == "stacked-frames" and legacy != dest:
             shutil.copyfile(dest, legacy)
         print(f"✅ {a['download_name']}  ({human_size(a['size'])}, パック{len(a['packs'])}個)")
 
     # 新しい順に並べる
-    addons.sort(key=lambda a: (a["updated"], a["id"] == "stacked-frames"), reverse=True)
+    addons.sort(key=lambda a: (a["id"] == "stacked-frames", a["updated"]), reverse=True)
     build_site(config, addons)
     print(f"\n🎉 完成！ {len(addons)}個のアドオン → {OUT.relative_to(ROOT)}/")
     return 0
