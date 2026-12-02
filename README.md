@@ -23,6 +23,7 @@ Windowsでは、配布ページから **重ね置き額縁.mcaddon** を保存�
 | アドオン | 説明 |
 |---|---|
 | [重ね置き額縁](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/) | かんばんに額縁を重ねて家具づくり。タンスの取っ手、松明の壁かざり、トイレットペーパー、タオルかけの作例を写真で紹介 |
+| [防犯カメラ](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/redstone-cctv/) | 壁に付けたカメラを、受信機とレバーで映せます。カメラを映す順番や秒数をブロックで組めます。 |
 
 ## 額縁のしくみを知りたい人へ
 
