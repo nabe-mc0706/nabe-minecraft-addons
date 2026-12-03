@@ -1,6 +1,6 @@
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import {
-  ALL_EASE_TYPES, CAMERA_SWITCH_PRESETS, COLOR_PICKER_TITLE, FADE_COLORS, FLYOUT_BLOCKS, FLYOUT_CATEGORIES,
+  ALL_EASE_TYPES, CAMERA_SWITCH_PRESETS, COLOR_PICKER_TITLE, PROGRAM_FADE_PRESETS, FLYOUT_BLOCKS, FLYOUT_CATEGORIES,
   MAX_PROGRAM_BLOCKS, PRESET_OPTIONS, PRISON_TEMPLATES, PROGRAM_TEMPLATES, PROGRAM_TITLE,
   QUICK_RGB_SWATCHES, RGB_GRID, MAX_EXIT_DELAY, exitDelaySeconds,
   TAG_KANJI,
@@ -36,7 +36,7 @@ function numVal(v, fallback, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
-// スライダーと細かい直接入力ボックスを賢く統合
+// 直接入力した秒数とネイティブスライダーの変更を同じ値にまとめる。
 function pickFineNumber(sliderVal, initialVal, textVal, min, max, decimals, initialSlider = Math.round(initialVal * 10) / 10) {
   const factor = Math.pow(10, decimals);
   const initStr = String(initialVal);
@@ -54,15 +54,20 @@ function easeLabels(kanji) {
   return ALL_EASE_TYPES.map((e, i) => `${i + 1}. ${tx(kanji, e.hira, e.kan)}`);
 }
 
-// =========================================================================
-// 0. 2Dカラーマップ（点で指定）＋小さい候補＋数値(0〜255) カラーピッカー！
-// =========================================================================
+const SWATCH_START = RGB_GRID.length;
+const ADJUST_START = SWATCH_START + QUICK_RGB_SWATCHES.length;
+const RGB_CHANNEL_COUNT = 3;
+const NUMBER_INPUT = ADJUST_START + RGB_CHANNEL_COUNT * 2;
+export const PALETTE_ACTIONS = Object.freeze({
+  swatches: SWATCH_START, adjustments: ADJUST_START, numbers: NUMBER_INPUT, done: NUMBER_INPUT + 1, back: NUMBER_INPUT + 2,
+});
+
 export async function openRgbColorPicker(player, initColor, kanji, show, valid, sfx) {
-  let r = Math.max(0, Math.min(255, Math.round(Number(initColor?.r ?? 199))));
-  let g = Math.max(0, Math.min(255, Math.round(Number(initColor?.g ?? 10))));
-  let b = Math.max(0, Math.min(255, Math.round(Number(initColor?.b ?? 120))));
+  let color = [initColor?.r ?? 199, initColor?.g ?? 10, initColor?.b ?? 120]
+    .map(channel => Math.round(numVal(channel, 0, 0, 255)));
 
   while (valid()) {
+    const [r, g, b] = color;
     const closest = nearestRgbCell(r, g, b);
     const [cr, cg, cb] = RGB_GRID[closest];
     const showDot = r === cr && g === cg && b === cb;
@@ -71,46 +76,41 @@ export async function openRgbColorPicker(player, initColor, kanji, show, valid, 
       .title(`${COLOR_PICKER_TITLE}${kanji ? TAG_KANJI : ''}`)
       .body(tx(kanji, `あか ${r}　みどり ${g}　あお ${b}`, `赤 ${r}　緑 ${g}　青 ${b}`));
 
-    // 0..47: 8×6 2Dスペクトルカラーマップ（点で指定！）
     for (let i = 0; i < RGB_GRID.length; i++) {
       form.button(showDot && i === closest ? '●' : ' ', `textures/ui/cctv/palette/${String(i).padStart(2, '0')}`);
     }
-    // 48..55: 小さいよく使う色候補 8種
     for (const q of QUICK_RGB_SWATCHES) {
       form.button(r === q.r && g === q.g && b === q.b ? '●' : ' ', q.tex);
     }
-    // 56..61: あか・みどり・あお 微調整ボタン（-15 / +15）
-    form.button('−15').button('+15')
-      .button('-15').button('+15')
-      .button('-15').button('+15');
-    // 62: 数値で直接指定（0〜255）
+    for (let channel = 0; channel < RGB_CHANNEL_COUNT; channel++) form.button('−15').button('+15');
     form.button(tx(kanji, 'すうじを いれる', '数値を入力'));
-    // 63: 確定、64: 戻る
     form.button(tx(kanji, 'このいろにする', 'この色に決定'));
     form.button(tx(kanji, 'もどる', '戻る'));
 
     const res = await show(player, form, valid);
-    if (!valid() || !res || res.canceled || res.selection === 64) return undefined;
-    const c = res.selection ?? -1;
+    const choice = res?.selection;
+    if (!valid() || !res || res.canceled || !Number.isInteger(choice) || choice < 0 || choice >= PALETTE_ACTIONS.back) return undefined;
 
-    if (c >= 0 && c < 48) {
-      [r, g, b] = RGB_GRID[c];
+    if (choice < PALETTE_ACTIONS.swatches) {
+      color = [...RGB_GRID[choice]];
       sfx?.(player, 'random.click', 0.55, 1.2);
       continue;
     }
-    if (c >= 48 && c < 56) {
-      const q = QUICK_RGB_SWATCHES[c - 48];
-      r = q.r; g = q.g; b = q.b;
+    if (choice < PALETTE_ACTIONS.adjustments) {
+      const swatch = QUICK_RGB_SWATCHES[choice - PALETTE_ACTIONS.swatches];
+      color = [swatch.r, swatch.g, swatch.b];
       sfx?.(player, 'random.click', 0.55, 1.1);
       continue;
     }
-    if (c === 56) { r = Math.max(0, r - 15); sfx?.(player, 'random.click', 0.45, 0.95); continue; }
-    if (c === 57) { r = Math.min(255, r + 15); sfx?.(player, 'random.click', 0.45, 1.15); continue; }
-    if (c === 58) { g = Math.max(0, g - 15); sfx?.(player, 'random.click', 0.45, 0.95); continue; }
-    if (c === 59) { g = Math.min(255, g + 15); sfx?.(player, 'random.click', 0.45, 1.15); continue; }
-    if (c === 60) { b = Math.max(0, b - 15); sfx?.(player, 'random.click', 0.45, 0.95); continue; }
-    if (c === 61) { b = Math.min(255, b + 15); sfx?.(player, 'random.click', 0.45, 1.15); continue; }
-    if (c === 62) {
+    if (choice < PALETTE_ACTIONS.numbers) {
+      const offset = choice - PALETTE_ACTIONS.adjustments;
+      const channel = Math.floor(offset / 2);
+      const delta = offset % 2 === 0 ? -15 : 15;
+      color[channel] = Math.max(0, Math.min(255, color[channel] + delta));
+      sfx?.(player, 'random.click', 0.45, delta < 0 ? 0.95 : 1.15);
+      continue;
+    }
+    if (choice === PALETTE_ACTIONS.numbers) {
       const nf = new ModalFormData()
         .title(TAG_EDITOR_FORM + tx(kanji, 'すうじで いろを きめよう（0〜255）', '数値で色を指定（0〜255）'))
         .textField(tx(kanji, 'あか（0〜255）', '赤（0〜255）'), String(r), { defaultValue: String(r) })
@@ -119,15 +119,13 @@ export async function openRgbColorPicker(player, initColor, kanji, show, valid, 
         .submitButton(tx(kanji, 'この すうじを はんえい！', 'この数値を反映！'));
       const nr = await show(player, nf, valid);
       if (nr && !nr.canceled) {
-        r = Math.round(numVal(nr.formValues[0], r, 0, 255));
-        g = Math.round(numVal(nr.formValues[1], g, 0, 255));
-        b = Math.round(numVal(nr.formValues[2], b, 0, 255));
+        color = color.map((previous, i) => Math.round(numVal(nr.formValues[i], previous, 0, 255)));
         sfx?.(player, 'random.click', 0.6, 1.25);
       }
       continue;
     }
-    if (c === 63) {
-      const exact = FADE_COLORS.find(fc => fc.r === r && fc.g === g && fc.b === b);
+    if (choice === PALETTE_ACTIONS.done) {
+      const exact = PROGRAM_FADE_PRESETS.find(fc => fc.r === r && fc.g === g && fc.b === b);
       sfx?.(player, 'ui.stonecutter.select_recipe', 0.65, 1.15);
       return { r, g, b, colorId: exact ? exact.id : 'custom' };
     }

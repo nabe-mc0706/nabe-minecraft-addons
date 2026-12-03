@@ -13,7 +13,7 @@ export function autoSelectSoleCamera(player, receiverKey, receiver) {
   return saveTargets(receiverKey, receiver, [cameras[0].id], write);
 }
 
-export function playCheckedCamera(player, receiverKey, receiver, mode) {
+export function playCheckedCamera(player, receiverKey, receiver, kind) {
   const selected = new Set(readTargets(receiverKey, receiver));
   if (!selected.size) return;
   const settings = { ...DEFAULT, ...receiver };
@@ -23,17 +23,17 @@ export function playCheckedCamera(player, receiverKey, receiver, mode) {
     return;
   }
 
-  // Multi-camera patrol mode: automatically cycle through all checked cameras every `interval` seconds!
+  // The first selected camera starts the patrol. Save its ID only after entering the view.
   if (settings.multiView !== false && queue.length >= 2) {
-    if (begin(player, queue[0], mode, settings, receiverKey, queue)) {
+    if (begin(player, queue[0], {kind, settings, receiverKey, queue})) {
       write(receiverKey, { ...receiver, lastTarget: queue[0].id });
     }
     return;
   }
 
-  // Single-camera step mode
-  let next = queue.find(c => c.id > (receiver.lastTarget ?? 0)) ?? queue[0];
-  if (begin(player, next, mode, settings, receiverKey)) {
+  // Without patrol, each signal advances once from the last saved camera.
+  const next = queue.find(c => c.id > (receiver.lastTarget ?? 0)) ?? queue[0];
+  if (begin(player, next, {kind, settings, receiverKey})) {
     write(receiverKey, { ...receiver, lastTarget: next.id });
   }
 }

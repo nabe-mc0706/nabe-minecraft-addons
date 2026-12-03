@@ -1,8 +1,10 @@
-import { blockModels } from './block-models.js';
+import { blockModels, weaponSprites } from './block-models.js';
 import { heldSprites, itemShapes, itemSprites, itemCompounds } from './item-sprites.js';
 import { bannerTint, displayKey, spriteTint } from './frame-item-variants.js';
-import { BlockPermutation, Direction, EquipmentSlot, GameMode, ItemStack, LiquidType, Player, PlayerPermissionLevel, system, world } from '@minecraft/server';
+import { BlockPermutation, Direction, EquipmentSlot, GameMode, ItemStack, Player, PlayerPermissionLevel, system, world } from '@minecraft/server';
 import { startExistingFrameMigration } from './migration.js';
+import { PACKING, PLACED_BY, RECOVERY_RADIUS, packFrame } from './frame-recovery.js';
+import { isBannerBlock, isSign, occupiesCell } from './frame-surfaces.js';
 
 const FRAME = 'wallframe:frame';
 const HOLDER = 'wallframe:item_display';
@@ -17,6 +19,9 @@ const GLOW = 'wallframe:glow';
 const ROTATION = 'wallframe:rotation';
 const DISPLAY = 'wallframe:display';
 const ORIGINAL_SUPPORT = 'wallframe:original_support';
+const RECOVERY_ONLY = 'wallframe:needs_recovery';
+const REPAIR_LABEL = '額縁を回収：しゃがんでハサミを使う';
+const SHEARS = 'minecraft:shears';
 const WEAPON = 'wallframe:weapon';
 const WEAPON_GLINT = 'wallframe:weapon_glint';
 const AMBIENT = 'wallframe:ambient';
@@ -48,33 +53,7 @@ const directionNames = {
 };
 const wallSignFaces = ['down', 'up', 'north', 'south', 'west', 'east'];
 const lastInteraction = new Map();
-const weaponSprites = new Map([
-    ['minecraft:wooden_spear', 0],
-    ['minecraft:stone_spear', 1],
-    ['minecraft:copper_spear', 2],
-    ['minecraft:iron_spear', 3],
-    ['minecraft:golden_spear', 4],
-    ['minecraft:diamond_spear', 5],
-    ['minecraft:netherite_spear', 6],
-    ['minecraft:wooden_sword', 7],
-    ['minecraft:stone_sword', 8],
-    ['minecraft:copper_sword', 9],
-    ['minecraft:iron_sword', 10],
-    ['minecraft:golden_sword', 11],
-    ['minecraft:diamond_sword', 12],
-    ['minecraft:netherite_sword', 13],
-    ['minecraft:wooden_axe', 14],
-    ['minecraft:stone_axe', 15],
-    ['minecraft:copper_axe', 16],
-    ['minecraft:iron_axe', 17],
-    ['minecraft:golden_axe', 18],
-    ['minecraft:diamond_axe', 19],
-    ['minecraft:netherite_axe', 20],
-    ['minecraft:trident', 21],
-    ['minecraft:mace', 22],
-    ['minecraft:bow', 23],
-    ['minecraft:crossbow', 24],
-]);
+const lastRecovery = new Map();
 const fixedDisplays = {
     'minecraft:white_carpet': 'carpet',
     'minecraft:quartz_slab': 'slab',
@@ -107,25 +86,6 @@ function loadedBlock(dimension, location) {
     }
 }
 
-function isSign(type) {
-    return type === 'minecraft:sign' || type.endsWith('_sign');
-}
-
-function isBannerBlock(type) {
-    return type === 'minecraft:wall_banner' || type === 'minecraft:standing_banner';
-}
-
-function occupiesCell(block) {
-    const type = block.typeId;
-    if (block.isAir || block.isLiquid || isSign(type) || isBannerBlock(type) || frameItem(type)) return false;
-    if (type.startsWith('minecraft:')) {
-        if (/(?:^|:|_)(?:double_.*slab|.*_double_slab|.*_slab_double)$/.test(type)) return true;
-        if (/(?:slab|stairs|trapdoor|door|fence|fence_gate|wall|glass_pane|chest|carpet|soul_sand|lily_pad|waterlily|button|lever|pressure_plate|torch)$/.test(type)) return false;
-        if (/(?:^|:|_)(?:glass|leaves[2]?|ice|slime|honey_block)$/.test(type)) return true;
-    }
-    return block.isLiquidBlocking(LiquidType.Water);
-}
-
 function frameItem(type) {
     return type === NORMAL_FRAME || type === GLOW_FRAME;
 }
@@ -147,7 +107,8 @@ function framesAt(dimension, cell) {
 }
 
 function mountOf(entity) {
-    return entity.getDynamicProperty(MOUNT);
+    const face = entity.getDynamicProperty(MOUNT);
+    return typeof face === 'string' && Object.hasOwn(faces, face) ? face : undefined;
 }
 
 function frameCell(frame) {
@@ -187,17 +148,22 @@ function consume(player, slot) {
     else slot.amount -= 1;
 }
 
-function spawnFrame(dimension, cell, face, itemType) {
+function framePosition(cell, face) {
     const flat = faces[face].y !== 0;
     const center = add(cell, { x: 0.5, y: flat ? 0.5 : 0.18, z: 0.5 });
     // Bedrock checks the actor's origin when placing a block, even with a zero-size collider.
-    const location = add(center, faces[face], -0.525);
+    return add(center, faces[face], -0.525);
+}
+
+function spawnFrame(dimension, cell, face, itemType, playerId) {
+    const location = framePosition(cell, face);
     const frame = dimension.spawnEntity(FRAME, location, {
         spawnEvent: `wallframe:hitbox_${face}`, initialRotation: 0,
     });
     try {
         frame.setRotation({ x: 0, y: 0 });
         frame.setDynamicProperty(MOUNT, face);
+        frame.setDynamicProperty(PLACED_BY, playerId);
         frame.setDynamicProperty(THIN_HITBOX, true);
         frame.setProperty(FACE, face);
         frame.setProperty(GLOW, itemType === GLOW_FRAME);
@@ -217,17 +183,7 @@ function placeFrame(player, slotIndex, itemType, cell, face) {
     if (framesAt(dimension, cell).some(frame => mountOf(frame) === face)) return;
     const block = loadedBlock(dimension, cell);
     if (frameItem(block.typeId) && wallSignFaces[block.permutation.getState('facing_direction')] === face) return;
-    // In open space vanilla can accept a map on the very first use, including on the floor and ceiling.
-    const inventory = player.getComponent('minecraft:inventory').container;
-    const hasMapReady = Array.from({ length: 9 }, (_, i) => inventory.getItem(i)?.typeId).includes(FILLED_MAP);
-    if (block.isAir && !player.isSneaking && hasMapReady) {
-        const before = block.permutation;
-        setNativeFrame(block, face, itemType);
-        try { consume(player, slot); }
-        catch (error) { block.setPermutation(before); throw error; }
-        return;
-    }
-    const frame = spawnFrame(dimension, cell, face, itemType);
+    const frame = spawnFrame(dimension, cell, face, itemType, player.id);
     try {
         consume(player, slot);
     } catch (error) {
@@ -245,7 +201,9 @@ function setNativeFrame(block, face, type) {
 }
 
 function mapSurface(frame) {
-    const block = loadedBlock(frame.dimension, frameCell(frame));
+    const cell = frameCell(frame);
+    if (!cell) return;
+    const block = loadedBlock(frame.dimension, cell);
     // A native frame needs one block of space. Keep signs, other maps, and flowing water intact.
     if (block?.isAir || (block?.typeId === 'minecraft:water' && block.permutation.getState('liquid_depth') === 0)) return block;
 }
@@ -344,18 +302,7 @@ function returnOldMap(player, frame, slotIndex, itemType, item) {
     player.onScreenDisplay.setActionBar('同じ額縁をもう一度押すと、この地図を貼れます。');
 }
 
-function prepareMapTarget(player) {
-    if (selectedType(player) !== FILLED_MAP || !canEdit(player)) return;
-    const reach = { type: FRAME, location: player.location, maxDistance: 8 };
-    for (const frame of player.dimension.getEntities(reach)) {
-        if (contents(frame)?.getItem(0) || !aimsAtFrame(player, frame)) continue;
-        const block = mapSurface(frame);
-        if (block) openMapFrame(frame, block);
-        return;
-    }
-}
-
-function migrateFrame(block, readOriginal) {
+function migrateFrame(block, readOriginal, player) {
     const { dimension, location: cell, permutation, typeId } = block;
     if (!frameItem(typeId)) return;
     // The vanilla map and photo surfaces have their own renderer and associated world data.
@@ -371,7 +318,7 @@ function migrateFrame(block, readOriginal) {
     const { item, rotation } = original;
     const replacement = block.isWaterlogged ? 'minecraft:water' : 'minecraft:air';
 
-    const frame = spawnFrame(dimension, cell, face, typeId);
+    const frame = spawnFrame(dimension, cell, face, typeId, player.id);
     try {
         // Retain the same ItemStack, including data that cannot be reconstructed from its item ID.
         if (item) contents(frame).setItem(0, item);
@@ -404,7 +351,17 @@ function entityById(id) {
 
 function holderFor(frame) {
     const linked = entityById(frame.getDynamicProperty(HOLDER_ID));
-    if (linked?.typeId === HOLDER && linked.getDynamicProperty(OWNER_ID) === frame.id) return linked;
+    if (linked?.typeId === HOLDER) {
+        const owner = linked.getDynamicProperty(OWNER_ID);
+        if (owner === frame.id) return linked;
+        if (!owner && linked.dimension.id === frame.dimension.id) {
+            const a = linked.location, b = frame.location;
+            if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) <= 0.5) {
+                linked.setDynamicProperty(OWNER_ID, frame.id);
+                return linked;
+            }
+        }
+    }
     // A reloaded chunk may contain the holder before its stored link has resolved.
     return frame.dimension.getEntities({ type: HOLDER, location: frame.location, maxDistance: 0.5 })
         .find(entity => entity.getDynamicProperty(OWNER_ID) === frame.id);
@@ -530,6 +487,10 @@ function useFrame(player, frame, slotIndex, itemType) {
     if (!player.isValid || !canEdit(player) || !frame.isValid || player.isSneaking) return;
     if (lastInteraction.get(player.id) === system.currentTick) return;
     lastInteraction.set(player.id, system.currentTick);
+    if (frame.getDynamicProperty(PACKING) || frame.getDynamicProperty(RECOVERY_ONLY)) {
+        player.onScreenDisplay.setActionBar('しゃがんでこの額縁にハサミを使うと、中身と額縁を持ち物に回収できます。');
+        return;
+    }
     const items = contents(frame);
     if (!items) return;
     const stored = items.getItem(0);
@@ -552,7 +513,7 @@ function useFrame(player, frame, slotIndex, itemType) {
         const block = mapSurface(frame);
         if (block) {
             openMapFrame(frame, block);
-            player.onScreenDisplay.setActionBar('額縁を押して地図を貼ろう。');
+            player.onScreenDisplay.setActionBar('地図を貼る準備ができました。同じ額縁をもう一度押してください。');
             return;
         }
         player.onScreenDisplay.setActionBar('ここには看板などがあります。地図は、前があいている額縁に貼れます。');
@@ -632,9 +593,101 @@ function removeFrame(frame, drops) {
     }
 }
 
+function removeRecoveredFrame(frame) {
+    const id = frame.id;
+    removeFrame(frame, false);
+    const record = savedMapSurfaces.get(id);
+    if (record) {
+        savedMapSurfaces.delete(id);
+        try { world.structureManager.delete(record.key); }
+        catch (error) { console.warn(`[WallFrame] Could not remove recovered map backup: ${error}`); }
+    }
+}
+
+export function recoverNearbyFrames(player, target) {
+    const result = { recovered: 0, remaining: 0, full: 0, failed: 0, denied: 0, legacy: false };
+    if (!player.isValid || !canEdit(player) || !target?.isValid || target.typeId !== FRAME) return result;
+    const { dimension, location } = player;
+    const p = target.location;
+    if (target.dimension.id !== dimension.id || Math.hypot(p.x - location.x, p.y - location.y, p.z - location.z) > RECOVERY_RADIUS) return result;
+    const owner = target.getDynamicProperty(PLACED_BY);
+    if (owner !== undefined && owner !== player.id) {
+        player.sendMessage('この額縁は設置したプレイヤーが回収できます。');
+        result.denied++;
+        return result;
+    }
+    result.legacy = owner === undefined;
+    const targets = [target];
+    if (!result.legacy) {
+        for (const frame of dimension.getEntities({ type: FRAME, location, maxDistance: RECOVERY_RADIUS })) {
+            if (frame.id !== target.id && frame.getDynamicProperty(PLACED_BY) === player.id) targets.push(frame);
+        }
+    }
+    const inventory = player.getComponent('minecraft:inventory')?.container;
+    for (const frame of targets) {
+        try {
+            if (!frame.isValid) continue;
+            const type = frame.getProperty(GLOW) ? GLOW_FRAME : NORMAL_FRAME;
+            const status = packFrame(frame, inventory, player.id, type, removeRecoveredFrame);
+            result[status]++;
+        } catch (error) {
+            result.failed++;
+            console.warn(`[WallFrame] Frame recovery: ${error}`);
+        }
+    }
+    result.remaining = result.full + result.failed + result.denied;
+    const scope = result.legacy ? '設置者の記録がないため、指定した1個' : 'この次元で8ブロック以内の、読み込み済みの自分の額縁';
+    player.sendMessage(`${scope}：${result.recovered}個回収、残り${result.remaining}個。`);
+    if (result.full) player.sendMessage('持ち物を空けて、残った額縁にもう一度ハサミを使ってください。中身がある額縁は空き2枠、空の額縁は1枠使います。');
+    if (result.failed) player.sendMessage('途中の額縁があります。受け取った分は手元にあります。同じ額縁で続けられます。');
+    if (result.denied) player.sendMessage('別のプレイヤーが回収を始めた額縁は、そのプレイヤーが続きを行えます。');
+    player.sendMessage('遠くの場所や別の次元にも移動して回収し、持ち物を確認して保存してからパックを外してください。');
+    return result;
+}
+
+function recoverWithShears(player, frame, slotIndex) {
+    if (!player.isValid || !player.isSneaking || !slotFor(player, slotIndex, SHEARS) || !frame.isValid) return;
+    const tick = system.currentTick;
+    if (tick - (lastRecovery.get(player.id) ?? -10) < 3) return;
+    lastRecovery.set(player.id, tick);
+    recoverNearbyFrames(player, frame);
+}
+
+function repairMount(frame) {
+    const { dimension, location } = frame;
+    const supportCell = cellOf(location);
+    const support = loadedBlock(dimension, supportCell);
+    if (!support) return;
+    for (const [face, normal] of Object.entries(faces)) {
+        const cell = add(supportCell, normal);
+        const expected = framePosition(cell, face);
+        if (Math.hypot(expected.x - location.x, expected.y - location.y, expected.z - location.z) > 0.045) continue;
+        const block = loadedBlock(dimension, cell);
+        if (!block) return;
+        if (occupiesCell(block) || (!occupiesCell(support) && support.typeId !== frame.getDynamicProperty(ORIGINAL_SUPPORT))) break;
+        frame.setDynamicProperty(MOUNT, face);
+        frame.setProperty(FACE, face);
+        frame.triggerEvent(`wallframe:hitbox_${face}`);
+        frame.setDynamicProperty(THIN_HITBOX, true);
+        frame.setDynamicProperty(RECOVERY_ONLY, undefined);
+        if (frame.nameTag === REPAIR_LABEL) frame.nameTag = '';
+        return face;
+    }
+    // A summoned or displaced actor may not match any of the six saved anchor positions.
+    // Keep its actual inventory and give it a selectable hitbox for explicit recovery.
+    if (!frame.getDynamicProperty(RECOVERY_ONLY)) {
+        const face = frame.getProperty(FACE);
+        frame.triggerEvent(`wallframe:hitbox_${faces[face] ? face : 'north'}`);
+        if (!frame.nameTag) frame.nameTag = REPAIR_LABEL;
+        frame.setDynamicProperty(RECOVERY_ONLY, true);
+    }
+}
+
 function checkFrame(frame) {
-    const face = mountOf(frame);
-    if (!faces[face]) return;
+    if (frame.getDynamicProperty(PACKING)) return;
+    const savedFace = mountOf(frame);
+    const face = faces[savedFace] ? savedFace : repairMount(frame);
+    if (!face) return;
     const { dimension } = frame;
     const cell = frameCell(frame);
     const block = loadedBlock(dimension, cell);
@@ -653,7 +706,9 @@ function checkFrame(frame) {
         const light = ambientPercent[block.getLightLevel()] ?? ambientPercent[0];
         if (frame.getProperty(AMBIENT) !== light) frame.setProperty(AMBIENT, light);
     }
-    const item = contents(frame)?.getItem(0);
+    const inventory = contents(frame);
+    if (!inventory) return;
+    const item = inventory.getItem(0);
     if (item?.typeId === FILLED_MAP && block && restoreSavedMap(frame, item, block)) return;
     const needsHolder = !!item && frame.getProperty(DISPLAY) === 'held';
     const holder = needsHolder ? holderFor(frame) : undefined;
@@ -676,17 +731,24 @@ world.beforeEvents.playerInteractWithBlock.subscribe(event => {
     if (frameItem(block.typeId)) return;
     const item = selectedType(player, itemStack);
     const slotIndex = player.selectedSlotIndex;
+    const recover = player.isSneaking && item === SHEARS;
 
-    // Prioritize a frame already mounted on the clicked support face, regardless of held item type.
-    // Sneaking keeps normal sign/block placement and allows placing another frame.
-    if (!player.isSneaking && !isSign(block.typeId) && faceLocation && hitOnFace(faceLocation, faces[face])) {
-        const site = isBannerBlock(block.typeId)
+    // Also route a click on the supporting block when Bedrock misses a frame's thin hitbox.
+    if ((recover || (!player.isSneaking && !isSign(block.typeId))) && faceLocation && hitOnFace(faceLocation, faces[face])) {
+        const site = isBannerBlock(block.typeId) || isSign(block.typeId)
             ? placementSite(block, face)
             : { cell: add(block.location, faces[face]), face };
-        const target = site && framesAt(block.dimension, site.cell).find(frame => mountOf(frame) === site.face);
+        let target = site && framesAt(block.dimension, site.cell).find(frame => mountOf(frame) === site.face);
+        if (!target && recover) {
+            target = block.dimension.getEntities({ type: FRAME, location: block.center(), maxDistance: 1 })
+                .find(frame => frame.getDynamicProperty(RECOVERY_ONLY) && sameCell(cellOf(frame.location), block.location));
+        }
         if (target) {
             event.cancel = true;
-            if (event.isFirstEvent) system.run(() => useFrame(player, target, slotIndex, item));
+            if (event.isFirstEvent) system.run(() => {
+                if (recover) recoverWithShears(player, target, slotIndex);
+                else useFrame(player, target, slotIndex, item);
+            });
             return;
         }
     }
@@ -710,21 +772,30 @@ function resolveFrame(target) {
 world.beforeEvents.playerInteractWithEntity.subscribe(event => {
     const { player, target, itemStack } = event;
     const frame = resolveFrame(target);
-    if (!frame || player.isSneaking || !canEdit(player)) return;
-    if (!aimsAtFrame(player, frame)) return;
-    // Signs and both frame items are also valid contents.
-    event.cancel = true;
+    if (!frame || !canEdit(player)) return;
     const slotIndex = player.selectedSlotIndex;
     const item = selectedType(player, itemStack);
-    system.run(() => useFrame(player, frame, slotIndex, item));
+    const recover = player.isSneaking && item === SHEARS;
+    if (player.isSneaking && !recover) return;
+    if (!frame.getDynamicProperty(RECOVERY_ONLY) && !aimsAtFrame(player, frame)) return;
+    event.cancel = true;
+    system.run(() => {
+        if (recover) recoverWithShears(player, frame, slotIndex);
+        else useFrame(player, frame, slotIndex, item);
+    });
 });
 
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: player, hitEntity }) => {
     const frame = resolveFrame(hitEntity);
     if (!frame || !(player instanceof Player) || !canEdit(player)) return;
+    if (frame.getDynamicProperty(PACKING) || frame.getDynamicProperty(RECOVERY_ONLY)) {
+        player.onScreenDisplay.setActionBar('しゃがんでハサミを使うと、中身を守って回収できます。');
+        return;
+    }
     if (!aimsAtFrame(player, frame)) return;
     const items = contents(frame);
-    const display = items?.getItem(0);
+    if (!items) return;
+    const display = items.getItem(0);
     if (display) {
         // Drop the original stack, not the holder's visual copy.
         const dropped = world.gameRules.doEntityDrops ? frame.dimension.spawnItem(display, dropPosition(frame)) : undefined;
@@ -762,31 +833,71 @@ function updateAtChangedBlock({ block }) {
 
 world.afterEvents.playerBreakBlock.subscribe(updateAtChangedBlock);
 world.afterEvents.playerPlaceBlock.subscribe(updateAtChangedBlock);
-world.afterEvents.playerLeave.subscribe(({ playerId }) => lastInteraction.delete(playerId));
-
-world.afterEvents.playerHotbarSelectedSlotChange.subscribe(({ player }) => prepareMapTarget(player));
-world.afterEvents.playerInventoryItemChange.subscribe(({ player, slot, itemStack }) => {
-    if (slot === player.selectedSlotIndex && itemStack?.typeId === FILLED_MAP) prepareMapTarget(player);
+world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+    lastInteraction.delete(playerId);
+    lastRecovery.delete(playerId);
 });
-// Turning to face an empty frame does not emit a hotbar/inventory event.
-system.runInterval(() => {
-    for (const player of world.getAllPlayers()) prepareMapTarget(player);
-}, 4);
 
-startExistingFrameMigration([NORMAL_FRAME, GLOW_FRAME], migrateFrame,
-    block => faces[wallSignFaces[block.permutation.getState('facing_direction')]],
-    block => block.dimension.getPlayers({ location: block.center(), maxDistance: 9 })
-        .some(player => selectedType(player) === FILLED_MAP && canEdit(player)));
+export const requestFrameMigration = startExistingFrameMigration([NORMAL_FRAME, GLOW_FRAME], migrateFrame,
+    block => faces[wallSignFaces[block.permutation.getState('facing_direction')]], canEdit);
+
+function frameAtFirstSurface(player, hit) {
+    if (!hit) {
+        // A displaced frame can stand in open space with no supporting block behind it.
+        const direct = player.getEntitiesFromViewDirection({ type: FRAME, maxDistance: RECOVERY_RADIUS, ignoreBlockCollision: false })[0]?.entity;
+        return direct?.getDynamicProperty(RECOVERY_ONLY) ? direct : undefined;
+    }
+    const { block, faceLocation } = hit;
+    const face = directionNames[hit.face];
+    if (!face || frameItem(block.typeId) || !hitOnFace(faceLocation, faces[face])) return;
+    const matches = frame => mountOf(frame) === face && aimsAtFrame(player, frame);
+    const inFront = framesAt(block.dimension, add(block.location, faces[face])).find(matches);
+    if (inFront) return inFront;
+    if (!occupiesCell(block)) {
+        const overlay = framesAt(block.dimension, block.location).find(matches);
+        if (overlay) return overlay;
+    }
+    return block.dimension.getEntities({ type: FRAME, location: block.center(), maxDistance: 1 })
+        .find(frame => frame.getDynamicProperty(RECOVERY_ONLY) && sameCell(cellOf(frame.location), block.location));
+}
+
+// Some input modes report a tool use without reporting a block or entity interaction.
+world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
+    const type = itemStack.typeId;
+    const recover = type === SHEARS && player.isSneaking;
+    if (!recover && (type !== FILLED_MAP || player.isSneaking)) return;
+    const slotIndex = player.selectedSlotIndex;
+    if (!slotFor(player, slotIndex, type)) return;
+    const hit = player.getBlockFromViewDirection({ maxDistance: RECOVERY_RADIUS, includePassableBlocks: true });
+    const frame = frameAtFirstSurface(player, hit);
+    if (!frame) return;
+    if (recover) recoverWithShears(player, frame, slotIndex);
+    else if (!contents(frame)?.getItem(0)) useFrame(player, frame, slotIndex, type);
+});
 
 function checkHolder(holder) {
     if (!holder.isValid) return;
     try {
-        const owner = entityById(holder.getDynamicProperty(OWNER_ID));
-        if (!owner) {
-            if (loadedBlock(holder.dimension, cellOf(holder.location))) holder.remove();
-        } else if (owner.typeId !== FRAME || !contents(owner)?.getItem(0) ||
-            (owner.getDynamicProperty(HOLDER_ID) && owner.getDynamicProperty(HOLDER_ID) !== holder.id)) {
+        let owner = entityById(holder.getDynamicProperty(OWNER_ID));
+        if (owner?.typeId !== FRAME) {
+            const near = holder.dimension.getEntities({ type: FRAME, location: holder.location, maxDistance: 0.5 });
+            owner = near.find(frame => frame.getDynamicProperty(HOLDER_ID) === holder.id);
+            if (!owner) {
+                const normal = faces[holder.getProperty(FACE)];
+                const parentCell = cellOf(normal ? add(holder.location, normal, -0.25) : holder.location);
+                if (loadedBlock(holder.dimension, parentCell)) holder.remove();
+                return;
+            }
+            holder.setDynamicProperty(OWNER_ID, owner.id);
+        }
+        const inventory = contents(owner);
+        if (!inventory) return;
+        const linked = entityById(owner.getDynamicProperty(HOLDER_ID));
+        if (owner.getDynamicProperty(PACKING) || !inventory.getItem(0) || owner.getProperty(DISPLAY) !== 'held' ||
+            (linked?.typeId === HOLDER && linked.id !== holder.id && linked.getDynamicProperty(OWNER_ID) === owner.id)) {
             holder.remove();
+        } else if (owner.getDynamicProperty(HOLDER_ID) !== holder.id) {
+            owner.setDynamicProperty(HOLDER_ID, holder.id);
         }
     } catch (error) { console.warn(`[WallFrame] Holder cleanup: ${error}`); }
 }

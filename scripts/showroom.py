@@ -151,6 +151,18 @@ def addon_page(a, kids=False):
 <div class="actions">{download(a["download_name"], shared)}<a class="text-link" href="{guide_path}">{guide} →</a></div>
 <p class="spec">バージョン {e(a["version"])} ・ {edition} {e(a["minecraft"])}<br>{e(spec+exp)}</p></div><img src="{photo}{cover}" alt="{e(a["gallery"][0]["alt"]) if a["gallery"] else name}"></header>
 <section class="section" id="play"><h2 class="s-title">{play}</h2><ol class="how-steps">{usage}</ol>{notes}</section>'''
+    if frame:
+        if kids:
+            heading = "アドオンを はずす まえに"
+            steps = ["ハサミを もちます。しゃがんで、この アドオンの がくぶちを ひとつ おします。",
+                     "ちかくに ある じぶんの がくぶちと、かざった ものが もちものに はいります。いっぱいなら あきを つくって、もういちど おします。",
+                     "むかしの がくぶちは ひとつずつ おします。ほかの ばしょや ネザーでも あつめます。ぜんぶ てにもったら、ワールドを ほぞんして パックを はずします。"]
+        else:
+            heading = "パックを外す前に、飾ったものを回収する"
+            steps = ["ハサミを持ち、しゃがんで専用の額縁を使います。同じ次元の8ブロック以内で、自分が置いた読み込み済みの額縁をまとめて回収できます。",
+                     "中身と額縁は持ち物に入ります。中身のある額縁は空き2枠、空の額縁は1枠が必要です。空きが足りない額縁はその場に残るので、枠を空けて再度使います。",
+                     "設置者の記録がない旧版の額縁は、1個ずつ直接選びます。他の場所や次元でも回収し、他のプレイヤーには各自の分を回収してもらいます。持ち物を確認してワールドを保存したら、両方のパックを外せます。"]
+        body += f'<section class="section" id="uninstall"><h2 class="s-title">{heading}</h2><ol class="how-steps">' + ''.join(f'<li>{e(step)}</li>' for step in steps) + '</ol></section>'
     if a['gallery']:
         pictures = ''.join(f'<figure><img src="{photo}images/{e(g["file"])}" width="900" height="675" loading="lazy" alt="{e(g["alt"])}"><figcaption><strong>{e(g["title"])}</strong><small>{e(g["materials"])}</small></figcaption></figure>' for g in a['gallery'])
     else:

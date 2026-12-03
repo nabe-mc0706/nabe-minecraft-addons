@@ -1,7 +1,7 @@
 import { world } from '@minecraft/server';
 import { catalogPhoto, matchesCamera, photoToRegister, savedPhoto } from './saved-photos.js';
 import { msg } from '../runtime/state.js';
-import { stillOwn, write } from '../storage/records.js';
+import { read, stillOwn, write } from '../storage/records.js';
 import { cameraNumber } from '../ui/forms.js';
 
 const PHOTO_ALBUM = 'cctv:photo_album';
@@ -29,8 +29,10 @@ export function linkImportedPhotos(cameras) {
     if (camera.photoSlot) continue;
     const slot = photoToRegister(camera, album);
     if (!slot) continue;
-    const {k, ...record} = camera;
-    write(k, {...record, photoSlot:slot});
+    const current = read(camera.k);
+    if (!current || current.id !== camera.id || current.owner !== camera.owner || current.photoSlot ||
+        photoToRegister(current, album) !== slot) continue;
+    write(camera.k, {...current, photoSlot:slot});
     camera.photoSlot = slot;
   }
   return album;

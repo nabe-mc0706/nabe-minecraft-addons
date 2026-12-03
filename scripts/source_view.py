@@ -56,7 +56,12 @@ def translated_comments(lines: list[str], translations: dict) -> dict:
         match = re.search(r"^\s*//\s*(.+?)\s*$|/\*\s*(.+?)\s*\*/", line)
         if match:
             group = 1 if match[1] is not None else 2
-            translation = translations[match[group]]
+            original = match[group]
+            translation = translations.get(original)
+            if translation is None:
+                if not re.search(r"[ぁ-んァ-ヶ一-龯]", original):
+                    raise ValueError(f"日本語のコメント解説がありません: {original}")
+                translation = original
             start, stop = match.span(group)
             changed[number] = line[:start] + translation + line[stop:]
     return changed

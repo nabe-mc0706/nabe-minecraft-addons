@@ -7,8 +7,8 @@ import {
   formatExitHintForPlayer, formatPlaybackHud, keyExitRules, normalizeExit, normalizeHud,
   openingExitDelay, openingReturnKeys, withProgramDefaults,
 } from './program.js';
-import { RECOVERY, beginRecovery, resetProgramCamera, runProgramCommand } from './recovery.js';
-import { manualReturnHint, restore, returnUnderFade, stop, trackFade } from './session.js';
+import { beginRecovery, resetProgramCamera, runProgramCommand } from './recovery.js';
+import { manualReturnHint, readyForView, returnUnderFade, stop, trackFade } from './session.js';
 import { REMOTE_NAME, prepareReturnRemote } from '../items/return-remote.js';
 import { cameraLabel } from '../receiver/list.js';
 import { readTargets } from '../receiver/targets.js';
@@ -47,71 +47,67 @@ export function showProgramHud(player, session) {
 
 export async function runCameraProgram(player, receiverKey, program, fromTest = false) {
   if (!player?.isValid || !program?.blocks?.length) return;
-  if (sessions.has(player.id)) stop(player, '');
-  if (player.getDynamicProperty(RECOVERY) !== undefined) {
-    restore(player);
-    if (player.getDynamicProperty(RECOVERY) !== undefined) return;
-  }
-
-  if (!prepareReturnRemote(player, msg)) return;
-  program = withProgramDefaults(program);
-  const firstKeys = openingReturnKeys(program);
-  const exit = normalizeExit(program.exit);
-  if (firstKeys) Object.assign(exit, keyExitRules(firstKeys));
-  // The remote remains available even when every manual button is disabled.
-  const hasAnyExit = exit.cancelSneak || exit.cancelJump || exit.cancelBoth || exit.cancelPowerOff || exit.autoEndAtFinish || exit.maxSeconds > 0;
-  const safeExit = hasAnyExit ? exit : { ...exit, maxSeconds: 60 };
-
-  const startTick = system.currentTick;
-  const maxTicks = safeExit.maxSeconds > 0 ? safeExit.maxSeconds * 20 : 20 * 600;
-  const session = {
-    mode: 'program',
-    receiverKey,
-    exit: safeExit,
-    returnKeys: firstKeys,
-    fromTest,
-    ready: true,
-    ending: false,
-    start: startTick,
-    unlockAt: startTick + openingExitDelay(program) * 20,
-    end: startTick + maxTicks,
-    heldAtEntry: heldViewButtons(player),
-    stepLabel: 'じゅんび中...',
-    hud: normalizeHud(),
-    kanji: Boolean(player.getDynamicProperty('cctv:kanji')),
-    c: null,
-  };
-  try { beginRecovery(player, {camera:true}); }
-  catch (failure) { error(player, failure); return; }
-  sessions.set(player.id, session);
-
-  const alive = () => player.isValid && sessions.get(player.id) === session && !session.ending;
-  const waitInterruptible = async (ticks) => {
-    const target = system.currentTick + Math.max(0, Math.round(ticks));
-    while (alive() && system.currentTick < target) {
-      await system.waitTicks(2);
-    }
-  };
-
-  const kanji = session.kanji;
-  const exitHint = formatExitHintForPlayer(safeExit, keyboard(player), kanji);
-  const blocks = program.blocks;
-  const cameraActions = blocks.filter(block => block.type !== 'hud' && block.type !== 'exitDelay' && block.type !== 'returnKeys');
-  const viewBlocks = cameraActions[0]?.type === 'fade' ? cameraActions.slice(1) : cameraActions;
-  const oneView = viewBlocks.length === 3 && viewBlocks[0].type === 'camera' && viewBlocks[0].preset === 'cctv'
-    && !Number(viewBlocks[0].easeTime) && viewBlocks[1].type === 'wait' && viewBlocks[2].type === 'reset';
-  const waitSeconds = oneView ? Number(viewBlocks[1].seconds ?? 2) : 0;
-  const canAnnounceLength = oneView && waitSeconds > 0 && (!safeExit.maxSeconds || safeExit.maxSeconds >= waitSeconds);
-  const guide = canAnnounceLength ? `カメラを${waitSeconds}秒映したら、自分の視点に戻るよ。` : 'カメラのプログラムを始めるよ。';
-  const openingDelay = (session.unlockAt - startTick) / 20;
-  const buttonGuide = firstKeys && !firstKeys.jump && !firstKeys.sneak ? 'キーでの解除はオフだよ。' : openingDelay && (safeExit.cancelJump || safeExit.cancelSneak || safeExit.cancelBoth)
-    ? (canAnnounceLength && openingDelay >= waitSeconds ? '' : `${openingDelay}秒後から手動で戻れるよ。`)
-    : exitHint + '。';
-  msg(player, `${guide} ${buttonGuide}「${REMOTE_NAME}」はいつでも使えるよ。`);
-  const rx = read(receiverKey);
-  const checkedIds = new Set(rx ? readTargets(receiverKey, rx) : []);
-
+  const playerId = player.id;
+  let session;
   try {
+    const rx = receiverKey ? read(receiverKey) : undefined;
+    const checkedIds = new Set(rx ? readTargets(receiverKey, rx) : []);
+    program = withProgramDefaults(program);
+    if (!readyForView(player, fromTest) || !prepareReturnRemote(player, msg)) return;
+    const firstKeys = openingReturnKeys(program);
+    const exit = normalizeExit(program.exit);
+    if (firstKeys) Object.assign(exit, keyExitRules(firstKeys));
+    // The remote remains available even when every manual button is disabled.
+    const hasAnyExit = exit.cancelSneak || exit.cancelJump || exit.cancelBoth || exit.cancelPowerOff || exit.autoEndAtFinish || exit.maxSeconds > 0;
+    const safeExit = hasAnyExit ? exit : { ...exit, maxSeconds: 60 };
+
+    const startTick = system.currentTick;
+    const maxTicks = safeExit.maxSeconds > 0 ? safeExit.maxSeconds * 20 : 20 * 600;
+    session = {
+      kind: 'program',
+      receiverKey,
+      exit: safeExit,
+      returnKeys: firstKeys,
+      fromTest,
+      ready: true,
+      ending: false,
+      start: startTick,
+      unlockAt: startTick + openingExitDelay(program) * 20,
+      end: startTick + maxTicks,
+      heldAtEntry: heldViewButtons(player),
+      waitUntil: undefined,
+      stepLabel: 'じゅんび中...',
+      hud: normalizeHud(),
+      kanji: Boolean(player.getDynamicProperty('cctv:kanji')),
+      c: null,
+    };
+    sessions.set(playerId, session);
+    // Only commands that actually change the camera or FOV acquire those steps.
+    beginRecovery(player, {}, true);
+
+    const alive = () => player.isValid && sessions.get(player.id) === session && !session.ending;
+    const waitInterruptible = async (ticks) => {
+      const target = system.currentTick + Math.max(0, Math.round(ticks));
+      while (alive() && system.currentTick < target) {
+        await system.waitTicks(2);
+      }
+    };
+
+    const kanji = session.kanji;
+    const exitHint = formatExitHintForPlayer(safeExit, keyboard(player), kanji);
+    const blocks = program.blocks;
+    const cameraActions = blocks.filter(block => block.type !== 'hud' && block.type !== 'exitDelay' && block.type !== 'returnKeys');
+    const viewBlocks = cameraActions[0]?.type === 'fade' ? cameraActions.slice(1) : cameraActions;
+    const oneView = viewBlocks.length === 3 && viewBlocks[0].type === 'camera' && viewBlocks[0].preset === 'cctv'
+      && !Number(viewBlocks[0].easeTime) && viewBlocks[1].type === 'wait' && viewBlocks[2].type === 'reset';
+    const waitSeconds = oneView ? Number(viewBlocks[1].seconds ?? 2) : 0;
+    const canAnnounceLength = oneView && waitSeconds > 0 && (!safeExit.maxSeconds || safeExit.maxSeconds >= waitSeconds);
+    const guide = canAnnounceLength ? `カメラを${waitSeconds}秒映したら、自分の視点に戻るよ。` : 'カメラのプログラムを始めるよ。';
+    const openingDelay = (session.unlockAt - startTick) / 20;
+    const buttonGuide = firstKeys && !firstKeys.jump && !firstKeys.sneak ? 'キーでの解除はオフだよ。' : openingDelay && (safeExit.cancelJump || safeExit.cancelSneak || safeExit.cancelBoth)
+      ? (canAnnounceLength && openingDelay >= waitSeconds ? '' : `${openingDelay}秒後から手動で戻れるよ。`)
+      : exitHint + '。';
+    msg(player, `${guide} ${buttonGuide}「${REMOTE_NAME}」はいつでも使えるよ。`);
     for (let i = 0; i < program.blocks.length && alive(); i++) {
       const blk = program.blocks[i];
       if (blk.type === 'returnKeys') {
@@ -152,13 +148,16 @@ export async function runCameraProgram(player, receiverKey, program, fromTest = 
           msg(player, '映せる防犯カメラが見つからなかったよ（48ブロック以内で試してね）。');
           continue;
         }
-        const secPer = Math.max(0.5, Number(blk.seconds ?? 5));
+        const seconds = Number(blk.seconds);
+        const secPer = Number.isFinite(seconds) ? Math.max(0.5, seconds) : 5;
         const maxLoops = Number(blk.loops ?? 1);
         let loop = 0;
         while (alive() && (maxLoops === 0 || loop < maxLoops)) {
+          let shown = false;
           for (let ci = 0; ci < list.length && alive(); ci++) {
             const cam = playableCamera(player, list[ci]);
             if (!cam) continue;
+            shown = true;
             session.stepLabel = `▶ ${cameraLabel(cam)} (${ci + 1}/${list.length}台)`;
             showProgramHud(player,session);
             const easeTicks = executeBlockAction(player, {
@@ -167,6 +166,7 @@ export async function runCameraProgram(player, receiverKey, program, fromTest = 
             }, { cameras: list, checkedIds, lensFn: lens, syncHeadFn: syncHead, msgFn: msg, runCommand:runProgramCommand, resetCamera:resetProgramCamera });
             await waitInterruptible(secPer * 20 + easeTicks);
           }
+          if (!shown) break;
           loop++;
         }
         continue;
@@ -181,7 +181,7 @@ export async function runCameraProgram(player, receiverKey, program, fromTest = 
       else if (blk.type !== 'camera' || blocks[i + 1]?.type !== 'wait') await system.waitTicks(1);
     }
 
-    // After executing all blocks: either auto-end or stay until user cancels / signal drops / timeout!
+    // A program can hold its last view until an enabled exit condition fires.
     if (alive()) {
       if (safeExit.autoEndAtFinish) {
         finishProgramSession(player, session, fromTest ? '' : 'プログラムがおわったよ！');
@@ -193,11 +193,14 @@ export async function runCameraProgram(player, receiverKey, program, fromTest = 
         }
       }
     }
-  } catch (e) {
-    if (player.isValid && sessions.get(player.id) === session) stop(player, '');
-    error(player, e);
-  }
-  while (player.isValid && sessions.get(player.id) === session) {
-    await system.waitTicks(2);
+    while (player.isValid && sessions.get(playerId) === session) await system.waitTicks(2);
+  } catch (failure) {
+    error(player.isValid ? player : undefined, failure);
+  } finally {
+    // A late failure from an older run cannot clear the replacement session.
+    if (session && sessions.get(playerId) === session) {
+      if (player.isValid) stop(player, '');
+      else sessions.delete(playerId);
+    }
   }
 }

@@ -41,10 +41,6 @@
       "minecraft:movable": {
         "movement_type": "popped"
       },
-      "minecraft:tick": {
-        "interval_range": [2, 2],
-        "looping": true
-      },
       "cctv:receiver_interact": {},
       "minecraft:redstone_consumer": {
         "min_power": 0,
@@ -103,7 +99,12 @@
       {
         "condition": "q.block_state('cctv:powered') == true",
         "components": {
-          "minecraft:geometry": "geometry.cctv.receiver_on"
+          "minecraft:geometry": "geometry.cctv.receiver_on",
+          "minecraft:tick": {
+            "interval_range": [2, 2],
+            "looping": true
+          },
+          "cctv:powered_receiver_check": {}
         }
       }
     ]

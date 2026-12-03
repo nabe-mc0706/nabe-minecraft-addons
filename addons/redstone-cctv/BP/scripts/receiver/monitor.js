@@ -7,14 +7,17 @@ import { runCameraProgram } from '../camera/playback.js';
 import { begin, confirmPlacedCamera, finishView, stop } from '../camera/session.js';
 import { linkImportedPhotos, registerPhoto } from '../photo/album.js';
 import { photoToRegister } from '../photo/saved-photos.js';
-import { CAMERAS_PER_PAGE, decodeReceiverAction, hideListHud, receiverListForm, restoreListHud } from './list.js';
+import { CAMERAS_PER_PAGE, INTERVAL_STEPS, decodeReceiverAction, hideListHud, nearestIntervalIndex, receiverListForm, restoreListHud } from './list.js';
 import { autoSelectSoleCamera, initialMonitorCamera, playCheckedCamera } from './selection.js';
 import { DEFAULT, FADE, INSTANT, transitionLabel } from './settings.js';
-import { readTargets, saveTargets } from './targets.js';
+import { readTargets, sameTargetSelection, saveTargets } from './targets.js';
+import { selectReceiverEffect } from './effects.js';
+import { RECEIVER_FADE_COLORS } from './fade-colors.js';
+import { receiverReturnsOnPowerOff } from './return-condition.js';
 import { forms, msg, sessions, sfx } from '../runtime/state.js';
-import { cameraList, read, rxOwned, write } from '../storage/records.js';
+import { cameraList, rxOwned, write } from '../storage/records.js';
 import { openStudio } from '../studio/editor.js';
-import { TAG_EDITOR_FORM, RXICON, af, choose, editName, open, showReady, slide, values } from '../ui/forms.js';
+import { TAG_EDITOR_FORM, RXICON, af, editName, open, showReady, slide } from '../ui/forms.js';
 
 export function returnToGrid(player, session, force = false) {
   if (session.ending && !force) return;
@@ -30,8 +33,8 @@ export async function selectCamera(player, receiverKey) {
   const token = forms.get(player.id);
   const valid = () => player.isValid && forms.get(player.id)===token &&
     rxOwned(player,receiverKey)?.dim===player.dimension.id;
-  const initial = autoSelectSoleCamera(player, receiverKey, read(receiverKey));
-  const checked = new Set(readTargets(receiverKey, initial));
+  let selection = autoSelectSoleCamera(player, receiverKey, rxOwned(player, receiverKey));
+  let checked = new Set(readTargets(receiverKey, selection));
   let page = 0;
   let selectedId, firstId, focus;
   try {
@@ -42,7 +45,7 @@ export async function selectCamera(player, receiverKey) {
       const selected = cameras.find(c=>c.id===selectedId) ?? initialMonitorCamera(player,cameras,checked);
       if (selectedId === undefined && selected?.captureCheck) {
         firstId = selected.id;
-        focus = {id:firstId, column:0};
+        focus = {id:firstId, column:'photo'};
       }
       selectedId = selected?.id;
       const firstIndex = cameras.findIndex(camera=>camera.id===firstId);
@@ -61,25 +64,49 @@ export async function selectCamera(player, receiverKey) {
       const decoded = decodeReceiverAction(response.selection ?? -1);
       if (decoded.action === 'cancel' || decoded.action === 'none') return;
 
-      // Persist client-side zero-blink (multiView, interval) whenever any encoded action button is pressed!
-      let activeRx = rxNow;
-      if (decoded.multiView !== undefined && decoded.interval !== undefined) {
-        const latestRx = rxOwned(player, receiverKey);
-        if (latestRx && (latestRx.multiView !== decoded.multiView || latestRx.interval !== decoded.interval)) {
-          const updated = { ...latestRx, multiView: decoded.multiView, interval: decoded.interval };
-          write(receiverKey, updated);
-          activeRx = { ...DEFAULT, ...updated };
-        }
+      const latest = rxOwned(player, receiverKey);
+      if (!latest) return;
+      const activeRx = {...DEFAULT, ...latest};
+      const controls = {};
+      // 詳細設定で選んだ9秒などは、モニターでは最寄りの候補で表示される。未変更なら元の秒数を残す。
+      if (decoded.multiView !== undefined && decoded.multiView !== (rxNow.multiView !== false)) {
+        controls.multiView = decoded.multiView;
       }
+      if (decoded.interval !== undefined && decoded.interval !== INTERVAL_STEPS[nearestIntervalIndex(rxNow.interval)]) {
+        if (activeRx.interval !== rxNow.interval && activeRx.interval !== decoded.interval) {
+          msg(player, '巡回の間隔が変わったよ。表示を確認してね。');
+          continue;
+        }
+        controls.interval = decoded.interval;
+      }
+      Object.assign(activeRx, controls);
 
       if (decoded.action === 'save') {
+        if (!sameTargetSelection(latest, selection)) {
+          selection = latest;
+          checked = new Set(readTargets(receiverKey, latest));
+          msg(player, '保存中のカメラ選択が変わったよ。最新のチェックを確認してね。');
+          continue;
+        }
         const ids = cameraList(player).filter(c=>checked.has(c.id)).map(c=>c.id);
-        saveTargets(receiverKey, rxOwned(player, receiverKey), ids, write);
+        saveTargets(receiverKey, selection, ids, write, controls);
         const modeHint = activeRx.multiView !== false && ids.length >= 2
           ? `（${ids.length}台を ${activeRx.interval}秒ごとに順番表示）`
           : '';
         msg(player, `選択を保存したよ${modeHint}。受信機にレッドストーン信号を送ると映るよ！`);
         return;
+      }
+
+      if (Object.keys(controls).length) write(receiverKey, {...latest, ...controls});
+      if (decoded.action === 'settings') {
+        if (!await receiverMenu(player, receiverKey, valid)) return;
+        const updated = rxOwned(player, receiverKey);
+        if (!updated) return;
+        if (!sameTargetSelection(selection, updated)) {
+          selection = updated;
+          checked = new Set(readTargets(receiverKey, updated));
+        }
+        continue;
       }
 
       if (decoded.action === 'watch') {
@@ -89,11 +116,11 @@ export async function selectCamera(player, receiverKey) {
           const queue = playableCheckedQueue(player, checked, selected?.id);
           if (!queue.length) {
             msg(player, 'チェックしたカメラの近くで開いてね（48ブロック以内）。');
-          } else if (begin(player, queue[0], 'inspect', activeRx, receiverKey, queue)) {
+          } else if (begin(player, queue[0], {kind:'inspect', settings:activeRx, receiverKey, queue})) {
             const view = sessions.get(player.id);
             while (valid() && sessions.get(player.id) === view) await system.waitTicks(2);
           }
-        } else if (watch && begin(player, watch, 'inspect', activeRx, receiverKey)) {
+        } else if (watch && begin(player, watch, {kind:'inspect', settings:activeRx, receiverKey})) {
           const view = sessions.get(player.id);
           while (valid() && sessions.get(player.id) === view) await system.waitTicks(2);
         }
@@ -102,9 +129,9 @@ export async function selectCamera(player, receiverKey) {
           const confirmed = watch ? confirmPlacedCamera(player, selected) : undefined;
           if (confirmed) {
             firstId = confirmed.id;
-            focus = {id:firstId, column:0};
+            focus = {id:firstId, column:'photo'};
             restoreListHud(player);
-            if (begin(player, confirmed, 'capture', DEFAULT, receiverKey)) {
+            if (begin(player, confirmed, {kind:'capture', receiverKey})) {
               const cap = sessions.get(player.id);
               while (valid() && sessions.get(player.id) === cap) await system.waitTicks(2);
             }
@@ -123,7 +150,6 @@ export async function selectCamera(player, receiverKey) {
             ? { mode: 'single', cameraKey: selected.k, cameraId: selected.id }
             : (checked.size ? { mode: 'checked' } : { mode: 'all' });
           const outcome = await designStudio(player, { receiverKey, initialScope, checkedSet: checked, valid });
-          // Close the entire GUI immediately when the user hits "このデザインで決定！"
           if (outcome === 'applied') return;
         }
       } else if (decoded.action === 'program') {
@@ -143,14 +169,13 @@ export async function selectCamera(player, receiverKey) {
         });
         if (outcome === 'saved' || outcome === 'unchanged') return;
       } else if (decoded.action === 'camera') {
-        const row = decoded.rowIndex;
-        const camera = pageCameras[Math.floor(row / 3)];
+        const camera = pageCameras[decoded.cameraIndex];
         if (!camera) continue;
-        const action = row % 3;
-        focus = {id:camera.id, column:action};
-        if (action === 0) selectedId = camera.id;
-        if (action === 1) await editName(player, camera, valid);
-        if (action === 2) {
+        const column = decoded.column;
+        focus = {id:camera.id, column};
+        if (column === 'photo') selectedId = camera.id;
+        if (column === 'name') await editName(player, camera, valid);
+        if (column === 'check') {
           if (checked.has(camera.id)) checked.delete(camera.id);
           else checked.add(camera.id);
         }
@@ -161,79 +186,121 @@ export async function selectCamera(player, receiverKey) {
   }
 }
 
-async function receiverDetails(player, key, settings) {
-  const form = new ModalFormData().title(TAG_EDITOR_FORM + '受信機の詳細設定')
-    .dropdown('自分の視点に戻るタイミング', ['決めた時間がたったとき', '信号が切れたとき（最長120秒）'], { defaultValueIndex: settings.mode });
-  slide(form, '1台表示の時間（秒）', 1, 120, 1, settings.seconds);
-  form.toggle('複数カメラを順番にまとめて見る', { defaultValue: settings.multiView !== false });
-  slide(form, 'カメラ切替の間隔（秒）', 1, 60, 1, Math.round(settings.interval ?? 5));
-  form.dropdown('切り替え演出', ['演出なし', 'フェード', '滑らかに移動'], { defaultValueIndex: settings.transition });
-  slide(form, '滑らかな移動（秒）', 0.2, 5, 0.1, settings.ease);
-  slide(form, 'フェードイン（秒）', 0.1, 3, 0.05, settings.fadeIn);
-  slide(form, '色保持（秒）', 0.1, 3, 0.05, settings.hold);
-  slide(form, 'フェードアウト（秒）', 0.1, 3, 0.05, settings.fadeOut);
-  form.dropdown('フェード色', ['黒', '白', '暗い青'], { defaultValueIndex: settings.color });
-  const response = await values(player, form);
+const DETAIL_FIELDS = [
+  {key:'mode', label:'自分の視点に戻るタイミング', options:['決めた時間がたったとき', '信号が切れたとき（最長120秒）']},
+  {key:'seconds', label:'1台表示の時間（秒）', min:1, max:120, step:1},
+  {key:'multiView', label:'複数カメラを順番に見る'},
+  {key:'interval', label:'カメラ切替の間隔（秒）', min:1, max:60, step:1},
+  {key:'transition', label:'切り替え演出', options:['演出なし', 'フェード', '滑らかに移動']},
+  {key:'ease', label:'滑らかな移動（秒）', min:0.2, max:5, step:0.1},
+  {key:'fadeIn', label:'フェードイン（秒）', min:0.1, max:3, step:0.05},
+  {key:'hold', label:'色保持（秒）', min:0.1, max:3, step:0.05},
+  {key:'fadeOut', label:'フェードアウト（秒）', min:0.1, max:3, step:0.05},
+  {key:'color', label:'フェード色', options:RECEIVER_FADE_COLORS.map(color => color.label)},
+];
+
+async function receiverDetails(player, key, receiver, valid) {
+  const settings = {...DEFAULT, ...receiver};
+  const form = new ModalFormData().title(TAG_EDITOR_FORM + '受信機の詳細設定');
+  const displayed = DETAIL_FIELDS.map(field => {
+    const original = settings[field.key];
+    if (field.options) {
+      const index = field.key === 'mode' ? Number(receiverReturnsOnPowerOff(settings)) :
+        Number.isInteger(original) && original >= 0 && original < field.options.length ? original : 0;
+      form.dropdown(field.label, field.options, {defaultValueIndex:index});
+      return index;
+    }
+    if (field.step) {
+      const value = Number.isFinite(original) ? clamp(original, field.min, field.max) : DEFAULT[field.key];
+      const rounded = Number((field.min + Math.round((value - field.min) / field.step) * field.step).toFixed(2));
+      slide(form, field.label, field.min, field.max, field.step, rounded);
+      return rounded;
+    }
+    form.toggle(field.label, {defaultValue:original !== false});
+    return original !== false;
+  });
+  const hasProgram = !!receiver.program?.blocks?.length;
+  if (hasProgram) form.toggle('レッドストーンでプログラムを再生する', {defaultValue:!!receiver.program.enabled});
+  form.submitButton('設定を保存');
+  const response = await showReady(player, form, valid);
+  if (!valid() || !response || response.canceled) return;
+  const values = response.formValues;
+  if (!values || values.length !== displayed.length + Number(hasProgram)) return;
   const latest = rxOwned(player, key);
-  if (!response || !latest) return;
-  const mode = Number(response[0]);
-  const seconds = Number(response[1]);
-  const multiView = Boolean(response[2]);
-  const interval = Number(response[3]);
-  const transition = Number(response[4]);
-  const ease = Number(response[5]);
-  const fadeIn = Number(response[6]);
-  const hold = Number(response[7]);
-  const fadeOut = Number(response[8]);
-  const color = Number(response[9]);
-  write(key, { ...latest, mode, seconds, multiView, interval, transition, ease, fadeIn, hold, fadeOut, color });
+  if (!latest) return;
+  const next = {...latest};
+  const current = {...DEFAULT, ...latest};
+  for (const [i, field] of DETAIL_FIELDS.entries()) {
+    const value = values[i];
+    if (typeof value !== typeof displayed[i]) return;
+    if (value === displayed[i] || (typeof value === 'number' && Math.abs(value - Number(displayed[i])) < 0.00001)) continue;
+    if (current[field.key] !== settings[field.key] && current[field.key] !== value) {
+      msg(player, '別の変更があります。詳細設定を開き直してね。');
+      return;
+    }
+    next[field.key] = typeof value === 'number' ? Number(value.toFixed(2)) : value;
+  }
+  if (hasProgram && values[displayed.length] !== !!receiver.program.enabled) {
+    if (JSON.stringify(receiver.program) !== JSON.stringify(latest.program)) {
+      msg(player, 'プログラムが変わりました。詳細設定を開き直してね。');
+      return;
+    }
+    next.program = {...latest.program, enabled:!!values[displayed.length]};
+  }
+  if (JSON.stringify(next) !== JSON.stringify(latest)) write(key, next);
   msg(player, '受信機の設定を保存しました。');
 }
 
-async function receiverMenu(player, key) {
-  while (player.isValid) {
+async function receiverMenu(player, key, valid) {
+  while (valid()) {
     const receiver = rxOwned(player, key);
     if (!receiver) return false;
-    const current = { ...DEFAULT, ...receiver };
+    const current = {...DEFAULT, ...receiver};
     const selected = readTargets(key, receiver).length;
-    const status = selected ? `チェック ${selected}台` : '接続なし';
     const label = transitionLabel(current);
-    const form = af(`受信機の設定｜${status}  /  ${label}`, '視点を切り替えるときの演出を選べます。')
-      .button(label === '演出なし' ? '✓ 演出なし' : '演出なし', 'textures/ui/cctv/icons/effect_instant')
-      .button(label === '黒フェード' ? '✓ 黒フェード' : '黒フェード', 'textures/ui/cctv/icons/effect_fade')
-      .button('監視モニターに戻る')
-      .button('デザインを変更')
-      .button(selected ? '映像を試す' : '§7映像を試す', RXICON)
-      .button('詳細設定')
-      .button(selected ? 'チェックを解除' : '§7チェックを解除')
-      .button('閉じる');
-    const choice = await choose(player, form);
+    const status = (selected ? `チェック ${selected}台` : '接続なし') + '  /  ' +
+      (receiver.program?.enabled ? 'プログラム再生' : label);
+    const form = af('受信機の設定｜' + status, 'レッドストーンでの映し方と、視点を戻す条件を設定できます。');
+    // リソースパックはこの順で、左から右へ2列に表示する。
+    const options = [
+      {id:'instant', label:(current.transition === INSTANT ? '✓ ' : '') + '演出なし', icon:'textures/ui/cctv/icons/effect_instant'},
+      {id:'fade', label:(current.transition === FADE && current.color === 0 ? '✓ ' : '') + '黒フェード', icon:'textures/ui/cctv/icons/effect_fade'},
+      {id:'monitor', label:'監視モニターに戻る'},
+      {id:'effects', label:'演出プログラムを選ぶ'},
+      {id:'test', label:(selected ? '' : '§7') + '映像を試す', icon:RXICON},
+      {id:'details', label:'詳細設定'},
+      {id:'clear', label:(selected ? '' : '§7') + 'チェックを解除'},
+      {id:'close', label:'閉じる'},
+    ];
+    for (const option of options) form.button(option.label, option.icon);
+    const response = await showReady(player, form, valid);
+    if (!valid() || !response || response.canceled) return false;
+    const action = options[response.selection]?.id;
     const latest = rxOwned(player, key);
-    if (!latest || choice < 0 || choice === 7) return false;
-    if (choice === 2) return true;
-    if (choice === 3) {
-      const outcome = await designStudio(player, {
-        receiverKey: key,
-        initialScope: selected ? { mode: 'checked' } : { mode: 'all' },
+    if (!latest || !action || action === 'close') return false;
+    if (action === 'monitor') return true;
+    if (action === 'effects') {
+      await selectReceiverEffect(player, key, {
+        readRx:k => rxOwned(player, k), writeRx:write, show:showReady, valid, msg,
       });
-      if (outcome === 'back') continue;
-      return false;
-    }
-    if (choice === 4) {
+    } else if (action === 'test' && selected) {
+      restoreListHud(player);
       playCheckedCamera(player, key, latest, 'pick');
       return false;
-    }
-    if (choice === 5) {
-      await receiverDetails(player, key, { ...DEFAULT, ...latest });
-      continue;
-    }
-    if (choice === 6 && selected) {
-      saveTargets(key, latest, [], write);
-      continue;
-    }
-    if (choice === 0 || choice === 1) {
-      const effect = choice === 0 ? { transition: INSTANT } : { transition: FADE, color: 0 };
-      write(key, { ...latest, ...effect });
+    } else if (action === 'details') {
+      await receiverDetails(player, key, latest, valid);
+    } else if (action === 'clear' && selected) {
+      if (sameTargetSelection(receiver, latest)) saveTargets(key, receiver, [], write);
+      else msg(player, 'チェックが変わったよ。もう一度確認してね。');
+    } else if (action === 'instant' || action === 'fade') {
+      if (latest.program?.enabled && JSON.stringify(latest.program) !== JSON.stringify(receiver.program)) {
+        msg(player, 'プログラムが変わったよ。もう一度確認してね。');
+        continue;
+      }
+      const effect = action === 'instant' ? {transition:INSTANT} : {transition:FADE, color:0};
+      // 通常の演出を選ぶと、作成済みのブロックは保存したまま、レッドストーンでのプログラム再生をオフにする。
+      const program = latest.program?.enabled ? {program:{...latest.program, enabled:false}} : {};
+      write(key, {...latest, ...effect, ...program});
     }
   }
   return false;

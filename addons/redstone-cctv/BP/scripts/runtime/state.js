@@ -10,4 +10,10 @@ export const sfx=(p,id,volume=0.7,pitch=1.0)=>{try{p.playSound(id,{volume,pitch}
 
 export const error=(p,e)=>{console.warn(`[防犯カメラ] ${String(e)}`); if(p)msg(p,'うまくいきませんでした。もう一度試してね。')};
 
-export const safe=(fn,p)=>{try{return fn()}catch(e){error(p,e)}};
+export function safe(fn, player) {
+  try {
+    const result = fn();
+    if (result && typeof result.catch === 'function') return result.catch(failure => error(player, failure));
+    return result;
+  } catch (failure) { error(player, failure); }
+}

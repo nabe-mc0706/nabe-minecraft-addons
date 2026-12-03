@@ -1,30 +1,29 @@
 import { EasingType, GameMode, InputPermissionCategory, system } from '@minecraft/server';
 import { checkCamera, playableCamera } from './access.js';
 import { markPhotoCaptured, saveCameraRotation } from './capture.js';
-import { clamp, dist, lens, pivot, wrap } from './geometry.js';
+import { CAMERA_VIEW_RANGE, clamp, dist, lens, pivot, wrap } from './geometry.js';
 import { syncHead } from './heads.js';
 import { PREVIEW_MARKER_TICKS, endCameraPreview, markCameraView } from './previews.js';
 import { DEFAULT_EXIT_DELAY, getReceiverProgram, openingExitDelay, openingReturnKeys } from './program.js';
-import { RECOVERY, beginRecovery, lockMovement, recoverCamera } from './recovery.js';
+import { CAMERA_INPUTS, beginRecovery, hasRecovery, lockMovement, recoverCamera, recoveryHint } from './recovery.js';
+import { sessionRules } from './session-rules.js';
+import { receiverFadeColor } from '../receiver/fade-colors.js';
+import { receiverReturnsOnPowerOff } from '../receiver/return-condition.js';
 import { REMOTE_NAME, prepareReturnRemote } from '../items/return-remote.js';
 import { cameraLabel, restoreListHud } from '../receiver/list.js';
 import { DEFAULT, FADE, INSTANT, SMOOTH } from '../receiver/settings.js';
-import { bar, error, forms, msg, sessions } from '../runtime/state.js';
+import { bar, error, forms, msg, safe, sessions } from '../runtime/state.js';
 import { RPFX, read, records, rxOwned, stillOwn, write } from '../storage/records.js';
 import { cameraNumber } from '../ui/forms.js';
 import { ANGLE_TITLE, angleGuide, eitherViewKey, heldViewButtons, keyboard, leaveHint } from '../ui/input.js';
 
 const TEMP_INVIS = 'cctv:temp_invis';
 
-const FRAMING_MOVEMENT = [InputPermissionCategory.LateralMovement, InputPermissionCategory.Jump, InputPermissionCategory.Sneak];
-
-const FADE_COLORS=[{red:0,green:0,blue:0},{red:1,green:1,blue:1},{red:.1,green:.15,blue:.2}];
-
 function startSpectatorFraming(player) {
   const mode = player.getGameMode();
   const position = {dimension:player.dimension.id, location:player.location, rotation:player.getRotation()};
-  const movement = FRAMING_MOVEMENT.filter(category => player.inputPermissions.isPermissionCategoryEnabled(category));
-  beginRecovery(player, {position, ...(mode !== GameMode.Spectator ? {mode} : {}), camera:true});
+  const movement = CAMERA_INPUTS.filter(category => player.inputPermissions.isPermissionCategoryEnabled(category));
+  beginRecovery(player, {position, ...(mode !== GameMode.Spectator ? {mode} : {}), camera:true}, true);
   lockMovement(player, InputPermissionCategory.LateralMovement);
   if (mode !== GameMode.Spectator) player.setGameMode(GameMode.Spectator);
   return movement;
@@ -52,29 +51,49 @@ function clearLegacyPlacementEffect(player) {
   } catch (error) { console.warn('[CCTV effect recovery] ' + String(error)); }
 }
 
-export function restore(player) {
+export function restore(player, manualRetry = false) {
   clearLegacyPlacementEffect(player);
-  return recoverCamera(player);
+  return recoverCamera(player, manualRetry);
+}
+
+export function readyForView(player, manualRetry = false) {
+  if (sessions.has(player.id)) stop(player, '');
+  if (!hasRecovery(player) || restore(player, manualRetry)) return true;
+  if (hasRecovery(player)) bar(player, recoveryHint(player));
+  return false;
+}
+
+export function guardSession(player, session, action) {
+  if (!player.isValid || sessions.get(player.id) !== session) return;
+  try { return action(); }
+  catch (failure) {
+    if (sessions.get(player.id) === session) stop(player, '');
+    error(player, failure);
+  }
 }
 
 export function stop(player, notice='自分の視点に戻ったよ。') {
   const session = sessions.get(player.id);
   sessions.delete(player.id);
-  endCameraPreview(player);
+  safe(() => endCameraPreview(player), player);
   const restored = restore(player);
-  if (session?.mode === 'edit') {
+  if (session?.kind === 'edit') safe(() => {
     const camera = read(session.c.k);
     if (camera?.id === session.c.id) syncHead({...camera, k:session.c.k});
-  }
+  }, player);
   if (session) {
     bar(player, '§r');
-    if (!restored) msg(player, '元の視点に戻しています。少し待ってね。');
+    if (!restored) { if (hasRecovery(player)) bar(player, recoveryHint(player)); }
     else if (notice) msg(player, notice);
   }
 }
 
 export function returnWithRemote(player, session = sessions.get(player.id)) {
-  if (!session || sessions.get(player.id) !== session || ['edit','capture'].includes(session.mode)) return;
+  if (!session) {
+    if (hasRecovery(player) && !restore(player, true) && hasRecovery(player)) bar(player, recoveryHint(player));
+    return;
+  }
+  if (sessions.get(player.id) !== session || !sessionRules(session.kind).remote) return;
   forms.delete(player.id);
   stop(player, 'リモコンで自分の視点に戻ったよ。');
   restoreListHud(player);
@@ -112,7 +131,7 @@ export function trackFade(session, fadeIn, hold, fadeOut, color) {
 
 function transitionFade(player, session, settings) {
   player.camera.fade({
-    fadeColor: FADE_COLORS[settings.color] ?? FADE_COLORS[0],
+    fadeColor: receiverFadeColor(settings.color).api,
     fadeTime: { fadeInTime: settings.fadeIn, holdTime: settings.hold, fadeOutTime: settings.fadeOut },
   });
   trackFade(session, settings.fadeIn, settings.hold, settings.fadeOut, settings.color ?? 0);
@@ -120,39 +139,37 @@ function transitionFade(player, session, settings) {
 
 function fadeInTicks(settings) { return Math.max(1, Math.ceil(settings.fadeIn * 20)); }
 
-/** @param {typeof DEFAULT & { program?: { enabled?: boolean } }} [r] */
-export function begin(p, c, mode, r=DEFAULT, receiverKey='', queue=undefined, isPlacement=false, hidePlayer=(mode === 'edit' || mode === 'capture')) {
-  if (!checkCamera(p, c)) return;
-  if (sessions.has(p.id)) stop(p, '');
-  if (p.getDynamicProperty(RECOVERY) !== undefined) {
-    restore(p);
-    if (p.getDynamicProperty(RECOVERY) !== undefined) {
-      msg(p, '視点解除に失敗したため開始できません。');
-      return;
-    }
-  }
-  const edit = mode === 'edit';
-  const capture = mode === 'capture';
-  const watching = !edit && !capture;
+/**
+ * @param {{kind:string, settings?:typeof DEFAULT & {program?:{enabled?:boolean}}, receiverKey?:string,
+ *   queue?:any[], isPlacement?:boolean, hidePlayer?:boolean}} options
+ */
+export function begin(p, c, options) {
+  const {kind, settings = DEFAULT, receiverKey = '', queue, isPlacement = false} = options;
+  const rules = sessionRules(kind);
+  if (!checkCamera(p, c) || !readyForView(p, kind !== 'red')) return;
+  const edit = rules.input === 'angle';
+  const capture = rules.input === 'none';
+  const watching = rules.input === 'view';
+  const hidePlayer = options.hidePlayer ?? (edit || capture);
   if (watching && !prepareReturnRemote(p, msg)) return;
-  const receiverProgram = watching && r.program?.enabled ? getReceiverProgram(r) : undefined;
+  const receiverProgram = watching && options.settings?.program?.enabled ? getReceiverProgram(settings) : undefined;
   const delay = !watching ? 0 : receiverProgram ? openingExitDelay(receiverProgram) : DEFAULT_EXIT_DELAY;
-  const patrol = Array.isArray(queue) && queue.length >= 2 && (r.multiView !== false);
-  const intervalSec = Math.max(1, Math.round(Number(r.interval ?? 5)));
+  const patrol = Array.isArray(queue) && queue.length >= 2 && (settings.multiView !== false);
+  const intervalSec = Math.max(1, Math.round(Number(settings.interval ?? 5)));
   const intervalTicks = intervalSec * 20;
-  const preview = mode === 'preview' || (mode === 'inspect' && !receiverKey);
-  const effect = receiverKey && ['red', 'pick', 'inspect'].includes(mode) ? r.transition : INSTANT;
+  const preview = kind === 'preview' || (kind === 'inspect' && !receiverKey);
+  const effect = receiverKey && rules.receiverView ? settings.transition : INSTANT;
   const totalSec = capture
     ? Math.ceil((PREVIEW_MARKER_TICKS + 4) / 20)
     : edit ? 90
-    : patrol ? (mode === 'red' && r.mode === 0 ? Math.min(360, queue.length * intervalSec) : 120)
+    : patrol ? (kind === 'red' && !receiverReturnsOnPowerOff(settings) ? Math.min(360, queue.length * intervalSec) : 120)
     : preview ? 30
-    : mode === 'red' && r.mode === 1 ? 120 : r.seconds;
+    : kind === 'red' && receiverReturnsOnPowerOff(settings) ? 120 : settings.seconds;
   const duration = capture ? (PREVIEW_MARKER_TICKS + 3) : totalSec * 20;
-  const ease = effect === SMOOTH ? r.ease : 0;
+  const ease = effect === SMOOTH ? settings.ease : 0;
 
   const s = {
-    c, mode, r, receiverKey, effect,
+    c, kind, settings, receiverKey, effect,
     returnKeys: openingReturnKeys(receiverProgram),
     isPlacement: Boolean(isPlacement || c.needsAngleSave),
     rot: { x: c.pitch, y: c.yaw },
@@ -175,7 +192,7 @@ export function begin(p, c, mode, r=DEFAULT, receiverKey='', queue=undefined, is
       if (p.getGameMode() !== GameMode.Spectator) throw Error('スペクテイターへの切り替えに失敗しました。');
     } else {
       const lock = (edit || capture) && p.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.LateralMovement);
-      beginRecovery(p, {camera:true});
+      beginRecovery(p, {camera:true}, true);
       if (lock) lockMovement(p, InputPermissionCategory.LateralMovement);
     }
     if (!edit) bar(p, '§r');
@@ -203,8 +220,8 @@ export function begin(p, c, mode, r=DEFAULT, receiverKey='', queue=undefined, is
             msg(p, `${leaveHint(p)}でキャンセルして戻れるよ。`);
             bar(p, `${ANGLE_TITLE}\n${angleGuide(p, false)}`);
           }
-        } else if (receiverKey && ['red', 'pick', 'inspect'].includes(mode) && !patrol) {
-          const length = mode === 'red' && r.mode === 1 ? '信号が切れたら戻るよ（最長120秒）。' : `${totalSec}秒たつと、自分の視点に戻るよ。`;
+        } else if (receiverKey && rules.receiverView && !patrol) {
+          const length = kind === 'red' && receiverReturnsOnPowerOff(settings) ? '信号が切れたら戻るよ（最長120秒）。' : `${totalSec}秒たつと、自分の視点に戻るよ。`;
           const earlyReturn = delay >= totalSec || !viewReturnKeys(p,s) ? `その前に戻るときは「${REMOTE_NAME}」を使ってね。`
             : `${delay ? delay + '秒後から、' : ''}${viewReturnKeys(p,s)}でも戻れるよ。`;
           msg(p, `${cameraLabel(c)}の映像だよ。${length} ${earlyReturn}`);
@@ -215,8 +232,8 @@ export function begin(p, c, mode, r=DEFAULT, receiverKey='', queue=undefined, is
         } else if (capture) {
           s.statusAfter = s.start + PREVIEW_MARKER_TICKS + 2;
           markCameraView(p, c, sent => {
-            markPhotoCaptured(c, sent);
-            if (sessions.get(p.id) === s) stop(p, '');
+            try { markPhotoCaptured(c, sent); }
+            finally { if (sessions.get(p.id) === s) stop(p, ''); }
           });
         } else if (patrol && !c.photoCaptured && s.intervalTicks >= PREVIEW_MARKER_TICKS) {
           s.statusAfter = s.start + PREVIEW_MARKER_TICKS;
@@ -225,9 +242,9 @@ export function begin(p, c, mode, r=DEFAULT, receiverKey='', queue=undefined, is
       } catch (e) { stop(p, ''); error(p, e); }
     };
     if (effect === FADE) {
-      transitionFade(p, s, r);
-      s.end += fadeInTicks(r);
-      system.runTimeout(enter, fadeInTicks(r));
+      transitionFade(p, s, settings);
+      s.end += fadeInTicks(settings);
+      system.runTimeout(enter, fadeInTicks(settings));
     } else enter();
     return sessions.get(p.id) === s;
   } catch (e) { stop(p, ''); error(p, e); }
@@ -236,8 +253,8 @@ export function begin(p, c, mode, r=DEFAULT, receiverKey='', queue=undefined, is
 export function advancePatrol(player, session) {
   if (!session.queue || session.queue.length < 2 || session.ending || session.switching) return;
   const total = session.queue.length;
-  // In redstone button pulse mode (r.mode === 0), stop cleanly after visiting every camera once!
-  if (session.mode === 'red' && session.r.mode === 0 && session.queueIndex + 1 >= total) {
+  // A timed receiver visits the checked cameras once for each rising edge.
+  if (session.kind === 'red' && !receiverReturnsOnPowerOff(session.settings) && session.queueIndex + 1 >= total) {
     endRed(player, session);
     return;
   }
@@ -264,7 +281,7 @@ export function advancePatrol(player, session) {
     session.queueIndex = nextIdx;
     session.c = nextCam;
     session.rot = { x: nextCam.pitch, y: nextCam.yaw };
-    const ease = session.effect === SMOOTH ? session.r.ease : 0;
+    const ease = session.effect === SMOOTH ? session.settings.ease : 0;
     syncHead(nextCam, session.rot);
     apply(player, nextCam, session.rot, ease);
     session.nextSwitchTick = system.currentTick + session.intervalTicks + Math.ceil(ease * 20);
@@ -280,8 +297,8 @@ export function advancePatrol(player, session) {
 
   if (session.effect === FADE) {
     session.switching = true;
-    transitionFade(player, session, session.r);
-    system.runTimeout(doCut, fadeInTicks(session.r));
+    transitionFade(player, session, session.settings);
+    system.runTimeout(() => guardSession(player, session, doCut), fadeInTicks(session.settings));
   } else {
     doCut();
   }
@@ -307,7 +324,7 @@ export function confirmPlacedCamera(player, selected) {
   return { ...saved, k: selected.k };
 }
 
-// Guaranteed clean HUD-less capture of the exact frame when cancelling / exiting camera view!
+// Hide the HUD for the capture window, then return even if the photo record cannot be written.
 
 export function exitWithCapture(player, session, afterCapture, overrideCam = undefined, overrideRot = undefined) {
   if (!session || session.ending || sessions.get(player.id) !== session) return;
@@ -317,7 +334,7 @@ export function exitWithCapture(player, session, afterCapture, overrideCam = und
   }
   const target = overrideCam ?? session.c;
   const rot = overrideRot ?? session.rot;
-  if (!target || player.dimension.id !== target.dim || dist(player.location, lens(target)) > 48) {
+  if (!target || player.dimension.id !== target.dim || dist(player.location, lens(target)) > CAMERA_VIEW_RANGE) {
     afterCapture();
     return;
   }
@@ -331,15 +348,15 @@ export function exitWithCapture(player, session, afterCapture, overrideCam = und
     apply(player, target, rot, 0);
     bar(player, '§r');
     markCameraView(player, target, sent => {
-      markPhotoCaptured(target, sent);
-      if (sessions.get(player.id) === session) afterCapture();
+      try { markPhotoCaptured(target, sent); }
+      finally { guardSession(player, session, afterCapture); }
     });
   } catch {
     afterCapture();
   }
 }
 
-// One-shot capture when confirming OR exiting placement camera view!
+// Save the chosen angle before requesting its first thumbnail.
 
 export function saveAngle(player, session) {
   if (!session.ready || session.ending || sessions.get(player.id) !== session) return;
@@ -356,7 +373,7 @@ export function saveAngle(player, session) {
   }, saved, session.rot);
 }
 
-// When cancelling edit: on fresh placement, save & photograph the exact exit angle; on re-edit, capture saved angle without overwriting.
+// Finalize a new placement. For an existing camera, capture using its saved angle.
 
 export function cancelEdit(player, session) {
   if (!session.ready || session.ending || sessions.get(player.id) !== session) return;
@@ -381,26 +398,25 @@ export function returnUnderFade(player, session, settings, done) {
     try {
       transitionFade(player, session, settings);
       const peak = fadeInTicks(settings);
-      system.runTimeout(() => {
-        if (!ownsView()) return;
+      system.runTimeout(() => guardSession(player, session, () => {
         endCameraPreview(player);
         restore(player);
         const reveal = Math.max(1, session.fadeEnd - system.currentTick);
-        system.runTimeout(() => { if (ownsView()) done(); }, reveal);
-      }, peak);
+        system.runTimeout(() => guardSession(player, session, done), reveal);
+      }), peak);
     } catch {
       if (ownsView()) done();
     }
   };
   const previous = (session.fadeEnd ?? 0) - system.currentTick;
   if (previous > 0 && session.fadeColor !== (settings.color ?? 0)) {
-    system.runTimeout(start, previous + 1);
+    system.runTimeout(() => guardSession(player, session, start), previous + 1);
   } else start();
 }
 
 export function finishView(player, session, leave, force = false) {
   if (sessions.get(player.id) !== session || (session.ending && !force)) return;
-  if (session.effect === FADE) returnUnderFade(player, session, session.r, leave);
+  if (session.effect === FADE) returnUnderFade(player, session, session.settings, leave);
   else leave();
 }
 

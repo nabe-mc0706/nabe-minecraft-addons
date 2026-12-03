@@ -73,7 +73,7 @@ export function writeStoredRecord(store: PropertyStore, key: string, record: Fie
  * There is no global "finished" flag. A failed write leaves the old entry
  * readable, and a restart resumes from the remaining unversioned entries.
  */
-export function* migrateWorldRecords(store: PropertyStore, report: (key: string, error: unknown) => void): Generator<void> {
+export function* migrateWorldRecords(store: PropertyStore, report: (key: string, error: unknown) => void, invalidate?: (key: string) => void): Generator<void> {
   for (const key of store.getDynamicPropertyIds()) {
     if (!isRecordKey(key)) continue;
     try {
@@ -88,6 +88,7 @@ export function* migrateWorldRecords(store: PropertyStore, report: (key: string,
     } catch (error) {
       report(key, error);
     }
+    invalidate?.(key);
     yield;
   }
 }
