@@ -106,10 +106,7 @@ def front_page(addons, cards, site_name, kids=False):
     about = "このサイトのこと" if kids else "このサイトについて"
     whos = ("なべが つくった アドオンで あそべます。つくりかたが きになったら、「じぶんで しくみを みる」を おしてみてください。"
              if kids else "なべが制作したマイクラ統合版のアドオンを無料で配布しています。それぞれの作例から、実際のコードと開発時の工夫をご覧いただけます。")
-    steps = ([("ファイルを もらう", "みどりの「ダウンロード」を おします。"), ("マイクラで ひらく", "もらった ファイルを すばやく 2かい おします。"), ("ワールドで あそぶ", "アドオンを つかえるように します。おす ばしょは、しゃしんや えで みられます。")]
-             if kids else [("ファイルを保存する", "緑の「ダウンロード」を押します。"), ("マイクラで開く", "保存したアドオンを開きます。iPhone・iPad では「ファイル」アプリから開けます。"), ("ワールドで使う", "ビヘイビアパックを有効にし、リソースパックも「使用中」に入ったことを確認します。")])
-    how = ''.join(f"<li><strong>{name}</strong><p>{detail}</p></li>" for name, detail in steps)
-    more = "しゃしんを みながら はじめる" if kids else "写真で手順をひとつずつ見る"
+    guide_link = "アドオンの いれかた" if kids else "ダウンロード<wbr>手順はこちら"
     platform = "マイクラ とうごうばん" if kids else "マインクラフト 統合版"
     cube = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5v10l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v10"/></svg>'
     return f'''<section class="hero-zone"><div class="hero-photo" role="img" aria-label="{'がくぶちで つくった たんす' if kids else 'マイクラの額縁で作った家具'}"></div><div class="shell hero-inner">
@@ -120,7 +117,10 @@ def front_page(addons, cards, site_name, kids=False):
 <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="{search}…" aria-label="{search}"></label></div>
 <section id="list" class="catalogue"><div class="catalog-title">{cube}<h2>{listing}</h2><i></i><span class="count" aria-live="polite">{total}</span></div>
 <div class="catalog">{''.join(cards)}</div><p class="no-match" hidden>{missing}<button type="button">{reset}</button></p></section></div>
-<section class="install" id="how"><div class="shell section"><h2 class="s-title">{guide}</h2><ol class="how-steps">{how}</ol><a class="guide-button" href="install/">{more}　›</a></div></section>
+<div class="install" id="how"><div class="shell">
+<a class="install-link" href="install/"><span class="install-book" aria-hidden="true">{BOOK}</span><span>{guide_link}</span>
+<svg class="install-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+</div></div>
 <section id="about" class="shell section about"><h2 class="s-title">{about}</h2><p>{whos}</p></section>
 <script src="{asset_root}gallery.js" defer></script>'''
 
