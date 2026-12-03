@@ -50,6 +50,9 @@ INSTALL_GROUPS = (
          "「視点を戻すリモコン」を もって、みぎクリックします。じぶんの めに もどります。そのまま まって、さいせいが おわっても もどれます。"),
     )),
     ("studio", "映し方を変える", "うつし かたを きめる", (
+        ("receiver-settings", "モニターの下段中央から設定を開きます", "モニターの したで「受信機の設定」を おします",
+         "受信機を右クリックし、監視モニターの下段中央にある「受信機の設定」を押します。「詳細設定」で戻るタイミングや巡回の秒数を決められます。「演出プログラムを選ぶ」で見本を選ぶと、現在のプログラムを置き換えて保存します。",
+         "じゅしんきを みぎクリックします。したの まんなかの「受信機の設定」を おしましょう。「詳細設定」で なんびょう うつすかを きめます。「演出プログラムを選ぶ」では、えらんだ おてほんが いまの めいれいに かわります。"),
         ("studio.webp", "受信機の「プログラム」を開きます", "「プログラム」を ひらきます",
          "空いている持ち物の枠を選び、受信機を右クリックします。「プログラム」では、たとえば「うつす」→「まつ」→「もとのめにもどす」と並べます。保存したらレバーを入れ直して違いを確認できます。",
          "てを からにして、じゅしんきを みぎクリック。「プログラム」を おします。「うつす」「まつ」「もとに もどる」を きめて ほぞんします。レバーを いれなおして、ためして みましょう。"),
@@ -66,6 +69,11 @@ def install_figure(key, root, file_name, kids):
         return (f'<figure><a href="{url}" target="_blank" rel="noopener" aria-label="{zoom}">'
                 f'<img src="{url}" alt="{caption}" loading="lazy"></a><figcaption>{caption}'
                 f'<a href="{url}" target="_blank" rel="noopener">{zoom} ↗</a></figcaption></figure>')
+    if key == "receiver-settings":
+        caption = "モニターの したの ボタン" if kids else "監視モニターの下段"
+        return (f'<figure class="pack-figure"><div class="pack-diagram"><strong>{caption}</strong>'
+                '<div class="pack-trail"><span>キャンセル</span><b class="pack-target">受信機の設定</b><span>選択を保存</span></div>'
+                f'</div><figcaption>{"そうさの え" if kids else "操作位置の図"}</figcaption></figure>')
     if key in ("download", "open"):
         caption = "パソコンに ファイルを いれます" if kids else "ファイルを保存・読み込み"
         first, last = (("防犯カメラ", "ダウンロード") if key == "download" else ("ダウンロード", file_name))
@@ -130,19 +138,26 @@ TECH = (
       ("runtime/blocks", "owner:p.id", "置いた人、ディメンション、ブロック座標と取り付け面を記録します。", "だれが どこに つけたかを おぼえます。"),
       ("camera/capture", "pitch:rotation.x", "決定した上下・左右の角度を新しい記録に入れます。", "きめた むきを おぼえます。"),
       ("camera/capture", "write(key, saved)", "カメラごとのキーに、決定した角度を含む記録を保存します。", "むきを ワールドに ほぞんします。"))),
+    ("selection", "モニターでチェックを保存します", "うつしたい カメラに チェックします",
+     "モニターはカメラを1ページ32台ずつ並べます。「選択を保存」を押すと、受信機は選んだカメラ番号を保存します。別の操作でチェックが先に変わった場合は、最新の選択を画面に戻します。",
+     "カメラが たくさん あったら、みたい カメラに チェックします。「選択を保存」を おすと、レバーで その カメラを うつせます。",
+     (("receiver/list", "export const CAMERAS_PER_PAGE", "画面に並べる行数を制限し、残りは次のページで表示します。", "32だいを こえたら、つぎの ページに ならべます。"),
+      ("storage/records", "pending.has(key) ? loadRecord", "一覧を作るとき、確認済みの記録を再利用し、変更されたキーから最新値を取得します。", "いちらんの かわった ところを よみなおします。"),
+      ("receiver/monitor", "if (!sameTargetSelection(latest, selection))", "保存前に、モニターを開いた時のチェックと現在の記録を比べます。", "さきに チェックが かわっていないか みます。"),
+      ("receiver/monitor", "saveTargets(receiverKey, selection, ids, write, controls)", "チェックした番号と、変更した巡回設定を同じ保存に含めます。", "えらんだ ばんごうと、かわった びょうすうを おぼえます。"))),
     ("signal", "信号が入った瞬間に再生します", "レバーが オンになると うつります",
      "受信機はレッドストーン信号の変化を受け取ります。再生するのは、置いた人が同じディメンションの受信機から24ブロック以内にいるときです。",
      "レバーを オンに した とき、じゅしんきが しらせを うけとります。つけた ひとが じゅしんきの ちかくに いると、カメラが うつります。",
      (("receiver/redstone", "const powered = powerLevel > 0", "信号の強さが0より大きいかを調べます。", "レバーの しらせが きているかを みます。"),
       ("receiver/redstone", "player.id === receiver.owner", "今ワールドにいる人から受信機を置いた人を探します。", "じゅしんきを おいた ひとを さがします。"),
-      ("receiver/redstone", "previousPowerLevel > 0", "すでに信号が入っている場合や、設定画面を開いている場合は新しく再生しません。", "オンの ままなら、さいしょから うつしなおしません。"),
-      ("receiver/redstone", "> 24", "同じディメンションにいて受信機に十分近いか確認します。", "じゅしんきの ちかくに いるかを みます。"),
+      ("receiver/redstone", "if (powered && previousPowerLevel > 0) return", "信号がすでに入っていれば、強さが変わっても先頭から再生し直しません。", "オンの ままなら、さいしょから うつしなおしません。"),
+      ("receiver/redstone", "> RECEIVER_POWER_RANGE", "同じディメンションにいて受信機に十分近いか確認します。", "じゅしんきの ちかくに いるかを みます。"),
       ("receiver/redstone", "playCheckedCamera(player, receiverKey, autoSelectSoleCamera", "保存した選択から映すカメラを決めて再生します。", "えらんで おいた カメラを うつします。"))),
     ("view", "保存した位置へ視点を切り替えます", "カメラの めで へやを みます",
      "固定位置から見るため、統合版のフリーカメラにレンズの位置と保存した向きを渡します。リモコンでは、編集や撮影を除く再生中の処理を終えて、プレイヤーの視点に戻ります。",
      "カメラの レンズの ところから、へやが みえます。「視点を戻すリモコン」を つかうと、じぶんの めに もどります。",
      (("camera/session", "p.camera.setCamera('minecraft:free'", "レンズの座標・角度と、必要なら移動のなめらかさをゲームへ渡します。", "カメラの ばしょと むきを マイクラに わたします。"),
-      ("camera/session", "['edit','capture'].includes(session.mode)) return", "進行中の再生かを確認し、角度を編集中の操作とは区別します。", "カメラを みている ときかを みます。"),
+      ("camera/session", "!sessionRules(session.kind).remote", "リモコンを受け付ける操作かを確認します。角度の編集や撮影は、それぞれの入力で確定します。", "いま リモコンで もどれるかを みます。"),
       ("camera/session", "stop(player, 'リモコンで自分の視点に戻ったよ。')", "再生状態を片付け、通常の視点と操作を復元します。", "さいせいを おわらせて、じぶんの めに もどします。"))),
     ("program", "設定したブロックを順に実行します", "めいれいを うえから たどります",
      "プログラムを有効にした受信機は、信号を受けると設定したブロック列を実行します。待機中も、決められた条件で再生を終えられる状態を保ちます。",
@@ -151,6 +166,13 @@ TECH = (
       ("camera/playback", "program.blocks.length && alive()", "再生が続いている間だけ、次のブロックへ進みます。", "うえから ひとつずつ めいれいを よみます。"),
       ("camera/playback", "session.unlockAt = system.currentTick + exitDelaySeconds(blk.seconds)", "操作で戻れるようになる時刻を、ゲーム内の経過時間で決めます。", "キーで もどれる じかんを きめます。"),
       ("camera/playback", "waitInterruptible(waitTicks)", "途中で停止できる待機処理に、指定した時間を渡します。", "すうじの ぶんだけ まちます。"))),
+    ("recovery", "撮影前の位置と操作に戻します", "もとの ばしょと ボタンに もどります",
+     "カメラが位置や入力を変える前に、後で戻す項目をプレイヤーに保存します。途中でワールドを閉じても、次に入ったときに残りを処理できます。新しい版の形式を検出したときは元の記録を保ち、対応する版で開くよう案内します。",
+     "しゃしんを とる まえに、もとの ばしょや ボタンを おぼえます。とちゅうで ワールドを とじても、つぎに はいった ときに つづきから もどします。",
+     (("camera/recovery", "player.setDynamicProperty(RECOVERY_COPY, value)", "進行状況の本体に続いて控えを保存してから、カメラや操作を変更します。", "きろくの うつしも のこします。"),
+      ("camera/recovery", "if (!player.inputPermissions.isPermissionCategoryEnabled(category)) return", "アドオンが止めた入力だけを、後で再び有効にします。", "はじめから つかえた ボタンだけを あとで もどします。"),
+      ("camera/recovery", "if (record?.kind === 'damaged') archive", "破損した元の値を保存してから、読み取れる項目を処理します。", "こわれた きろくは べつの ところに とっておきます。"),
+      ("camera/recovery", "attempt('orientation',", "位置と視点の復元後に向きを確認します。別のディメンションから戻る場合は、読み込み後にも確かめます。", "もとの ばしょに ついたら、むいている ほうも たしかめます。"))),
 )
 
 
@@ -170,7 +192,8 @@ def render_cctv_tech(addon, kids=False):
         label, alt = escape(item["title"]), escape(item["alt"])
         photos.append(f'<li><figure><a href="{url}"><img src="{url}" alt="{alt}" width="880" height="660"></a><figcaption>{label}</figcaption></figure></li>')
     links = "".join(f'<a href="#{anchor}">{child if kids else label}</a>' for anchor, label, child in (
-        ("angle", "角度を保存", "むき"), ("signal", "信号を受信", "レバー"), ("view", "視点を切り替え", "カメラの め"), ("program", "順番を実行", "めいれい")))
+        ("angle", "角度を保存", "むき"), ("selection", "カメラの選択", "チェック"), ("signal", "信号を受信", "レバー"),
+        ("view", "視点を切り替え", "カメラの め"), ("program", "順番を実行", "めいれい"), ("recovery", "元に戻す", "もどる")))
     sources = {}
     sections = []
     for anchor, title, kid_title, text, kid_text, snippets in TECH:
