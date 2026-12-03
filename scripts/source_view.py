@@ -202,7 +202,7 @@ def build_source(addon: dict, output_dir: Path, kids: bool = False) -> None:
 <div class="sv-workbench">
 <details class="sv-catalog" id="sv-catalog" open><summary><strong>{say('ファイル一覧', 'ファイルを えらぶ')}</strong><span>{len(entries)}{say('件', 'こ')}</span></summary>
 <nav aria-label="{say('パック内のファイル', 'パックの なかの ファイル')}"><label class="sv-filter"><span aria-hidden="true">⌕</span><input id="sv-filter" type="search" aria-label="{say('ファイル名で絞り込み', 'なまえで さがす')}" placeholder="{say('ファイル名で絞り込み', 'なまえで さがす')}"></label>
-<div class="sv-tree" id="sv-tree">{file_tree(entries, kids)}</div><p id="sv-empty" hidden>{say('一致するファイルはありません。', 'その なまえは みつかりません。')}</p></nav></details>
+<div class="sv-tree" id="sv-tree" data-reading-scroll>{file_tree(entries, kids)}</div><p id="sv-empty" hidden>{say('一致するファイルはありません。', 'その なまえは みつかりません。')}</p></nav></details>
 <section class="sv-reader" id="sv-reader" aria-label="{say('選択したファイル', 'えらんだ ファイル')}">
 <div class="sv-file-head"><p id="sv-path" class="sv-path"></p><h2 id="sv-name">{say('ファイルを開く', 'ファイルを ひらく')}</h2><p class="sv-role">{say('このファイルの役割', 'この ファイルで できること')}</p><p class="sv-note" id="sv-note"></p>
 <div class="sv-meta"><span id="sv-type"></span><span id="sv-weight"></span><a id="sv-download" hidden download>{say('元のファイルを保存', 'もとの ファイルを ほぞん')} <span aria-hidden="true">↓</span></a></div></div>
@@ -211,7 +211,7 @@ def build_source(addon: dict, output_dir: Path, kids: bool = False) -> None:
 <div class="sv-reading-tools"><label id="sv-functions" hidden>{say('関数に移動', 'しごとを えらぶ')}<select id="sv-function"></select></label><a id="sv-reading" download>{say('解説付きで保存', 'せつめいつきで ほぞん')} ↓</a></div>
 <div class="sv-toolbar"><a id="sv-raw" target="_blank" rel="noopener">{say('原文を開く', 'もとの コードを みる')} ↗</a><button id="sv-format" type="button" hidden></button><form id="sv-find"><input id="sv-query" type="search" placeholder="{say('コード内を検索', 'ことばを さがす')}" aria-label="{say('コード内を検索', 'ことばを さがす')}" required><button type="submit">{say('次を探す', 'つぎを さがす')}</button></form></div>
 <p id="sv-match" role="status" hidden></p>
-<div id="sv-scroll" tabindex="0" class="sv-scroll" aria-label="{say('コード本文', 'コードの なかみ')}"><div id="sv-code" class="sv-code"></div></div>
+<div id="sv-scroll" tabindex="0" class="sv-scroll" data-reading-scroll aria-label="{say('コード本文', 'コードの なかみ')}"><div id="sv-code" class="sv-code"></div></div>
 <div class="sv-pages"><button id="sv-prev" type="button">← {say('前へ', 'まえへ')}</button><span id="sv-range"></span><button id="sv-next" type="button">{say('次へ', 'つぎへ')} →</button>
 <form id="sv-jump"><label><input id="sv-line" type="number" min="1" aria-label="{say('移動する行番号', 'みたい ぎょうの ばんごう')}" required>{say(' 行へ', ' ぎょうへ')}</label><button type="submit">{say('移動', 'すすむ')}</button></form></div></div>
 <div id="sv-preview" hidden></div></section></div>
