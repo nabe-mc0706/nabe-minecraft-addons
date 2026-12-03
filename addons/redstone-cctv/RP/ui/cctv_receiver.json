@@ -4974,7 +4974,7 @@
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "offset": ["4.5%", "83.5%"],
-                "size": ["162.4%", "11.0%"],
+                "size": ["78.4%", "11.0%"],
                 "layer": 8,
                 "grid_dimensions": [4, 1],
                 "collection_name": "form_buttons",
@@ -5015,6 +5015,63 @@
                           }
                         }
                       ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "settings": {
+                "type": "panel",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": ["25.5%", "83.5%"],
+                "size": ["19.6%", "11%"],
+                "clips_children": true,
+                "layer": 8,
+                "controls": [
+                  {
+                    "base": {
+                      "type": "image",
+                      "texture": "textures/ui/cctv/gallery/button",
+                      "size": ["100%", "100%"],
+                      "keep_ratio": false
+                    }
+                  },
+                  {
+                    "grid": {
+                      "type": "grid",
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "offset": ["-200%", "-100%"],
+                      "size": ["300%", "200%"],
+                      "grid_dimensions": [3, 2],
+                      "collection_name": "form_buttons",
+                      "controls": [
+                        {
+                          "item": {
+                            "type": "panel",
+                            "grid_position": [2, 1],
+                            "controls": [
+                              {"hit@nabe_cctv_receiver.gallery_click": {"size": ["100%", "100%"], "layer": 2}}
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "caption": {
+                      "type": "label",
+                      "text": "受信機の設定",
+                      "localize": false,
+                      "text_alignment": "center",
+                      "font_size": "normal",
+                      "font_scale_factor": 0.85,
+                      "color": [0.1, 0.1, 0.1],
+                      "size": ["100%", "default"],
+                      "max_size": ["100%", "100%"],
+                      "layer": 6
                     }
                   }
                 ]
@@ -17066,15 +17123,15 @@
                             "type": "grid",
                             "anchor_from": "top_left",
                             "anchor_to": "top_left",
-                            "offset": ["-500%", "0%"],
-                            "size": ["600%", "100%"],
-                            "grid_dimensions": [6, 1],
+                            "offset": ["0%", "-500%"],
+                            "size": ["600%", "600%"],
+                            "grid_dimensions": [6, 6],
                             "collection_name": "form_buttons",
                             "controls": [
                               {
                                 "item": {
                                   "type": "panel",
-                                  "grid_position": [5, 0],
+                                  "grid_position": [0, 5],
                                   "controls": [
                                     {
                                       "disabled": {
