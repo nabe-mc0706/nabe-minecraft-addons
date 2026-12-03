@@ -341,7 +341,6 @@ def build_site(config: dict, addons: list[dict]) -> None:
     from frame_guide import render_guide
     from cctv_guide import cctv_tech_title, render_cctv_install, render_cctv_tech
     from source_view import build_source
-    camera_available = any(a["id"] == CCTV for a in addons)
     # --- アドオンごとのページ ---
     for a in addons:
         aid = a["id"]
@@ -392,10 +391,10 @@ def build_site(config: dict, addons: list[dict]) -> None:
                   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
                   "downloadUrl": base_url + "downloads/" + quote(a["download_name"])}, kids, detail + (a["hero"] or "icon.png"))
 
-        install_title = "がくぶちの いれかた" if kids else "ダウンロード手順"
-        install_desc = ("あかい わくと おなじ ばしょを おして、ワールドに がくぶちを いれます。" if kids else
-                        "Windows で重ね置き額縁を導入する手順を、赤枠付きの写真と説明図で紹介します。")
-        page("install/", f"{install_title} | {edition_name}", install_desc, render_install(media, kids, camera_available),
+        install_title = "アドオンの いれかた" if kids else "ダウンロード手順"
+        install_desc = ("あかい わくと おなじ ばしょを おして、すきな アドオンを ワールドに いれます。" if kids else
+                        "Windows で好きなアドオンを選び、ダウンロードしてワールドで有効にする手順を、赤枠付きの写真と説明図で紹介します。")
+        page("install/", f"{install_title} | {edition_name}", install_desc, render_install(media, kids),
              {"@context": "https://schema.org", "@type": "WebPage", "name": install_title}, kids)
         home_desc = ("なべが つくった アドオンで あそべます。マイクラへの いれかたも、しゃしんで わかります。" if kids else
                      "なべが作ったマイクラ統合版のアドオンをダウンロードできます。遊び方や入れ方を写真で紹介しています。")
