@@ -9,9 +9,8 @@ import ts from 'typescript';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const projects = [
-  { slug: 'stacked-frames', config: 'tsconfig.frames.json', standalone: [] },
-  // This module also exposes the classic receiver effect picker to script callers.
-  { slug: 'redstone-cctv', config: 'tsconfig.cctv.json', standalone: ['receiver/effects.js'] },
+  { slug: 'stacked-frames', config: 'tsconfig.frames.json' },
+  { slug: 'redstone-cctv', config: 'tsconfig.cctv.json' },
 ];
 const mode = process.argv[2] ?? '--release';
 if (process.argv.length > 3 || !['--release', '--dev', '--check', '--typecheck'].includes(mode)) {
@@ -75,7 +74,7 @@ function checkTypes(project, addon, typed, devScripts) {
   console.log(project.slug + ': checked ' + rootNames.filter(file => !file.endsWith('.d.ts')).length + ' source modules (TypeScript sources in strict mode)');
 }
 
-// esbuild links the real entry and any intentional standalone modules. Only modules
+// esbuild links the manifest entry and its imports. Only modules
 // in this graph are shipped. Separate files retain ordinary comments and line breaks
 // used by the catalogue's line-by-line reading notes.
 async function prepareScripts(project, workspace) {
@@ -116,7 +115,7 @@ async function prepareScripts(project, workspace) {
   if (script?.language !== 'javascript' || !script.entry.startsWith('scripts/')) throw new Error(project.slug + ': invalid manifest script entry');
   const entry = overlay.has('dev/main.js') ? 'dev/main.js' : script.entry.slice('scripts/'.length);
   const { metafile } = await build({
-    absWorkingDir: staged, entryPoints: [entry, ...project.standalone], outdir: join(workspace, 'linked', project.slug),
+    absWorkingDir: staged, entryPoints: [entry], outdir: join(workspace, 'linked', project.slug),
     bundle: true, platform: 'neutral', format: 'esm', target: 'es2022', external, metafile: true, write: false,
     logOverride: { 'different-path-case': 'error' },
   });
@@ -153,6 +152,7 @@ function writeChanged(file, content) {
   }
 }
 
+execFileSync(process.execPath, [join(ROOT, 'tools/frame-display.mjs'), ...(mode === '--release' || mode === '--dev' ? [] : ['--check'])], { stdio: 'inherit' });
 mkdirSync(join(ROOT, '.build'), { recursive: true });
 const workspace = mkdtempSync(join(ROOT, '.build', 'packs-'));
 try {
