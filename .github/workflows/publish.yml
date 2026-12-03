@@ -19,20 +19,32 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # 更新日を git から取るため
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - name: .mcaddon とサイトを作る
-        run: python scripts/build.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
 
-      - uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm run check:packs
+      - run: npm test
+      - name: 画面の参照先と保存写真を照合する
+        run: |
+          python -m pip install Pillow==12.3.0
+          python scripts/verify-cctv-resources.py
+      - name: 型を検査し、配布パックとサイトを作る
+        run: npm run build
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -44,4 +56,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

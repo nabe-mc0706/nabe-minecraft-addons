@@ -1,0 +1,47 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.cctv.camera_head": {
+      "arrays": {
+        "geometries": {
+          "Array.designs": [
+            "Geometry.classic",
+            "Geometry.classic",
+            "Geometry.compact_cube",
+            "Geometry.dome",
+            "Geometry.iron_armored",
+            "Geometry.ptz_turret",
+            "Geometry.cyber_neon",
+            "Geometry.copper_steampunk",
+            "Geometry.retro_beige",
+            "Geometry.bear_mascot",
+            "Geometry.wood_craft"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.white",
+            "Texture.black",
+            "Texture.compact_cube",
+            "Texture.dome",
+            "Texture.iron_armored",
+            "Texture.ptz_turret",
+            "Texture.cyber_neon",
+            "Texture.copper_steampunk",
+            "Texture.retro_beige",
+            "Texture.bear_mascot",
+            "Texture.wood_craft"
+          ]
+        }
+      },
+      "geometry": "Array.designs[query.property('cctv:design')]",
+      "materials": [{ "*": "Material.default" }],
+      "textures": ["Array.skins[query.property('cctv:design')]"],
+      "part_visibility": [
+        { "floor_mount": "query.property('cctv:mount') == 'floor'" },
+        { "ceiling_mount": "query.property('cctv:mount') == 'ceiling'" },
+        { "wall_mount": "query.property('cctv:mount') == 'wall'" }
+      ]
+    }
+  }
+}

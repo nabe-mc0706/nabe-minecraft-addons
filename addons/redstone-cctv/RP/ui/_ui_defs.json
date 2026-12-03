@@ -1,0 +1,3 @@
+{
+  "ui_defs": ["ui/cctv_design.json", "ui/cctv_forms.json", "ui/cctv_hud.json", "ui/cctv_palette.json", "ui/cctv_receiver.json", "ui/cctv_studio.json"]
+}

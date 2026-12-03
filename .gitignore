@@ -5,3 +5,5 @@ Thumbs.db
 *.mcaddon
 *.mcpack
 !addons/*/release.mcaddon
+node_modules/
+.build/

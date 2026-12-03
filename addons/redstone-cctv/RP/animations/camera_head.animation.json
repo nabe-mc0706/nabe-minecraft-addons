@@ -1,0 +1,31 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cctv.camera_head.pitch": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.property('cctv:pitch')",
+            0,
+            0
+          ]
+        },
+        "yaw": {
+          "rotation": [
+            0,
+            "query.property('cctv:yaw')",
+            0
+          ]
+        },
+        "wall_mount": {
+          "rotation": [
+            0,
+            "query.property('cctv:mount_yaw')",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

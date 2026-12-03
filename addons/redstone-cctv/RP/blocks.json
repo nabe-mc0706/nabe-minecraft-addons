@@ -1,0 +1,13 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "cctv:camera": {
+    "sound": "metal"
+  },
+  "cctv:receiver": {
+    "sound": "metal"
+  }
+}

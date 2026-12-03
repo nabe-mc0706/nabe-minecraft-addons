@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "レッドストーン監視カメラ（リソースパック）",
+    "description": "カメラ・受信機のモデルと、ブロック編集・色選びの画面。",
+    "uuid": "940dd9ec-572b-4fd5-8073-4cfd04890c30",
+    "version": [
+      1,
+      2,
+      15
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "5b3c741b-868b-425b-94a1-751cad02a17d",
+      "version": [
+        1,
+        2,
+        15
+      ]
+    }
+  ]
+}

@@ -7,7 +7,6 @@ from showroom import download
 ACTIVATION = "https://help.minecraft.net/hc/en-us/articles/24120525083533-How-to-activate-Minecraft-Add-On"
 CAMERA_API = "https://learn.microsoft.com/en-us/minecraft/creator/documents/camerasystem/camerapresetfree?view=minecraft-bedrock-stable"
 REDSTONE_API = "https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_redstone_consumer?view=minecraft-bedrock-stable"
-MAIN = "BP/scripts/main.js"
 PACK_NAME = "レッドストーン監視カメラ"
 
 INSTALL_GROUPS = (
@@ -127,31 +126,31 @@ TECH = (
     ("angle", "置いた場所と向きを保存します", "カメラの ばしょと むきを おぼえます",
      "設置時にカメラ番号、置いた人、座標を記録します。向きを決めると、上下の角度と左右の角度を更新します。",
      "カメラを つけると、どこに あるかを おぼえます。むきを きめると、うえ・したと ひだり・みぎの むきも おぼえます。",
-     ((655, "getDynamicProperty(COUNTER)", "ワールドに保存された最後のカメラ番号に1を足します。", "カメラに あたらしい ばんごうを つけます。"),
-      (659, "owner:p.id", "置いた人、ディメンション、ブロック座標と取り付け面を記録します。", "だれが どこに つけたかを おぼえます。"),
-      (514, "pitch:rotation.x", "決定した上下・左右の角度を新しい記録に入れます。", "きめた むきを おぼえます。"),
-      (521, "write(key, saved)", "カメラごとのキーに、決定した角度を含む記録を保存します。", "むきを ワールドに ほぞんします。"))),
+     (("runtime/blocks", "const id = reserveCameraId()", "使われているカメラ番号を確かめて、次の番号を予約します。", "カメラに あたらしい ばんごうを つけます。"),
+      ("runtime/blocks", "owner:p.id", "置いた人、ディメンション、ブロック座標と取り付け面を記録します。", "だれが どこに つけたかを おぼえます。"),
+      ("camera/capture", "pitch:rotation.x", "決定した上下・左右の角度を新しい記録に入れます。", "きめた むきを おぼえます。"),
+      ("camera/capture", "write(key, saved)", "カメラごとのキーに、決定した角度を含む記録を保存します。", "むきを ワールドに ほぞんします。"))),
     ("signal", "信号が入った瞬間に再生します", "レバーが オンになると うつります",
      "受信機はレッドストーン信号の変化を受け取ります。再生するのは、置いた人が同じディメンションの受信機から24ブロック以内にいるときです。",
      "レバーを オンに した とき、じゅしんきが しらせを うけとります。つけた ひとが じゅしんきの ちかくに いると、カメラが うつります。",
-     ((1392, "powerLevel > 0", "信号の強さが0より大きいかを調べます。", "レバーの しらせが きているかを みます。"),
-      (1396, "receiver.owner", "今ワールドにいる人から受信機を置いた人を探します。", "じゅしんきを おいた ひとを さがします。"),
-      (1409, "previousPowerLevel > 0", "すでに信号が入っている場合や、設定画面を開いている場合は新しく再生しません。", "オンの ままなら、さいしょから うつしなおしません。"),
-      (1410, "> 24", "同じディメンションにいて受信機に十分近いか確認します。", "じゅしんきの ちかくに いるかを みます。"),
-      (1419, "playCheckedCamera", "保存した選択から映すカメラを決めて再生します。", "えらんで おいた カメラを うつします。"))),
+     (("receiver/redstone", "const powered = powerLevel > 0", "信号の強さが0より大きいかを調べます。", "レバーの しらせが きているかを みます。"),
+      ("receiver/redstone", "player.id === receiver.owner", "今ワールドにいる人から受信機を置いた人を探します。", "じゅしんきを おいた ひとを さがします。"),
+      ("receiver/redstone", "previousPowerLevel > 0", "すでに信号が入っている場合や、設定画面を開いている場合は新しく再生しません。", "オンの ままなら、さいしょから うつしなおしません。"),
+      ("receiver/redstone", "> 24", "同じディメンションにいて受信機に十分近いか確認します。", "じゅしんきの ちかくに いるかを みます。"),
+      ("receiver/redstone", "playCheckedCamera(player, receiverKey, autoSelectSoleCamera", "保存した選択から映すカメラを決めて再生します。", "えらんで おいた カメラを うつします。"))),
     ("view", "保存した位置へ視点を切り替えます", "カメラの めで へやを みます",
      "固定位置から見るため、統合版のフリーカメラにレンズの位置と保存した向きを渡します。リモコンでは、編集や撮影を除く再生中の処理を終えて、プレイヤーの視点に戻ります。",
      "カメラの レンズの ところから、へやが みえます。「視点を戻すリモコン」を つかうと、じぶんの めに もどります。",
-     ((274, "p.camera.setCamera('minecraft:free'", "レンズの座標・角度と、必要なら移動のなめらかさをゲームへ渡します。", "カメラの ばしょと むきを マイクラに わたします。"),
-      (249, "['edit','capture'].includes", "進行中の再生かを確認し、角度を編集中の操作とは区別します。", "カメラを みている ときかを みます。"),
-      (251, "stop(player", "再生状態を片付け、通常の視点と操作を復元します。", "さいせいを おわらせて、じぶんの めに もどします。"))),
+     (("camera/session", "p.camera.setCamera('minecraft:free'", "レンズの座標・角度と、必要なら移動のなめらかさをゲームへ渡します。", "カメラの ばしょと むきを マイクラに わたします。"),
+      ("camera/session", "['edit','capture'].includes(session.mode)) return", "進行中の再生かを確認し、角度を編集中の操作とは区別します。", "カメラを みている ときかを みます。"),
+      ("camera/session", "stop(player, 'リモコンで自分の視点に戻ったよ。')", "再生状態を片付け、通常の視点と操作を復元します。", "さいせいを おわらせて、じぶんの めに もどします。"))),
     ("program", "設定したブロックを順に実行します", "めいれいを うえから たどります",
      "プログラムを有効にした受信機は、信号を受けると設定したブロック列を実行します。待機中も、決められた条件で再生を終えられる状態を保ちます。",
      "「うつす」「まつ」などの めいれいを、うえから ひとつずつ つかいます。「まつ」の すうじを かえると、ながく みられます。",
-     ((1416, "runCameraProgram", "保存されたプログラムが設定されている場合、その受信機のプログラムを開始します。", "ほぞんした めいれいを はじめます。"),
-      (1299, "program.blocks.length && alive()", "再生が続いている間だけ、次のブロックへ進みます。", "うえから ひとつずつ めいれいを よみます。"),
-      (1308, "system.currentTick", "操作で戻れるようになる時刻を、ゲーム内の経過時間で決めます。", "キーで もどれる じかんを きめます。"),
-      (1327, "waitInterruptible(waitTicks)", "途中で停止できる待機処理に、指定した時間を渡します。", "すうじの ぶんだけ まちます。"))),
+     (("receiver/redstone", "runCameraProgram(player, receiverKey, receiver.program, false)", "保存されたプログラムが設定されている場合、その受信機のプログラムを開始します。", "ほぞんした めいれいを はじめます。"),
+      ("camera/playback", "program.blocks.length && alive()", "再生が続いている間だけ、次のブロックへ進みます。", "うえから ひとつずつ めいれいを よみます。"),
+      ("camera/playback", "session.unlockAt = system.currentTick + exitDelaySeconds(blk.seconds)", "操作で戻れるようになる時刻を、ゲーム内の経過時間で決めます。", "キーで もどれる じかんを きめます。"),
+      ("camera/playback", "waitInterruptible(waitTicks)", "途中で停止できる待機処理に、指定した時間を渡します。", "すうじの ぶんだけ まちます。"))),
 )
 
 
@@ -172,16 +171,21 @@ def render_cctv_tech(addon, kids=False):
         photos.append(f'<li><figure><a href="{url}"><img src="{url}" alt="{alt}" width="880" height="660"></a><figcaption>{label}</figcaption></figure></li>')
     links = "".join(f'<a href="#{anchor}">{child if kids else label}</a>' for anchor, label, child in (
         ("angle", "角度を保存", "むき"), ("signal", "信号を受信", "レバー"), ("view", "視点を切り替え", "カメラの め"), ("program", "順番を実行", "めいれい")))
-    lines = (addon["source_dir"] / MAIN).read_text(encoding="utf-8-sig").splitlines()
+    sources = {}
     sections = []
     for anchor, title, kid_title, text, kid_text, snippets in TECH:
         rows = []
-        for number, fragment, note, kid_note in snippets:
-            line = lines[number - 1].strip()
-            if fragment not in line:
-                raise ValueError(f"防犯カメラの配布版と解説の行を確認してください: {MAIN}:{number}")
-            rows.append(f'<li><div class="fg-instruction"><a href="{source_url(MAIN, number)}">{number}</a>'
-                        f'<code>{escape(line)}</code></div><p>{kid_note if kids else note}</p></li>')
+        for module, fragment, note, kid_note in snippets:
+            path = f"BP/scripts/{module}.js"
+            if path not in sources:
+                sources[path] = (addon["source_dir"] / path).read_text(encoding="utf-8-sig").splitlines()
+            matches = [(n, line.strip()) for n, line in enumerate(sources[path], 1) if fragment in line]
+            if len(matches) != 1:
+                raise ValueError(f"{path} の技術解説に対応する行を特定できません ({fragment})")
+            number, line = matches[0]
+            rows.append(f'<li><small class="fg-filename">{escape(path)}</small>'
+                        f'<div class="fg-instruction"><a href="{source_url(path, number)}">{number}</a>'
+                        f'<code>{escape(line)}</code></div><p>{escape(kid_note if kids else note)}</p></li>')
         expanded = " open" if anchor == "signal" and not kids else ""
         flow = ""
         if anchor == "signal":
@@ -193,7 +197,7 @@ def render_cctv_tech(addon, kids=False):
         sections.append(f'''<section id="{anchor}"><h2>{kid_title if kids else title}</h2><p>{kid_text if kids else text}</p>
 {flow}
 <details class="fg-source"{expanded}><summary>{"コードを のぞく" if kids else "配布版のコード"}</summary>
-<p class="fg-filename">{MAIN}　{"すうじを おすと、その ぎょうが ひらきます。" if kids else "行番号を押すと、全文の同じ箇所が開きます。"}</p>
+<p class="fg-filename">{"すうじを おすと、その ぎょうが ひらきます。" if kids else "行番号を押すと、全文の同じ箇所が開きます。"}</p>
 <ul class="fg-lines">{"".join(rows)}</ul></details></section>''')
     more = ("<p>うごきは ビヘイビアパック、カメラの かたちや がめんは リソースパックが もっています。</p>" if kids else
             "<p>ビヘイビアパックにはカメラや受信機の設置・保存・再生があり、リソースパックにはカメラのモデル、ブロックの画像、監視モニターを描く設定があります。カメラの記録には再生用の角度と写真の照合用の情報が入ります。モニターの画像表示はクライアントの撮影機能や取り込んだ画像に依存します。</p>")

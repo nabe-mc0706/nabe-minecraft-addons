@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "cctv:camera_head",
+      "materials": {
+        "default": "entity_emissive"
+      },
+      "textures": {
+        "white": "textures/entity/cctv_design_white",
+        "black": "textures/entity/cctv_design_black",
+        "compact_cube": "textures/entity/cctv_design_compact_cube",
+        "dome": "textures/entity/cctv_design_dome",
+        "iron_armored": "textures/entity/cctv_design_iron_armored",
+        "ptz_turret": "textures/entity/cctv_design_ptz_turret",
+        "cyber_neon": "textures/entity/cctv_design_cyber_neon",
+        "copper_steampunk": "textures/entity/cctv_design_copper_steampunk",
+        "retro_beige": "textures/entity/cctv_design_retro_beige",
+        "bear_mascot": "textures/entity/cctv_design_bear_mascot",
+        "wood_craft": "textures/entity/cctv_design_wood_craft"
+      },
+      "geometry": {
+        "classic": "geometry.cctv.design_classic",
+        "compact_cube": "geometry.cctv.design_compact_cube",
+        "dome": "geometry.cctv.design_dome",
+        "iron_armored": "geometry.cctv.design_iron_armored",
+        "ptz_turret": "geometry.cctv.design_ptz_turret",
+        "cyber_neon": "geometry.cctv.design_cyber_neon",
+        "copper_steampunk": "geometry.cctv.design_copper_steampunk",
+        "retro_beige": "geometry.cctv.design_retro_beige",
+        "bear_mascot": "geometry.cctv.design_bear_mascot",
+        "wood_craft": "geometry.cctv.design_wood_craft"
+      },
+      "animations": {
+        "pitch": "animation.cctv.camera_head.pitch"
+      },
+      "scripts": {
+        "animate": [
+          "pitch"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.cctv.camera_head"
+      ]
+    }
+  }
+}

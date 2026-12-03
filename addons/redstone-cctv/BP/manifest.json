@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "レッドストーン監視カメラ（ビヘイビアパック）",
+    "description": "受信機でカメラの命令を組み立てます。Mac用カメラスタジオとの受け渡しに対応。",
+    "uuid": "5be48bb6-3157-4aac-83be-064991c1de04",
+    "version": [
+      1,
+      2,
+      15
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "d111b4b6-3fb6-48fd-b93d-f50a98eebbb1",
+      "version": [
+        1,
+        2,
+        15
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "46a9a854-dbb1-4f13-a50e-441dc5a49b7b",
+      "version": [
+        1,
+        2,
+        15
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "940dd9ec-572b-4fd5-8073-4cfd04890c30",
+      "version": [
+        1,
+        2,
+        15
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.11.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.3.0"
+    }
+  ]
+}

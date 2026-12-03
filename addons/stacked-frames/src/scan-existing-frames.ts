@@ -1,11 +1,11 @@
-import { BlockVolume, system, world } from '@minecraft/server';
+import { type Block, type Player, BlockVolume, system, world } from '@minecraft/server';
 
 const CHUNK_SIZE = 16;
 const SECTION_HEIGHT = 32;
 const CHUNK_RADIUS = 2;
 const RESCAN_INTERVAL = 1200;
 
-function* nearbyChunks(players) {
+function* nearbyChunks(players: Pick<Player, 'dimension' | 'location'>[]) {
     // Visit each player's current chunk first, then work outward.
     const seen = new Set();
     for (let radius = 0; radius <= CHUNK_RADIUS; radius++) {
@@ -27,12 +27,12 @@ function* nearbyChunks(players) {
     }
 }
 
-export function scanForFrames(types, migrate) {
+export function scanForFrames(types: string[], migrate: (block: Block) => void) {
     const query = { includeTypes: types };
-    const scanned = new Map();
+    const scanned = new Map<string, number>();
     let running = false;
 
-    function* scan(players) {
+    function* scan(players: Pick<Player, 'dimension' | 'location'>[]) {
         try {
             for (const { dimension, x, z, key } of nearbyChunks(players)) {
                 if (scanned.has(key)) continue;
@@ -47,7 +47,7 @@ export function scanForFrames(types, migrate) {
                             const block = dimension.getBlock(location);
                             if (block) migrate(block);
                         } catch (error) {
-                            if (error.name !== 'LocationInUnloadedChunkError') console.warn(`[WallFrame] Existing frame: ${error}`);
+                            if (!(error instanceof Error && error.name === 'LocationInUnloadedChunkError')) console.warn(`[WallFrame] Existing frame: ${error}`);
                         }
                         yield;
                     }

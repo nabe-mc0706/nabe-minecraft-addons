@@ -1,0 +1,16 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "cctv:return_remote",
+      "menu_category": { "category": "equipment" }
+    },
+    "components": {
+      "minecraft:display_name": { "value": "item.cctv:return_remote.name" },
+      "minecraft:icon": "cctv_return_remote",
+      "minecraft:max_stack_size": 1,
+      "minecraft:interact_button": "action.cctv:return_remote",
+      "cctv:return_view": {}
+    }
+  }
+}

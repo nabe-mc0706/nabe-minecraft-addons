@@ -1,0 +1,47 @@
+{
+  "namespace": "server_form",
+  "main_screen_content": {
+    "size": ["100%", "100%"],
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {"nabe_cctv_factory@nabe_cctv_forms.factory": {}}
+        ]
+      }
+    ]
+  },
+  "long_form": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {"binding_name": "#title_text"},
+          {
+            "binding_type": "view",
+            "source_property_name": "((((((#title_text - 'デザイン変更｜') - '受信機の設定｜') - '監視モニター｜') - 'カメラプログラム｜') - 'カラーピッカー｜') = #title_text)",
+            "target_property_name": "#visible"
+          }
+        ]
+      }
+    ]
+  },
+  "custom_form": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {"binding_name": "#title_text"},
+          {
+            "binding_type": "view",
+            "source_property_name": "(((((#title_text - '防犯カメラの名前｜') - '§r§0§9§0§r') = #title_text) and (not (#title_text = 'ドラッグ編集の受け渡し'))) and (not (#title_text = 'CCTV Studio Link')))",
+            "target_property_name": "#visible"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 import { BlockPermutation, BlockVolume, StructureSaveMode, system, world } from '@minecraft/server';
-import { scanForFrames } from './scan_existing_frames.js';
+import { scanForFrames } from './scan-existing-frames.js';
 
 const AIR = 'minecraft:air';
 const MARKER = 'minecraft:structure_void';

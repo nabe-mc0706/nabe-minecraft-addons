@@ -1,0 +1,1482 @@
+{
+  "namespace": "nabe_cctv_forms",
+  "cctv_form_router": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      {"design_studio@nabe_cctv_design.cctv_design_studio": {}},
+      {"receiver_settings@nabe_cctv_receiver.cctv_receiver_settings": {}},
+      {"monitor@nabe_cctv_receiver.receiver_gallery": {}},
+      {"makecode_studio@nabe_cctv_studio.cctv_makecode_studio": {}},
+      {"rgb@nabe_cctv_palette.cctv_rgb_picker": {}}
+    ],
+    "visible": false,
+    "bindings": [
+      {"binding_name": "#title_text"},
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((((((#title_text - 'デザイン変更｜') - '受信機の設定｜') - '監視モニター｜') - 'カメラプログラム｜') - 'カラーピッカー｜') = #title_text))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "gallery_modal_router": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      {
+        "rename": {
+          "type": "panel",
+          "size": [192, 102],
+          "max_size": ["94%", "92%"],
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#title_text"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - '防犯カメラの名前｜') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "background@common.dialog_background_opaque": {
+                "size": ["100%", "100%"],
+                "layer": 0
+              }
+            },
+            {
+              "title": {
+                "type": "panel",
+                "size": ["81%", "18%"],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": ["5%", "4%"],
+                "controls": [
+                  {
+                    "caption": {
+                      "type": "label",
+                      "text": "#heading",
+                      "localize": false,
+                      "text_alignment": "left",
+                      "font_size": "normal",
+                      "font_scale_factor": 1.04,
+                      "color": [0.1, 0.1, 0.1],
+                      "size": ["100%", "default"],
+                      "max_size": ["100%", "100%"],
+                      "anchor_from": "left_middle",
+                      "anchor_to": "left_middle",
+                      "layer": 6,
+                      "bindings": [
+                        {"binding_name": "#title_text"},
+                        {"binding_type": "view", "source_property_name": "(#title_text - '防犯カメラの名前｜')", "target_property_name": "#heading"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "close@common.close_button": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": ["88%", "4%"],
+                "size": ["9%", "17%"],
+                "layer": 5
+              }
+            },
+            {
+              "field_back": {
+                "type": "image",
+                "texture": "textures/ui/cctv/gallery/inset",
+                "size": ["90%", "41%"],
+                "keep_ratio": false,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": ["5%", "26%"],
+                "layer": 2
+              }
+            },
+            {
+              "input": {
+                "type": "panel",
+                "size": ["86%", "40%"],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": ["7%", "27%"],
+                "layer": 3,
+                "controls": [
+                  {"fields@server_form.generated_contents": {}}
+                ]
+              }
+            },
+            {
+              "cancel": {
+                "type": "panel",
+                "size": ["44%", "20%"],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": ["5%", "72%"],
+                "layer": 4,
+                "controls": [
+                  {
+                    "back": {
+                      "type": "image",
+                      "texture": "textures/ui/cctv/gallery/button",
+                      "size": ["100%", "100%"],
+                      "keep_ratio": false
+                    }
+                  },
+                  {
+                    "hit@common.button": {
+                      "$pressed_button_name": "button.menu_exit",
+                      "$button_tts_name": "キャンセル",
+                      "layer": 3,
+                      "controls": [
+                        {
+                          "default": {
+                            "type": "panel",
+                            "size": ["100%", "100%"],
+                            "controls": []
+                          }
+                        },
+                        {
+                          "hover": {
+                            "type": "image",
+                            "texture": "textures/ui/cctv/gallery/outline",
+                            "size": ["100%", "100%"],
+                            "keep_ratio": false
+                          }
+                        },
+                        {
+                          "pressed": {
+                            "type": "image",
+                            "texture": "textures/ui/cctv/gallery/outline",
+                            "size": ["100%", "100%"],
+                            "keep_ratio": false
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "caption": {
+                      "type": "label",
+                      "text": "キャンセル",
+                      "localize": false,
+                      "text_alignment": "center",
+                      "font_size": "normal",
+                      "font_scale_factor": 0.91,
+                      "color": [0.1, 0.1, 0.1],
+                      "size": ["100%", "default"],
+                      "max_size": ["100%", "100%"],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "layer": 6
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "save": {
+                "type": "panel",
+                "size": ["44%", "20%"],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": ["51%", "72%"],
+                "layer": 4,
+                "controls": [
+                  {
+                    "back": {
+                      "type": "image",
+                      "texture": "textures/ui/cctv/gallery/green",
+                      "size": ["100%", "100%"],
+                      "keep_ratio": false
+                    }
+                  },
+                  {
+                    "hit@common.button": {
+                      "$pressed_button_name": "button.submit_custom_form",
+                      "$button_tts_name": "名前を保存",
+                      "layer": 3,
+                      "controls": [
+                        {
+                          "default": {
+                            "type": "panel",
+                            "size": ["100%", "100%"],
+                            "controls": []
+                          }
+                        },
+                        {
+                          "hover": {
+                            "type": "image",
+                            "texture": "textures/ui/cctv/gallery/outline",
+                            "size": ["100%", "100%"],
+                            "keep_ratio": false
+                          }
+                        },
+                        {
+                          "pressed": {
+                            "type": "image",
+                            "texture": "textures/ui/cctv/gallery/outline",
+                            "size": ["100%", "100%"],
+                            "keep_ratio": false
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "caption": {
+                      "type": "label",
+                      "text": "名前を保存",
+                      "localize": false,
+                      "text_alignment": "center",
+                      "font_size": "normal",
+                      "font_scale_factor": 0.91,
+                      "color": [0.98, 0.98, 0.96],
+                      "size": ["100%", "default"],
+                      "max_size": ["100%", "100%"],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "layer": 6
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "transfer": {
+          "type": "panel",
+          "size": ["100%", "100%"],
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#title_text"},
+            {"binding_type": "view", "source_property_name": "(#title_text = 'ドラッグ編集の受け渡し')", "target_property_name": "#visible"}
+          ],
+          "controls": [
+            {"dialog@nabe_cctv_forms.transfer_form": {}}
+          ]
+        }
+      },
+      {
+        "studio_link": {
+          "type": "panel",
+          "size": [140, 60],
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#title_text"},
+            {"binding_type": "view", "source_property_name": "(#title_text = 'CCTV Studio Link')", "target_property_name": "#visible"}
+          ],
+          "controls": [
+            {
+              "inbox@nabe_cctv_forms.studio_fields": {
+                "size": [140, 26],
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
+                "alpha": 0
+              }
+            },
+            {
+              "submit@common.button": {
+                "size": [140, 26],
+                "anchor_from": "bottom_middle",
+                "anchor_to": "bottom_middle",
+                "$pressed_button_name": "button.submit_custom_form",
+                "$button_tts_name": "",
+                "$focus_enabled": false,
+                "controls": [
+                  {
+                    "default": {
+                      "type": "panel",
+                      "size": ["100%", "100%"]
+                    }
+                  },
+                  {
+                    "hover": {
+                      "type": "panel",
+                      "size": ["100%", "100%"]
+                    }
+                  },
+                  {
+                    "pressed": {
+                      "type": "panel",
+                      "size": ["100%", "100%"]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "signal": {
+                "type": "image",
+                "texture": "textures/ui/cctv/signals/studio_link",
+                "size": [2, 8],
+                "layer": 8,
+                "keep_ratio": false,
+                "bilinear": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "editor": {
+          "type": "panel",
+          "size": ["100%", "100%"],
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#title_text"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - '§r§0§9§0§r') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {"dialog@nabe_cctv_forms.editor_form": {}}
+          ]
+        }
+      }
+    ]
+  },
+  "transfer_scroll@server_form.custom_form_panel": {"$scrolling_content": "nabe_cctv_forms.transfer_content"},
+  "transfer_content": {
+    "type": "stack_panel",
+    "orientation": "vertical",
+    "size": ["100% - 6px", "100%c"],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "controls": [
+      {"fields@nabe_cctv_forms.transfer_fields": {}},
+      {
+        "submit@common_buttons.light_text_button": {
+          "$pressed_button_name": "button.submit_custom_form",
+          "$button_text": "#submit_text",
+          "$button_text_binding_type": "global",
+          "size": ["100%", 30]
+        }
+      }
+    ]
+  },
+  "transfer_fields@server_form.generated_contents": {
+    "factory": {
+      "name": "buttons",
+      "control_ids": {"input": "@nabe_cctv_forms.transfer_input", "label": "@server_form.custom_label"}
+    }
+  },
+  "transfer_input@server_form.custom_input": {"$max_text_edit_length": 64000},
+  "studio_fields@server_form.generated_contents": {
+    "factory": {
+      "name": "buttons",
+      "control_ids": {"input": "@nabe_cctv_forms.studio_input"}
+    }
+  },
+  "studio_input@server_form.custom_input": {
+    "$max_text_edit_length": 64000,
+    "$option_label": "",
+    "$show_option_label": false,
+    "$option_text_edit_control_size": ["100%", 26],
+    "$disable_label_tts_focus_border": true,
+    "$text_box_tts_header": "",
+    "$alpha": 0,
+    "$disabled_alpha": 0,
+    "$text_background_default": "common.transparent_edit_box_indent",
+    "$text_background_hover": "common.transparent_edit_box_indent"
+  },
+  "factory": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "factory": {
+      "name": "server_form_factory",
+      "control_ids": {"long_form": "@nabe_cctv_forms.cctv_form_router", "custom_form": "@nabe_cctv_forms.gallery_modal_router"}
+    }
+  },
+  "editor_form@common_dialogs.main_panel_no_buttons": {
+    "$title_panel": "common_dialogs.standard_title_label",
+    "$title_size": ["100% - 15px", 10],
+    "$title_max_size": ["100% - 15px", 10],
+    "size": [268, 224],
+    "$text_name": "#title_text",
+    "$title_text_binding_type": "none",
+    "$child_control": "nabe_cctv_forms.editor_scroll",
+    "layer": 2
+  },
+  "editor_scroll@server_form.custom_form_panel": {"$scrolling_content": "nabe_cctv_forms.editor_contents"},
+  "editor_contents@server_form.custom_form_scrolling_content": {
+    "controls": [
+      {"generated_form@nabe_cctv_forms.editor_fields": {}},
+      {
+        "submit_button@common_buttons.light_text_button": {
+          "$pressed_button_name": "button.submit_custom_form",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "size": ["100%", 32],
+          "$button_text": "#submit_text",
+          "$button_text_binding_type": "global",
+          "$button_binding_condition": "once",
+          "bindings": [
+            {"binding_name": "#submit_button_visible", "binding_name_override": "#visible"}
+          ]
+        }
+      }
+    ]
+  },
+  "editor_fields@server_form.generated_contents": {
+    "factory": {
+      "name": "buttons",
+      "control_ids": {
+        "label": "@server_form.custom_label",
+        "toggle": "@server_form.custom_toggle",
+        "slider": "@nabe_cctv_forms.editor_slider",
+        "step_slider": "@server_form.custom_step_slider",
+        "dropdown": "@server_form.custom_dropdown",
+        "input": "@server_form.custom_input",
+        "header": "@server_form.custom_header",
+        "divider": "@settings_common.option_group_section_divider",
+        "multiselect": "@server_form.custom_multiselect"
+      }
+    }
+  },
+  "editor_slider": {
+    "type": "stack_panel",
+    "orientation": "vertical",
+    "size": ["100%", "100%c"],
+    "controls": [
+      {"base@server_form.custom_slider": {}},
+      {
+        "live_fov": {
+          "type": "panel",
+          "size": ["100%", 67],
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#custom_slider_text - '§r§9§1§r') = #custom_slider_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "frame_0": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': 15') = #custom_slider_text)) or (not ((#custom_slider_text - ': 16') = #custom_slider_text))) or ((not ((#custom_slider_text - ': 17') = #custom_slider_text)) or ((not ((#custom_slider_text - ': 18') = #custom_slider_text)) or (not ((#custom_slider_text - ': 19') = #custom_slider_text)))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_1": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 2') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_2": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 3') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_3": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 4') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [720, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_4": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 5') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_5": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 6') = #custom_slider_text)) or (not ((#custom_slider_text - ': 7') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_6": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 8') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_7": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 9') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [720, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_8": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 10') = #custom_slider_text)) or (not ((#custom_slider_text - ': 11') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 136],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_9": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 12') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 136],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_10": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/fov",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 13') = #custom_slider_text)) or (not ((#custom_slider_text - ': 14') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 136],
+                "uv_size": [240, 68]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "live_pitch": {
+          "type": "panel",
+          "size": ["100%", 67],
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#custom_slider_text - '§r§9§2§r') = #custom_slider_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "frame_0": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': -85') = #custom_slider_text)) or (not ((#custom_slider_text - ': -80') = #custom_slider_text))) or ((not ((#custom_slider_text - ': -75') = #custom_slider_text)) or (not ((#custom_slider_text - ': -70') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_1": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': -65') = #custom_slider_text)) or (not ((#custom_slider_text - ': -60') = #custom_slider_text))) or ((not ((#custom_slider_text - ': -55') = #custom_slider_text)) or (not ((#custom_slider_text - ': -50') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_2": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': -45') = #custom_slider_text)) or (not ((#custom_slider_text - ': -40') = #custom_slider_text))) or ((not ((#custom_slider_text - ': -35') = #custom_slider_text)) or (not ((#custom_slider_text - ': -30') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_3": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': -25') = #custom_slider_text)) or (not ((#custom_slider_text - ': -20') = #custom_slider_text))) or ((not ((#custom_slider_text - ': -15') = #custom_slider_text)) or (not ((#custom_slider_text - ': -10') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_4": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 0') = #custom_slider_text)) or (((not ((#custom_slider_text - ': 5') = #custom_slider_text)) and (not ((not ((#custom_slider_text - ': 50') = #custom_slider_text)) or (not ((#custom_slider_text - ': 55') = #custom_slider_text))))) or ((not ((#custom_slider_text - ': -5') = #custom_slider_text)) and (not ((not ((#custom_slider_text - ': -50') = #custom_slider_text)) or (not ((#custom_slider_text - ': -55') = #custom_slider_text)))))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_5": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': 10') = #custom_slider_text)) or (not ((#custom_slider_text - ': 15') = #custom_slider_text))) or ((not ((#custom_slider_text - ': 20') = #custom_slider_text)) or (not ((#custom_slider_text - ': 25') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_6": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': 30') = #custom_slider_text)) or (not ((#custom_slider_text - ': 35') = #custom_slider_text))) or ((not ((#custom_slider_text - ': 40') = #custom_slider_text)) or (not ((#custom_slider_text - ': 45') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 136],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_7": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': 50') = #custom_slider_text)) or (not ((#custom_slider_text - ': 55') = #custom_slider_text))) or ((not ((#custom_slider_text - ': 60') = #custom_slider_text)) or (not ((#custom_slider_text - ': 65') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 136],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_8": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/pitch",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((not ((#custom_slider_text - ': 70') = #custom_slider_text)) or (not ((#custom_slider_text - ': 75') = #custom_slider_text))) or ((not ((#custom_slider_text - ': 80') = #custom_slider_text)) or (not ((#custom_slider_text - ': 85') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 136],
+                "uv_size": [240, 68]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "live_yaw": {
+          "type": "panel",
+          "size": ["100%", 67],
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#custom_slider_text - '§r§9§3§r') = #custom_slider_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "frame_0": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': -180') = #custom_slider_text)) or (not ((#custom_slider_text - ': -165') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_1": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': -150') = #custom_slider_text)) or (not ((#custom_slider_text - ': -135') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_2": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': -120') = #custom_slider_text)) or (not ((#custom_slider_text - ': -105') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_3": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': -90') = #custom_slider_text)) or (not ((#custom_slider_text - ': -75') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [720, 0],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_4": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': -60') = #custom_slider_text)) or (not ((#custom_slider_text - ': -45') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_5": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': -30') = #custom_slider_text)) or ((not ((#custom_slider_text - ': -15') = #custom_slider_text)) and (not (not ((#custom_slider_text - ': -150') = #custom_slider_text)))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_6": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 0') = #custom_slider_text)) or ((not ((#custom_slider_text - ': 15') = #custom_slider_text)) and (not (not ((#custom_slider_text - ': 150') = #custom_slider_text)))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_7": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 30') = #custom_slider_text)) or (not ((#custom_slider_text - ': 45') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [720, 68],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_8": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 60') = #custom_slider_text)) or (not ((#custom_slider_text - ': 75') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 136],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_9": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 90') = #custom_slider_text)) or (not ((#custom_slider_text - ': 105') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 136],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_10": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 120') = #custom_slider_text)) or (not ((#custom_slider_text - ': 135') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 136],
+                "uv_size": [240, 68]
+              }
+            },
+            {
+              "frame_11": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/yaw",
+                "size": [220, 64],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 150') = #custom_slider_text)) or ((not ((#custom_slider_text - ': 165') = #custom_slider_text)) or (not ((#custom_slider_text - ': 180') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [720, 136],
+                "uv_size": [240, 68]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "live_time": {
+          "type": "panel",
+          "size": ["100%", 29],
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#custom_slider_text - '§r§9§4§r') = #custom_slider_text))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "frame_0": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/time",
+                "size": [220, 26],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 0') = #custom_slider_text)) and (not (not ((#custom_slider_text - ': 0.') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 0],
+                "uv_size": [240, 32]
+              }
+            },
+            {
+              "frame_1": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/time",
+                "size": [220, 26],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 0.') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 0],
+                "uv_size": [240, 32]
+              }
+            },
+            {
+              "frame_2": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/time",
+                "size": [220, 26],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 1') = #custom_slider_text)) and (not (not ((#custom_slider_text - ': 10') = #custom_slider_text))))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 0],
+                "uv_size": [240, 32]
+              }
+            },
+            {
+              "frame_3": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/time",
+                "size": [220, 26],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 2') = #custom_slider_text)) or (not ((#custom_slider_text - ': 3') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 32],
+                "uv_size": [240, 32]
+              }
+            },
+            {
+              "frame_4": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/time",
+                "size": [220, 26],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 4') = #custom_slider_text)) or (not ((#custom_slider_text - ': 5') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 32],
+                "uv_size": [240, 32]
+              }
+            },
+            {
+              "frame_5": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/time",
+                "size": [220, 26],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 6') = #custom_slider_text)) or (not ((#custom_slider_text - ': 7') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [480, 32],
+                "uv_size": [240, 32]
+              }
+            },
+            {
+              "frame_6": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/time",
+                "size": [220, 26],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((not ((#custom_slider_text - ': 8') = #custom_slider_text)) or (not ((#custom_slider_text - ': 9') = #custom_slider_text)))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [0, 64],
+                "uv_size": [240, 32]
+              }
+            },
+            {
+              "frame_7": {
+                "type": "image",
+                "texture": "textures/ui/cctv/previews/time",
+                "size": [220, 26],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "offset": [0, 0],
+                "keep_ratio": true,
+                "bilinear": false,
+                "layer": 1,
+                "visible": false,
+                "bindings": [
+                  {"binding_name": "#custom_slider_text", "binding_type": "collection", "binding_collection_name": "custom_form"},
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#custom_slider_text - ': 10') = #custom_slider_text))",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "uv": [240, 64],
+                "uv_size": [240, 32]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "transfer_form@nabe_cctv_forms.editor_form": {"$child_control": "nabe_cctv_forms.transfer_scroll"}
+}
