@@ -595,7 +595,7 @@ test('only acquired effects remain journalled across rejected commands and an in
   assert.equal(player.history.clears, 0);
 });
 
-test('only login recovery reinstates previously disabled bedside controls when Bedrock resets them', () => {
+test('only login recovery reinstates previously disabled camera input categories when Bedrock resets them', () => {
   for (const rejoin of [false, true]) {
     const player = makePlayer('input-login-' + rejoin);
     beginRecovery(player, {camera:true}, true);
