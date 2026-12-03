@@ -1,7 +1,7 @@
-import { blockModels } from './block_models.js';
-import { heldSprites, itemShapes, itemSprites, itemCompounds } from './item_sprites.js';
-import { bannerTint, displayKey, spriteTint } from './frame_item_variants.js';
-import { BlockPermutation, Direction, EquipmentSlot, GameMode, ItemStack, LiquidType, PlayerPermissionLevel, system, world } from '@minecraft/server';
+import { blockModels } from './block-models.js';
+import { heldSprites, itemShapes, itemSprites, itemCompounds } from './item-sprites.js';
+import { bannerTint, displayKey, spriteTint } from './frame-item-variants.js';
+import { BlockPermutation, Direction, EquipmentSlot, GameMode, ItemStack, LiquidType, Player, PlayerPermissionLevel, system, world } from '@minecraft/server';
 import { startExistingFrameMigration } from './migration.js';
 
 const FRAME = 'wallframe:frame';
@@ -721,7 +721,7 @@ world.beforeEvents.playerInteractWithEntity.subscribe(event => {
 
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: player, hitEntity }) => {
     const frame = resolveFrame(hitEntity);
-    if (!frame || player.typeId !== 'minecraft:player' || !canEdit(player)) return;
+    if (!frame || !(player instanceof Player) || !canEdit(player)) return;
     if (!aimsAtFrame(player, frame)) return;
     const items = contents(frame);
     const display = items?.getItem(0);
