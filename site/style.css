@@ -11,7 +11,8 @@
   --font: "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 4.5rem; scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; }
+:where(main, main [id], main :focus-visible) { scroll-margin-top: 4.5rem; }
 body { margin: 0; color: var(--ink); font: 1rem/1.75 var(--font); background: #f2f2ee; overflow-wrap: anywhere; }
 img { display: block; max-width: 100%; }
 h1,h2,h3,figure,p { margin: 0; }
