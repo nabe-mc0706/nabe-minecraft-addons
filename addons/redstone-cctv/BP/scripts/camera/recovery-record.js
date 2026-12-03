@@ -3,6 +3,7 @@ import { GameMode, InputPermissionCategory } from '@minecraft/server';
 export const CAMERA_STEPS = ['attach', 'legacyAttach', 'target', 'legacyTarget', 'fov', 'camera'];
 export const movementKey = category => 'movement:' + category;
 const movementCategories = new Set(Object.values(InputPermissionCategory).filter(Number.isInteger));
+export const DISABLED_INPUT = 'keepDisabled:';
 const movementPrefix = 'movement:';
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const extra = (value, names) => object(value) && Object.keys(value).some(key => !names.includes(key));
@@ -16,22 +17,24 @@ function positionExtension(value) {
     extra(value?.rotation, ['x','y']);
 }
 
-function pendingExtension(entries) {
+function pendingExtension(entries, withDisabledInputs) {
   return Object.entries(entries).some(([key, value]) => {
     if (CAMERA_STEPS.includes(key) || key === 'mode') return false;
     if (key === 'position') return positionExtension(value);
     if (key === 'orientation') return extra(value, ['rotation','crossDimension']) || extra(value?.rotation, ['x','y']);
-    if (key.startsWith(movementPrefix)) {
-      const category = Number(key.slice(movementPrefix.length));
+    const prefix = key.startsWith(movementPrefix) ? movementPrefix :
+      withDisabledInputs && key.startsWith(DISABLED_INPUT) ? DISABLED_INPUT : undefined;
+    if (prefix) {
+      const category = Number(key.slice(prefix.length));
       return Number.isSafeInteger(category) && category > 0 && !movementCategories.has(category);
     }
     return true;
   });
 }
 
-function inspectPending(entries, legacyDamaged = false) {
+function inspectPending(entries, legacyDamaged = false, withDisabledInputs = false) {
   if (!object(entries)) return {kind:'damaged', pending:{}};
-  if (pendingExtension(entries)) return {kind:'unsupported'};
+  if (pendingExtension(entries, withDisabledInputs)) return {kind:'unsupported'};
   const pending = {};
   let damaged = legacyDamaged;
   for (const [key, value] of Object.entries(entries)) {
@@ -55,7 +58,8 @@ function inspectPending(entries, legacyDamaged = false) {
       if (mode) pending.mode = mode;
       else damaged = true;
     } else if (CAMERA_STEPS.includes(key) ||
-        [...movementCategories].some(category => movementKey(category) === key)) {
+        [...movementCategories].some(category => movementKey(category) === key ||
+          (withDisabledInputs && DISABLED_INPUT + category === key))) {
       if (value === true) pending[key] = true;
       else damaged = true;
     } else damaged = true;
@@ -72,6 +76,10 @@ export function inspectRecoveryRecord(raw) {
   let saved;
   try { if (typeof raw === 'string') saved = JSON.parse(raw); } catch {}
   if (!object(saved)) return {kind:'damaged', pending:{}};
+  if (saved.version === 3 && saved.inputPolicy === 'preserve-disabled') {
+    if (extra(saved, ['version','inputPolicy','pending'])) return {kind:'unsupported'};
+    return inspectPending(saved.pending, false, true);
+  }
   if (saved.version === 2) {
     if (extra(saved, ['version','pending'])) return {kind:'unsupported'};
     return inspectPending(saved.pending);

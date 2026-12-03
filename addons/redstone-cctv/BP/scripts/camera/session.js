@@ -5,7 +5,7 @@ import { CAMERA_VIEW_RANGE, clamp, dist, lens, pivot, wrap } from './geometry.js
 import { syncHead } from './heads.js';
 import { PREVIEW_MARKER_TICKS, endCameraPreview, markCameraView } from './previews.js';
 import { DEFAULT_EXIT_DELAY, getReceiverProgram, openingExitDelay, openingReturnKeys } from './program.js';
-import { beginRecovery, hasRecovery, lockMovement, recoverCamera, recoveryHint } from './recovery.js';
+import { CAMERA_INPUTS, beginRecovery, hasRecovery, lockMovement, recoverCamera, recoveryHint } from './recovery.js';
 import { sessionRules } from './session-rules.js';
 import { receiverFadeColor } from '../receiver/fade-colors.js';
 import { receiverReturnsOnPowerOff } from '../receiver/return-condition.js';
@@ -19,13 +19,11 @@ import { ANGLE_TITLE, angleGuide, eitherViewKey, heldViewButtons, keyboard, leav
 
 const TEMP_INVIS = 'cctv:temp_invis';
 
-const FRAMING_MOVEMENT = [InputPermissionCategory.LateralMovement, InputPermissionCategory.Jump, InputPermissionCategory.Sneak];
-
 function startSpectatorFraming(player) {
   const mode = player.getGameMode();
   const position = {dimension:player.dimension.id, location:player.location, rotation:player.getRotation()};
-  const movement = FRAMING_MOVEMENT.filter(category => player.inputPermissions.isPermissionCategoryEnabled(category));
-  beginRecovery(player, {position, ...(mode !== GameMode.Spectator ? {mode} : {}), camera:true});
+  const movement = CAMERA_INPUTS.filter(category => player.inputPermissions.isPermissionCategoryEnabled(category));
+  beginRecovery(player, {position, ...(mode !== GameMode.Spectator ? {mode} : {}), camera:true}, true);
   lockMovement(player, InputPermissionCategory.LateralMovement);
   if (mode !== GameMode.Spectator) player.setGameMode(GameMode.Spectator);
   return movement;
@@ -194,7 +192,7 @@ export function begin(p, c, options) {
       if (p.getGameMode() !== GameMode.Spectator) throw Error('スペクテイターへの切り替えに失敗しました。');
     } else {
       const lock = (edit || capture) && p.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.LateralMovement);
-      beginRecovery(p, {camera:true});
+      beginRecovery(p, {camera:true}, true);
       if (lock) lockMovement(p, InputPermissionCategory.LateralMovement);
     }
     if (!edit) bar(p, '§r');

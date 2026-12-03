@@ -83,7 +83,7 @@ export async function runCameraProgram(player, receiverKey, program, fromTest = 
     };
     sessions.set(playerId, session);
     // Only commands that actually change the camera or FOV acquire those steps.
-    beginRecovery(player, {});
+    beginRecovery(player, {}, true);
 
     const alive = () => player.isValid && sessions.get(player.id) === session && !session.ending;
     const waitInterruptible = async (ticks) => {

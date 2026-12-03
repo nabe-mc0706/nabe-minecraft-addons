@@ -1,6 +1,6 @@
-import { world, system } from '@minecraft/server';
+import { world, system, InputPermissionCategory } from '@minecraft/server';
 import { cleanupCameraStep } from './program.js';
-import { CAMERA_STEPS, inspectRecoveryRecord, movementKey } from './recovery-record.js';
+import { CAMERA_STEPS, DISABLED_INPUT, inspectRecoveryRecord, movementKey } from './recovery-record.js';
 import { msg } from '../runtime/state.js';
 
 export const RECOVERY = 'cctv:recovery';
@@ -11,6 +11,9 @@ const DIMENSION_SETTLE_TICKS = 32;
 const ORIENTATION_CHECK_TICKS = 10;
 const attempts = new Map();
 const settling = new Map();
+// A spawn or script reload can reset input permissions to their game defaults.
+const localSessions = new Set();
+export const CAMERA_INPUTS = [InputPermissionCategory.LateralMovement, InputPermissionCategory.Jump, InputPermissionCategory.Sneak];
 
 const unsupportedMessage = 'この視点の復帰記録を元のまま保管しています。新しい版の防犯カメラを有効にして、このワールドに入り直してね。';
 const pausedMessage = '元の視点に戻す処理を一時停止しました。カメラかリモコンをもう一度使うか、ワールドに入り直してね。';
@@ -18,6 +21,7 @@ const pausedMessage = '元の視点に戻す処理を一時停止しました。
 export function forgetRecovery(playerId) {
   attempts.delete(playerId);
   settling.delete(playerId);
+  localSessions.delete(playerId);
 }
 
 export function hasRecovery(player) {
@@ -42,16 +46,26 @@ function archive(player, raw) {
 }
 
 function writePending(player, pending) {
-  const value = JSON.stringify({version:2, pending});
+  // Older add-ons must keep the entire record until this version can also
+  // restore pre-existing restrictions after a Bedrock login.
+  const tracksDisabled = Object.keys(pending).some(key => key.startsWith(DISABLED_INPUT));
+  const value = JSON.stringify(tracksDisabled ? {version:3,inputPolicy:'preserve-disabled',pending} : {version:2,pending});
   // Finish both writes before changing the player's input, body or camera.
   player.setDynamicProperty(RECOVERY, value);
   player.setDynamicProperty(RECOVERY_COPY, value);
 }
 
-export function beginRecovery(player, pending) {
+export function beginRecovery(player, pending, preserveInput = false) {
   if (hasRecovery(player)) throw Error('CCTV recovery still pending');
   forgetRecovery(player.id);
+  if (preserveInput) {
+    pending = {...pending};
+    for (const category of CAMERA_INPUTS) {
+      if (!player.inputPermissions.isPermissionCategoryEnabled(category)) pending[DISABLED_INPUT + category] = true;
+    }
+  }
   writePending(player, pending);
+  localSessions.add(player.id);
 }
 
 function readPending(player) {
@@ -188,6 +202,19 @@ function performRecovery(player, pending, cameraOnly) {
       if (player.getGameMode() !== pending.mode) player.setGameMode(pending.mode);
       if (player.getGameMode() !== pending.mode) throw Error('Game mode change pending');
     });
+    if (!pending.position && !pending.mode) {
+      for (const key of Object.keys(pending).filter(key => key.startsWith(DISABLED_INPUT))) {
+        attempt(key, () => {
+          const category = Number(key.slice(DISABLED_INPUT.length));
+          // During an uninterrupted session, another system may legitimately
+          // change its own input policy. Only repair the Bedrock join/reset case.
+          if (!localSessions.has(player.id) && player.inputPermissions.isPermissionCategoryEnabled(category)) {
+            player.inputPermissions.setPermissionCategory(category, false);
+            if (player.inputPermissions.isPermissionCategoryEnabled(category)) throw Error('Input restriction change pending');
+          }
+        });
+      }
+    }
     for (const key of Object.keys(pending).filter(key => key.startsWith('movement:'))) {
       attempt(key, () => {
         const category = Number(key.slice('movement:'.length));
@@ -202,6 +229,7 @@ function performRecovery(player, pending, cameraOnly) {
     if (!pending.orientation) settling.delete(player.id);
   }
   if (failure) throw failure;
+  if (cameraOnly) return CAMERA_STEPS.every(key => !Object.prototype.hasOwnProperty.call(pending, key));
   return !waitingForRotation && Object.keys(pending).length === 0;
 }
 
