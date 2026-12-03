@@ -1,0 +1,4 @@
+tile.cctv:camera.name=防犯カメラ
+tile.cctv:receiver.name=カメラ受信機
+item.cctv:return_remote.name=視点を戻すリモコン
+action.cctv:return_remote=自分の視点に戻る
