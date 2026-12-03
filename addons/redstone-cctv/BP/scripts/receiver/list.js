@@ -7,25 +7,21 @@ const hudKey = 'cctv:receiver_list_hud';
 const hud = Object.values(HudElement).filter(Number.isInteger);
 export const LIST_TITLE = '監視モニター｜';
 export const INTERVAL_STEPS = Object.freeze([1, 3, 5, 10, 30, 60]);
-export const STATE_SLOTS = INTERVAL_STEPS.length * 2; // 12 = 2 (multi OFF/ON) x 6 interval presets
-
+export const STATE_SLOTS = INTERVAL_STEPS.length * 2;
+const STATE_ACTIONS = ['save', 'watch', 'design', 'previous', 'next', 'program'];
+const FIRST_STATE_ACTION = 6;
 export const RECEIVER_ACTIONS = Object.freeze({
   cancel: 0,
   confirm: 1,
   watchMeta: 2,
   prevMeta: 3,
   nextMeta: 4,
-  designMeta: 5,
-  saveBase: 6,                        // 6..17
-  watchBase: 6 + STATE_SLOTS,         // 18..29
-  designBase: 6 + STATE_SLOTS * 2,    // 30..41
-  previousBase: 6 + STATE_SLOTS * 3,  // 42..53
-  nextBase: 6 + STATE_SLOTS * 4,      // 54..65
-  programBase: 6 + STATE_SLOTS * 5,   // 66..77
-  firstCamera: 6 + STATE_SLOTS * 6,   // 78..
+  settings: 5, // 同じ枠から選択中の写真も表示する。
+  firstCamera: FIRST_STATE_ACTION + STATE_SLOTS * STATE_ACTIONS.length,
 });
+export const CAMERA_COLUMNS = Object.freeze(['photo', 'name', 'check']);
 
-// Keep JSON UI control creation bounded even on worlds with unlimited cameras.
+// 発行するフォームの大きさを抑えるため、カメラは1ページ32台まで並べる。
 export const CAMERAS_PER_PAGE = 32;
 const roles = { photo:'§r§b', name:'§r§e', check:'§r§d' };
 
@@ -44,29 +40,22 @@ export function nearestIntervalIndex(seconds) {
 }
 
 export function decodeReceiverAction(choice) {
+  if (!Number.isInteger(choice) || choice < 0) return { action: 'none' };
   if (choice === RECEIVER_ACTIONS.cancel) return { action: 'cancel' };
   if (choice === RECEIVER_ACTIONS.confirm) return { action: 'confirm' };
-  /** @type {[string, number][]} */
-  const bands = [
-    ['save', RECEIVER_ACTIONS.saveBase],
-    ['watch', RECEIVER_ACTIONS.watchBase],
-    ['design', RECEIVER_ACTIONS.designBase],
-    ['previous', RECEIVER_ACTIONS.previousBase],
-    ['next', RECEIVER_ACTIONS.nextBase],
-    ['program', RECEIVER_ACTIONS.programBase],
-  ];
-  for (const [action, base] of bands) {
-    if (choice >= base && choice < base + STATE_SLOTS) {
-      const code = choice - base;
-      return {
-        action,
-        multiView: code >= INTERVAL_STEPS.length,
-        interval: INTERVAL_STEPS[code % INTERVAL_STEPS.length],
-      };
-    }
+  if (choice === RECEIVER_ACTIONS.settings) return { action: 'settings' };
+  if (choice >= FIRST_STATE_ACTION && choice < RECEIVER_ACTIONS.firstCamera) {
+    const offset = choice - FIRST_STATE_ACTION;
+    const state = offset % STATE_SLOTS;
+    return {
+      action: STATE_ACTIONS[Math.floor(offset / STATE_SLOTS)],
+      multiView: state >= INTERVAL_STEPS.length,
+      interval: INTERVAL_STEPS[state % INTERVAL_STEPS.length],
+    };
   }
-  if (choice >= RECEIVER_ACTIONS.firstCamera) {
-    return { action: 'camera', rowIndex: choice - RECEIVER_ACTIONS.firstCamera };
+  const row = choice - RECEIVER_ACTIONS.firstCamera;
+  if (row >= 0 && row < CAMERAS_PER_PAGE * CAMERA_COLUMNS.length) {
+    return { action: 'camera', cameraIndex: Math.floor(row / CAMERA_COLUMNS.length), column: CAMERA_COLUMNS[row % CAMERA_COLUMNS.length] };
   }
   return { action: 'none' };
 }
@@ -119,7 +108,7 @@ export function receiverListForm(cameras, selected, checked, available, focus, i
   const intIdx = nearestIntervalIndex(settings?.interval ?? 5);
   const canMultiWatch = count >= 2;
 
-  // Title carries initial client-side state tokens (stripped before rendering heading)
+  // リソースパックはタイトルの目印で巡回ボタンを初期化し、タイトルを表示するときに目印を取り除く。
   const titleTokens =
     (paged ? '§r§l§r' : '') +
     (canMultiWatch ? '§r§u§r' : '') +
@@ -130,47 +119,43 @@ export function receiverListForm(cameras, selected, checked, available, focus, i
     .title(LIST_TITLE + titleTokens + heading)
     .body('選択 ' + count + ' / ' + total + '台' + (paged ? '  |  ' + (page + 1) + '/' + pages : ''));
 
-  // Keep the translated caption separate from the plain-text photo lookup key in slot 5.
+  // 翻訳付きの確認メッセージと、写真を照合する文字列は別のボタンに載せる。
   const watchMeta = {rawtext:[{text:(available ? '' : '§7') + 'カメラで見る｜'}, ...confirmationText(selected, photo, available)]};
-  const photoMeta = selected ? previewCaption(selected,'デザインを変更') : '§7デザインを変更';
+  const settingsLabel = '受信機の設定';
+  const photoMeta = selected ? previewCaption(selected, settingsLabel) : settingsLabel;
 
   const action = pending ? 'この向きで決定' : '写真を登録';
   const actionable = pending ? available : !!importSlot;
 
-  // Fixed metadata slots 0..5
-  form.button('キャンセル')                                     // 0
-    .button((actionable ? '' : '§7') + action)                 // 1 (confirm)
-    .button(watchMeta, photo?.texture)                         // 2 (watchMeta)
-    .button((page > 0 ? '' : '§7') + '前へ')                   // 3 (prevMeta)
-    .button((page + 1 < pages ? '' : '§7') + '次へ')           // 4 (nextMeta)
-    .button(photoMeta, photo?.texture);       // 5 (designMeta)
+  form.button('キャンセル')
+    .button((actionable ? '' : '§7') + action)
+    .button(watchMeta, photo?.texture)
+    .button((page > 0 ? '' : '§7') + '前へ')
+    .button((page + 1 < pages ? '' : '§7') + '次へ')
+    .button(photoMeta, photo?.texture);
 
-  // Encoded client-side state submission bands (6..85):
-  // Zero-blink toggles adjust (multiView, interval) locally on client and submit via the matching slot!
-  const prevDis = page > 0 ? '' : '§7';
-  const nextDis = page + 1 < pages ? '' : '§7';
-  const desDis = total > 0 ? '' : '§7';
-  for (let s = 0; s < STATE_SLOTS; s++) form.button('S');                                            // 6..21  (save)
-  for (let s = 0; s < STATE_SLOTS; s++) {
-    const multiOn = s >= INTERVAL_STEPS.length;
-    const enabled = (multiOn && canMultiWatch) ? true : available;
-    form.button(enabled ? 'W' : '§7W');                                                              // 22..37 (watch)
+  // 各操作に「巡回オン・オフ × 6通りの秒数」のボタンを並べ、押された枠で画面の選択を受け取る。
+  const labels = {
+    save: 'S', design: total ? 'D' : '§7D', previous: page > 0 ? 'P' : '§7P',
+    next: page + 1 < pages ? 'N' : '§7N', program: 'C',
+  };
+  for (const band of STATE_ACTIONS) {
+    for (let state = 0; state < STATE_SLOTS; state++) {
+      const canWatch = available || (state >= INTERVAL_STEPS.length && canMultiWatch);
+      form.button(band === 'watch' ? (canWatch ? 'W' : '§7W') : labels[band]);
+    }
   }
-  for (let s = 0; s < STATE_SLOTS; s++) form.button(desDis + 'D');                                   // 38..53 (design)
-  for (let s = 0; s < STATE_SLOTS; s++) form.button(prevDis + 'P');                                  // 42..53 (previous)
-  for (let s = 0; s < STATE_SLOTS; s++) form.button(nextDis + 'N');                                  // 54..65 (next)
-  for (let s = 0; s < STATE_SLOTS; s++) form.button('C');                                            // 66..77 (program)
 
   for (const camera of cameras) {
     const active = selected?.id === camera.id;
     const number = String(camera.id).padStart(2, '0');
-    const tag = (role, column) => role + (focus?.id===camera.id && focus.column===column ? '§o§r' : '') + (active ? '§r§a§r' : '');
+    const tag = column => roles[column] + (focus?.id===camera.id && focus.column===column ? '§o§r' : '') + (active ? '§r§a§r' : '');
     const snapshot = savedPhoto(camera);
     const photoAction = camera.needsAngleSave ? 'の向きを決める' : (snapshot || camera.photoCaptured) ? 'を選ぶ' : 'を選ぶ（未撮影）';
-    const caption = tag(roles.photo,0) + 'カメラ' + number + photoAction;
+    const caption = tag('photo') + 'カメラ' + number + photoAction;
     form.button(previewCaption(camera, caption), snapshot?.texture)
-      .button(tag(roles.name,1) + (active ? '§f' : '§0') + number + '  ' + displayName(camera))
-      .button(tag(roles.check,2) + (checked.has(camera.id) ? 'チェック済み' : 'チェックする'));
+      .button(tag('name') + (active ? '§f' : '§0') + number + '  ' + displayName(camera))
+      .button(tag('check') + (checked.has(camera.id) ? 'チェック済み' : 'チェックする'));
   }
   return form;
 }
