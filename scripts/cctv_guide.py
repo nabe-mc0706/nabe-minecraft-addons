@@ -2,7 +2,6 @@
 from html import escape
 
 from frame_guide import source_url
-from install_guide import guide_choices
 from showroom import download
 
 ACTIVATION = "https://help.minecraft.net/hc/en-us/articles/24120525083533-How-to-activate-Minecraft-Add-On"
@@ -113,7 +112,7 @@ def render_cctv_install(addon, kids=False):
 {install_figure(visual, root, addon["download_name"], kids)}</li>''')
         sections.append(f'<section class="instruction-group" id="{key}"><h2>{child if kids else adult}</h2><ol>{"".join(items)}</ol></section>')
     return f'''<div class="install-guide shell"><nav class="crumb" aria-label="現在地"><a href="../">{name}</a>　/　{"いれかた" if kids else "ダウンロード手順"}</nav>
-{guide_choices(kids, camera=True)}
+<a class="text-link" href="../../../install/">{"アドオンの いれかた" if kids else "共通のダウンロード手順"} →</a>
 <header class="install-heading"><p class="product-label">Windows ／ {"マイクラ とうごうばん" if kids else "マイクラ統合版"}</p>
 <h1>{title}</h1><p>{lead}</p>{download(addon["download_name"], root)}<p class="capture-note">{note}</p></header>
 <nav class="guide-jumps" aria-label="{"もくじ" if kids else "手順の目次"}">{labels}</nav>
