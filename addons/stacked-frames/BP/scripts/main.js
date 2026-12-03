@@ -1,7 +1,7 @@
 import { blockModels } from './block_models.js';
 import { heldSprites, itemShapes, itemSprites, itemCompounds } from './item_sprites.js';
 import { bannerTint, displayKey, spriteTint } from './frame_item_variants.js';
-import { BlockPermutation, Direction, EquipmentSlot, GameMode, ItemStack, LiquidType, system, world } from '@minecraft/server';
+import { BlockPermutation, Direction, EquipmentSlot, GameMode, ItemStack, LiquidType, PlayerPermissionLevel, system, world } from '@minecraft/server';
 import { startExistingFrameMigration } from './migration.js';
 
 const FRAME = 'wallframe:frame';
@@ -131,6 +131,8 @@ function frameItem(type) {
 }
 
 function canEdit(player) {
+    const level = player.playerPermissionLevel;
+    if (level !== PlayerPermissionLevel.Member && level !== PlayerPermissionLevel.Operator) return false;
     const mode = player.getGameMode();
     return mode === GameMode.Survival || mode === GameMode.Creative;
 }
@@ -343,7 +345,7 @@ function returnOldMap(player, frame, slotIndex, itemType, item) {
 }
 
 function prepareMapTarget(player) {
-    if (!canEdit(player) || selectedType(player) !== FILLED_MAP) return;
+    if (selectedType(player) !== FILLED_MAP || !canEdit(player)) return;
     const reach = { type: FRAME, location: player.location, maxDistance: 8 };
     for (const frame of player.dimension.getEntities(reach)) {
         if (contents(frame)?.getItem(0) || !aimsAtFrame(player, frame)) continue;
@@ -602,16 +604,31 @@ function dropPosition(frame) {
 function removeFrame(frame, drops) {
     if (!frame.isValid) return;
     const { dimension } = frame;
-    const display = contents(frame)?.getItem(0);
-    const itemType = frame.getProperty(GLOW) ? GLOW_FRAME : NORMAL_FRAME;
-    const location = dropPosition(frame);
-    try { removeHolder(frame); } catch { /* Orphan cleanup will remove it. */ }
-    frame.remove();
-    if (drops && world.gameRules.doEntityDrops) {
-        const block = loadedBlock(dimension, cellOf(location));
-        const safeDrop = block && occupiesCell(block) ? add(location, { x: 0, y: 0.8, z: 0 }) : location;
-        dimension.spawnItem(new ItemStack(itemType), safeDrop);
-        if (display) dimension.spawnItem(display, safeDrop);
+    const staged = [];
+    try {
+        if (drops && world.gameRules.doEntityDrops) {
+            // Read the private slot before committing. A missing container is not an empty slot.
+            const inventory = contents(frame);
+            if (!inventory) throw new Error('Frame inventory unavailable');
+            const display = inventory.getItem(0);
+            const location = dropPosition(frame);
+            const block = loadedBlock(dimension, cellOf(location));
+            if (!block) throw new Error('Frame drop location unavailable');
+            const safeDrop = occupiesCell(block) ? add(location, { x: 0, y: 0.8, z: 0 }) : location;
+            const itemType = frame.getProperty(GLOW) ? GLOW_FRAME : NORMAL_FRAME;
+            staged.push(dimension.spawnItem(new ItemStack(itemType), safeDrop));
+            if (display) staged.push(dimension.spawnItem(display, safeDrop));
+        }
+        try { removeHolder(frame); } catch { /* Orphan cleanup will remove the visual copy. */ }
+        frame.remove();
+    } catch (error) {
+        // The original slot is untouched until removal succeeds. Undo only this attempt's drops.
+        if (frame.isValid) {
+            for (const item of staged) {
+                if (item.isValid) item.remove();
+            }
+        }
+        throw error;
     }
 }
 
@@ -728,40 +745,71 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: player, hitEntity
     }
 });
 
-world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
-    for (const frame of framesAt(block.dimension, block.location)) checkFrame(frame);
-});
+function updateFrame(frame) {
+    if (!frame.isValid) return;
+    try { checkFrame(frame); } catch (error) { console.warn(`[WallFrame] Frame update: ${error}`); }
+}
 
+function updateAtChangedBlock({ block }) {
+    const cell = block.location;
+    // The actor origin is inside its support, up to 0.525 blocks from the display cell's center.
+    const nearby = block.dimension.getEntities({ type: FRAME, location: block.center(), maxDistance: 1 });
+    for (const frame of nearby) {
+        const displayCell = frameCell(frame);
+        if (sameCell(cellOf(frame.location), cell) || (displayCell && sameCell(displayCell, cell))) updateFrame(frame);
+    }
+}
+
+world.afterEvents.playerBreakBlock.subscribe(updateAtChangedBlock);
+world.afterEvents.playerPlaceBlock.subscribe(updateAtChangedBlock);
 world.afterEvents.playerLeave.subscribe(({ playerId }) => lastInteraction.delete(playerId));
 
 world.afterEvents.playerHotbarSelectedSlotChange.subscribe(({ player }) => prepareMapTarget(player));
+world.afterEvents.playerInventoryItemChange.subscribe(({ player, slot, itemStack }) => {
+    if (slot === player.selectedSlotIndex && itemStack?.typeId === FILLED_MAP) prepareMapTarget(player);
+});
+// Turning to face an empty frame does not emit a hotbar/inventory event.
 system.runInterval(() => {
     for (const player of world.getAllPlayers()) prepareMapTarget(player);
-}, 1);
+}, 4);
 
 startExistingFrameMigration([NORMAL_FRAME, GLOW_FRAME], migrateFrame,
     block => faces[wallSignFaces[block.permutation.getState('facing_direction')]],
     block => block.dimension.getPlayers({ location: block.center(), maxDistance: 9 })
-        .some(player => selectedType(player) === FILLED_MAP));
+        .some(player => selectedType(player) === FILLED_MAP && canEdit(player)));
 
+function checkHolder(holder) {
+    if (!holder.isValid) return;
+    try {
+        const owner = entityById(holder.getDynamicProperty(OWNER_ID));
+        if (!owner) {
+            if (loadedBlock(holder.dimension, cellOf(holder.location))) holder.remove();
+        } else if (owner.typeId !== FRAME || !contents(owner)?.getItem(0) ||
+            (owner.getDynamicProperty(HOLDER_ID) && owner.getDynamicProperty(HOLDER_ID) !== holder.id)) {
+            holder.remove();
+        }
+    } catch (error) { console.warn(`[WallFrame] Holder cleanup: ${error}`); }
+}
+
+// Commands, explosions, chunk loads and lighting changes still need a periodic reconciliation.
+// Query one entity type in one dimension per pass and bound the work on crowded worlds.
+const sweepDimensions = ['overworld', 'nether', 'the_end'];
+let sweepPhase = 0;
+let sweepActive = false;
 system.runInterval(() => {
-    for (const name of ['overworld', 'nether', 'the_end']) {
-        const dimension = world.getDimension(name);
-        for (const frame of dimension.getEntities({ type: FRAME })) {
-            try { checkFrame(frame); } catch (error) { console.warn(`[WallFrame] Frame update: ${error}`); }
-        }
-        // Holders have no loot or collision. Remove stale/orphaned visual copies after loading.
-        for (const holder of dimension.getEntities({ type: HOLDER })) {
-            try {
-                const owner = entityById(holder.getDynamicProperty(OWNER_ID));
-                if (!owner) {
-                    // The owner and holder share their position/chunk. Avoid removing on an unloaded boundary.
-                    if (loadedBlock(dimension, cellOf(holder.location))) holder.remove();
-                    continue;
-                }
-                if (owner.typeId !== FRAME || !contents(owner)?.getItem(0) ||
-                    (owner.getDynamicProperty(HOLDER_ID) && owner.getDynamicProperty(HOLDER_ID) !== holder.id)) holder.remove();
-            } catch (error) { console.warn(`[WallFrame] Holder cleanup: ${error}`); }
-        }
+    if (sweepActive) return;
+    const dimension = world.getDimension(sweepDimensions[sweepPhase % sweepDimensions.length]);
+    const frames = sweepPhase < sweepDimensions.length;
+    sweepPhase = (sweepPhase + 1) % (sweepDimensions.length * 2);
+    const entities = dimension.getEntities({ type: frames ? FRAME : HOLDER });
+    const update = frames ? updateFrame : checkHolder;
+    let index = 0;
+    function batch() {
+        const end = Math.min(index + 24, entities.length);
+        while (index < end) update(entities[index++]);
+        if (index < entities.length) system.run(batch);
+        else sweepActive = false;
     }
-}, 10);
+    sweepActive = true;
+    batch();
+}, 5);
