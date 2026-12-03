@@ -1,5150 +1,676 @@
+// tools/frame-display-catalog.json の表示番号を使います。新しい項目は元の表に追加してください。
 export const blockModels = new Map([
-  [
-    "minecraft:acacia_leaves",
-    [
-      0,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:acacia_log",
-    [
-      1,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:acacia_planks",
-    [
-      2,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:acacia_slab",
-    [
-      3,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:acacia_stairs",
-    [
-      4,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:acacia_wood",
-    [
-      5,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:amethyst_block",
-    [
-      6,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:ancient_debris",
-    [
-      7,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:andesite",
-    [
-      8,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:andesite_slab",
-    [
-      9,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:andesite_stairs",
-    [
-      10,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:azalea_leaves",
-    [
-      11,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:azalea_leaves_flowered",
-    [
-      12,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:bamboo_block",
-    [
-      13,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:bamboo_mosaic",
-    [
-      14,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:bamboo_mosaic_slab",
-    [
-      15,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:bamboo_mosaic_stairs",
-    [
-      16,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:bamboo_planks",
-    [
-      17,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:bamboo_slab",
-    [
-      18,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:bamboo_stairs",
-    [
-      19,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:barrel",
-    [
-      20,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:basalt",
-    [
-      21,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:bedrock",
-    [
-      22,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:birch_leaves",
-    [
-      23,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:birch_log",
-    [
-      24,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:birch_planks",
-    [
-      25,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:birch_slab",
-    [
-      26,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:birch_stairs",
-    [
-      27,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:birch_wood",
-    [
-      28,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_concrete",
-    [
-      29,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_concrete_powder",
-    [
-      30,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_concrete_slab",
-    [
-      31,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_concrete_stairs",
-    [
-      32,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_glazed_terracotta",
-    [
-      33,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_stained_glass",
-    [
-      34,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:black_terracotta",
-    [
-      35,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_wool",
-    [
-      36,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_wool_slab",
-    [
-      37,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:black_wool_stairs",
-    [
-      38,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:blackstone",
-    [
-      39,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:blackstone_slab",
-    [
-      40,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:blackstone_stairs",
-    [
-      41,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:blast_furnace",
-    [
-      42,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_concrete",
-    [
-      43,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_concrete_powder",
-    [
-      44,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_concrete_slab",
-    [
-      45,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_concrete_stairs",
-    [
-      46,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_glazed_terracotta",
-    [
-      47,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_ice",
-    [
-      48,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_stained_glass",
-    [
-      49,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:blue_terracotta",
-    [
-      50,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_wool",
-    [
-      51,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_wool_slab",
-    [
-      52,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:blue_wool_stairs",
-    [
-      53,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:bone_block",
-    [
-      54,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:bookshelf",
-    [
-      55,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brain_coral_block",
-    [
-      56,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brick_block",
-    [
-      57,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brick_slab",
-    [
-      58,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:brick_stairs",
-    [
-      59,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:bricks",
-    [
-      60,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_concrete",
-    [
-      61,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_concrete_powder",
-    [
-      62,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_concrete_slab",
-    [
-      63,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_concrete_stairs",
-    [
-      64,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_glazed_terracotta",
-    [
-      65,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_mushroom_block",
-    [
-      66,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_stained_glass",
-    [
-      67,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:brown_terracotta",
-    [
-      68,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_wool",
-    [
-      69,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_wool_slab",
-    [
-      70,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:brown_wool_stairs",
-    [
-      71,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:bubble_coral_block",
-    [
-      72,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:budding_amethyst",
-    [
-      73,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:calcite",
-    [
-      74,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cartography_table",
-    [
-      75,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:carved_pumpkin",
-    [
-      76,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chain_command_block",
-    [
-      77,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cherry_leaves",
-    [
-      78,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cherry_log",
-    [
-      79,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cherry_planks",
-    [
-      80,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cherry_slab",
-    [
-      81,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cherry_stairs",
-    [
-      82,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:cherry_wood",
-    [
-      83,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_bookshelf",
-    [
-      84,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_cinnabar",
-    [
-      85,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_copper",
-    [
-      86,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_deepslate",
-    [
-      87,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_nether_bricks",
-    [
-      88,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_polished_blackstone",
-    [
-      89,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_quartz_block",
-    [
-      90,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_red_sandstone",
-    [
-      91,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_resin_bricks",
-    [
-      92,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_sandstone",
-    [
-      93,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_stone_bricks",
-    [
-      94,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_sulfur",
-    [
-      95,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_tuff",
-    [
-      96,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:chiseled_tuff_bricks",
-    [
-      97,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cinnabar",
-    [
-      98,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cinnabar_brick_slab",
-    [
-      99,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cinnabar_brick_stairs",
-    [
-      100,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:cinnabar_bricks",
-    [
-      101,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cinnabar_slab",
-    [
-      102,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cinnabar_stairs",
-    [
-      103,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:clay",
-    [
-      104,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:coal_block",
-    [
-      105,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:coal_ore",
-    [
-      106,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:coarse_dirt",
-    [
-      107,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cobbled_deepslate",
-    [
-      108,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cobbled_deepslate_slab",
-    [
-      109,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cobbled_deepslate_stairs",
-    [
-      110,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:cobblestone",
-    [
-      111,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cobblestone_slab",
-    [
-      112,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cobblestone_stairs",
-    [
-      113,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:command_block",
-    [
-      114,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:copper_block",
-    [
-      115,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:copper_bulb",
-    [
-      116,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:copper_grate",
-    [
-      117,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:copper_ore",
-    [
-      118,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cracked_deepslate_bricks",
-    [
-      119,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cracked_deepslate_tiles",
-    [
-      120,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cracked_nether_bricks",
-    [
-      121,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cracked_polished_blackstone_bricks",
-    [
-      122,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cracked_stone_bricks",
-    [
-      123,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:crafter",
-    [
-      124,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:crafting_table",
-    [
-      125,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:creaking_heart",
-    [
-      126,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:crimson_hyphae",
-    [
-      127,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:crimson_nylium",
-    [
-      128,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:crimson_planks",
-    [
-      129,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:crimson_slab",
-    [
-      130,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:crimson_stairs",
-    [
-      131,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:crimson_stem",
-    [
-      132,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:crying_obsidian",
-    [
-      133,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cut_copper",
-    [
-      134,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cut_copper_slab",
-    [
-      135,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cut_copper_stairs",
-    [
-      136,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:cut_red_sandstone",
-    [
-      137,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cut_red_sandstone_slab",
-    [
-      138,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cut_sandstone",
-    [
-      139,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cut_sandstone_slab",
-    [
-      140,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_concrete",
-    [
-      141,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_concrete_powder",
-    [
-      142,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_concrete_slab",
-    [
-      143,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_concrete_stairs",
-    [
-      144,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_glazed_terracotta",
-    [
-      145,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_stained_glass",
-    [
-      146,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:cyan_terracotta",
-    [
-      147,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_wool",
-    [
-      148,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_wool_slab",
-    [
-      149,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:cyan_wool_stairs",
-    [
-      150,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_oak_leaves",
-    [
-      151,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_oak_log",
-    [
-      152,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_oak_planks",
-    [
-      153,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_oak_slab",
-    [
-      154,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_oak_stairs",
-    [
-      155,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_oak_wood",
-    [
-      156,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_prismarine",
-    [
-      157,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_prismarine_slab",
-    [
-      158,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:dark_prismarine_stairs",
-    [
-      159,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:dead_brain_coral_block",
-    [
-      160,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dead_bubble_coral_block",
-    [
-      161,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dead_fire_coral_block",
-    [
-      162,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dead_horn_coral_block",
-    [
-      163,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dead_tube_coral_block",
-    [
-      164,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate",
-    [
-      165,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_brick_slab",
-    [
-      166,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_brick_stairs",
-    [
-      167,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_bricks",
-    [
-      168,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_coal_ore",
-    [
-      169,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_copper_ore",
-    [
-      170,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_diamond_ore",
-    [
-      171,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_emerald_ore",
-    [
-      172,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_gold_ore",
-    [
-      173,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_iron_ore",
-    [
-      174,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_lapis_ore",
-    [
-      175,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_redstone_ore",
-    [
-      176,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_tile_slab",
-    [
-      177,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_tile_stairs",
-    [
-      178,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:deepslate_tiles",
-    [
-      179,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:diamond_block",
-    [
-      180,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:diamond_ore",
-    [
-      181,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:diorite",
-    [
-      182,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:diorite_slab",
-    [
-      183,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:diorite_stairs",
-    [
-      184,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:dirt",
-    [
-      185,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dirt_with_roots",
-    [
-      186,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dispenser",
-    [
-      187,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dried_kelp_block",
-    [
-      188,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dripstone_block",
-    [
-      189,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:dropper",
-    [
-      190,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:emerald_block",
-    [
-      191,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:emerald_ore",
-    [
-      192,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:end_brick_stairs",
-    [
-      193,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:end_bricks",
-    [
-      194,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:end_stone",
-    [
-      195,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:end_stone_brick_slab",
-    [
-      196,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:end_stone_brick_stairs",
-    [
-      197,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:end_stone_bricks",
-    [
-      198,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:exposed_chiseled_copper",
-    [
-      199,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:exposed_copper",
-    [
-      200,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:exposed_copper_bulb",
-    [
-      201,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:exposed_copper_grate",
-    [
-      202,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:exposed_cut_copper",
-    [
-      203,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:exposed_cut_copper_slab",
-    [
-      204,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:exposed_cut_copper_stairs",
-    [
-      205,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:fire_coral_block",
-    [
-      206,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:fletching_table",
-    [
-      207,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:flowering_azalea_leaves",
-    [
-      208,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:furnace",
-    [
-      209,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gilded_blackstone",
-    [
-      210,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:glass",
-    [
-      211,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:glowstone",
-    [
-      212,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gold_block",
-    [
-      213,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gold_ore",
-    [
-      214,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:granite",
-    [
-      215,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:granite_slab",
-    [
-      216,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:granite_stairs",
-    [
-      217,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:grass",
-    [
-      218,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:grass_block",
-    [
-      219,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gravel",
-    [
-      220,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_concrete",
-    [
-      221,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_concrete_powder",
-    [
-      222,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_concrete_slab",
-    [
-      223,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_concrete_stairs",
-    [
-      224,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_glazed_terracotta",
-    [
-      225,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_stained_glass",
-    [
-      226,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:gray_terracotta",
-    [
-      227,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_wool",
-    [
-      228,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_wool_slab",
-    [
-      229,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:gray_wool_stairs",
-    [
-      230,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_concrete",
-    [
-      231,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_concrete_powder",
-    [
-      232,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_concrete_slab",
-    [
-      233,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_concrete_stairs",
-    [
-      234,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_glazed_terracotta",
-    [
-      235,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_stained_glass",
-    [
-      236,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:green_terracotta",
-    [
-      237,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_wool",
-    [
-      238,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_wool_slab",
-    [
-      239,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:green_wool_stairs",
-    [
-      240,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:hardened_clay",
-    [
-      241,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:hay_block",
-    [
-      242,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:honeycomb_block",
-    [
-      243,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:horn_coral_block",
-    [
-      244,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:ice",
-    [
-      245,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:infested_chiseled_stone_bricks",
-    [
-      246,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:infested_cobblestone",
-    [
-      247,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:infested_cracked_stone_bricks",
-    [
-      248,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:infested_deepslate",
-    [
-      249,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:infested_mossy_stone_bricks",
-    [
-      250,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:infested_stone",
-    [
-      251,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:infested_stone_bricks",
-    [
-      252,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:iron_block",
-    [
-      253,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:iron_ore",
-    [
-      254,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:jack_o_lantern",
-    [
-      255,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:jigsaw",
-    [
-      256,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:jukebox",
-    [
-      257,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:jungle_leaves",
-    [
-      258,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:jungle_log",
-    [
-      259,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:jungle_planks",
-    [
-      260,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:jungle_slab",
-    [
-      261,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:jungle_stairs",
-    [
-      262,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:jungle_wood",
-    [
-      263,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:lapis_block",
-    [
-      264,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:lapis_ore",
-    [
-      265,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_concrete",
-    [
-      266,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_concrete_powder",
-    [
-      267,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_concrete_slab",
-    [
-      268,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_concrete_stairs",
-    [
-      269,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_glazed_terracotta",
-    [
-      270,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_stained_glass",
-    [
-      271,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:light_blue_terracotta",
-    [
-      272,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_wool",
-    [
-      273,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_wool_slab",
-    [
-      274,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_blue_wool_stairs",
-    [
-      275,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_concrete",
-    [
-      276,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_concrete_powder",
-    [
-      277,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_concrete_slab",
-    [
-      278,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_concrete_stairs",
-    [
-      279,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_glazed_terracotta",
-    [
-      280,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_stained_glass",
-    [
-      281,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:light_gray_terracotta",
-    [
-      282,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_wool",
-    [
-      283,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_wool_slab",
-    [
-      284,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:light_gray_wool_stairs",
-    [
-      285,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_concrete",
-    [
-      286,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_concrete_powder",
-    [
-      287,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_concrete_slab",
-    [
-      288,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_concrete_stairs",
-    [
-      289,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_glazed_terracotta",
-    [
-      290,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_stained_glass",
-    [
-      291,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:lime_terracotta",
-    [
-      292,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_wool",
-    [
-      293,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_wool_slab",
-    [
-      294,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:lime_wool_stairs",
-    [
-      295,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:lit_pumpkin",
-    [
-      296,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:lodestone",
-    [
-      297,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:loom",
-    [
-      298,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_concrete",
-    [
-      299,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_concrete_powder",
-    [
-      300,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_concrete_slab",
-    [
-      301,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_concrete_stairs",
-    [
-      302,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_glazed_terracotta",
-    [
-      303,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_stained_glass",
-    [
-      304,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:magenta_terracotta",
-    [
-      305,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_wool",
-    [
-      306,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_wool_slab",
-    [
-      307,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:magenta_wool_stairs",
-    [
-      308,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:magma",
-    [
-      309,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:magma_block",
-    [
-      310,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mangrove_leaves",
-    [
-      311,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mangrove_log",
-    [
-      312,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mangrove_planks",
-    [
-      313,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mangrove_slab",
-    [
-      314,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:mangrove_stairs",
-    [
-      315,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:mangrove_wood",
-    [
-      316,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:melon",
-    [
-      317,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:melon_block",
-    [
-      318,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:moss_block",
-    [
-      319,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mossy_cobblestone",
-    [
-      320,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mossy_cobblestone_slab",
-    [
-      321,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:mossy_cobblestone_stairs",
-    [
-      322,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:mossy_stone_brick_slab",
-    [
-      323,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:mossy_stone_brick_stairs",
-    [
-      324,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:mossy_stone_bricks",
-    [
-      325,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mud",
-    [
-      326,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mud_brick_slab",
-    [
-      327,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:mud_brick_stairs",
-    [
-      328,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:mud_bricks",
-    [
-      329,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:muddy_mangrove_roots",
-    [
-      330,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mushroom_stem",
-    [
-      331,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:mycelium",
-    [
-      332,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:nether_brick",
-    [
-      333,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:nether_brick_slab",
-    [
-      334,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:nether_brick_stairs",
-    [
-      335,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:nether_bricks",
-    [
-      336,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:nether_gold_ore",
-    [
-      337,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:nether_quartz_ore",
-    [
-      338,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:nether_wart_block",
-    [
-      339,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:netherite_block",
-    [
-      340,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:netherrack",
-    [
-      341,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:normal_stone_slab",
-    [
-      342,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:normal_stone_stairs",
-    [
-      343,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:note_block",
-    [
-      344,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:noteblock",
-    [
-      345,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oak_leaves",
-    [
-      346,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oak_log",
-    [
-      347,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oak_planks",
-    [
-      348,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oak_slab",
-    [
-      349,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:oak_stairs",
-    [
-      350,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:oak_wood",
-    [
-      351,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:observer",
-    [
-      352,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:obsidian",
-    [
-      353,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:ochre_froglight",
-    [
-      354,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_concrete",
-    [
-      355,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_concrete_powder",
-    [
-      356,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_concrete_slab",
-    [
-      357,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_concrete_stairs",
-    [
-      358,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_glazed_terracotta",
-    [
-      359,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_poplar_leaves",
-    [
-      360,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_stained_glass",
-    [
-      361,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:orange_terracotta",
-    [
-      362,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_wool",
-    [
-      363,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_wool_slab",
-    [
-      364,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:orange_wool_stairs",
-    [
-      365,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:oxidized_chiseled_copper",
-    [
-      366,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oxidized_copper",
-    [
-      367,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oxidized_copper_bulb",
-    [
-      368,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oxidized_copper_grate",
-    [
-      369,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oxidized_cut_copper",
-    [
-      370,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:oxidized_cut_copper_slab",
-    [
-      371,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:oxidized_cut_copper_stairs",
-    [
-      372,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:packed_ice",
-    [
-      373,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:packed_mud",
-    [
-      374,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pale_moss_block",
-    [
-      375,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pale_oak_leaves",
-    [
-      376,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pale_oak_log",
-    [
-      377,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pale_oak_planks",
-    [
-      378,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pale_oak_slab",
-    [
-      379,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:pale_oak_stairs",
-    [
-      380,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:pale_oak_wood",
-    [
-      381,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pearlescent_froglight",
-    [
-      382,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:petrified_oak_slab",
-    [
-      383,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_concrete",
-    [
-      384,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_concrete_powder",
-    [
-      385,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_concrete_slab",
-    [
-      386,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_concrete_stairs",
-    [
-      387,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_glazed_terracotta",
-    [
-      388,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_stained_glass",
-    [
-      389,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:pink_terracotta",
-    [
-      390,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_wool",
-    [
-      391,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_wool_slab",
-    [
-      392,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:pink_wool_stairs",
-    [
-      393,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:piston",
-    [
-      394,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:podzol",
-    [
-      395,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_andesite",
-    [
-      396,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_andesite_slab",
-    [
-      397,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_andesite_stairs",
-    [
-      398,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_basalt",
-    [
-      399,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_blackstone",
-    [
-      400,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_blackstone_brick_slab",
-    [
-      401,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_blackstone_brick_stairs",
-    [
-      402,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_blackstone_bricks",
-    [
-      403,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_blackstone_slab",
-    [
-      404,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_blackstone_stairs",
-    [
-      405,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_cinnabar",
-    [
-      406,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_cinnabar_slab",
-    [
-      407,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_cinnabar_stairs",
-    [
-      408,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_deepslate",
-    [
-      409,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_deepslate_slab",
-    [
-      410,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_deepslate_stairs",
-    [
-      411,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_diorite",
-    [
-      412,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_diorite_slab",
-    [
-      413,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_diorite_stairs",
-    [
-      414,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_granite",
-    [
-      415,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_granite_slab",
-    [
-      416,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_granite_stairs",
-    [
-      417,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_sulfur",
-    [
-      418,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_sulfur_slab",
-    [
-      419,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_sulfur_stairs",
-    [
-      420,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_tuff",
-    [
-      421,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_tuff_slab",
-    [
-      422,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:polished_tuff_stairs",
-    [
-      423,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:poplar_log",
-    [
-      424,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:poplar_planks",
-    [
-      425,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:poplar_slab",
-    [
-      426,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:poplar_stairs",
-    [
-      427,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:poplar_wood",
-    [
-      428,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:potent_sulfur",
-    [
-      429,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:prismarine",
-    [
-      430,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:prismarine_brick_slab",
-    [
-      431,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:prismarine_brick_stairs",
-    [
-      432,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:prismarine_bricks",
-    [
-      433,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:prismarine_slab",
-    [
-      434,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:prismarine_stairs",
-    [
-      435,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:pumpkin",
-    [
-      436,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_concrete",
-    [
-      437,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_concrete_powder",
-    [
-      438,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_concrete_slab",
-    [
-      439,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_concrete_stairs",
-    [
-      440,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_glazed_terracotta",
-    [
-      441,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_stained_glass",
-    [
-      442,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:purple_terracotta",
-    [
-      443,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_wool",
-    [
-      444,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_wool_slab",
-    [
-      445,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:purple_wool_stairs",
-    [
-      446,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:purpur_block",
-    [
-      447,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:purpur_pillar",
-    [
-      448,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:purpur_slab",
-    [
-      449,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:purpur_stairs",
-    [
-      450,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:quartz_block",
-    [
-      451,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:quartz_bricks",
-    [
-      452,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:quartz_ore",
-    [
-      453,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:quartz_pillar",
-    [
-      454,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:quartz_slab",
-    [
-      455,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:quartz_stairs",
-    [
-      456,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:raw_copper_block",
-    [
-      457,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:raw_gold_block",
-    [
-      458,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:raw_iron_block",
-    [
-      459,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_concrete",
-    [
-      460,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_concrete_powder",
-    [
-      461,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_concrete_slab",
-    [
-      462,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_concrete_stairs",
-    [
-      463,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_glazed_terracotta",
-    [
-      464,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_mushroom_block",
-    [
-      465,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_nether_brick",
-    [
-      466,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_nether_brick_slab",
-    [
-      467,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_nether_brick_stairs",
-    [
-      468,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_nether_bricks",
-    [
-      469,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_poplar_leaves",
-    [
-      470,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_sand",
-    [
-      471,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_sandstone",
-    [
-      472,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_sandstone_slab",
-    [
-      473,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_sandstone_stairs",
-    [
-      474,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_stained_glass",
-    [
-      475,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:red_terracotta",
-    [
-      476,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_wool",
-    [
-      477,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_wool_slab",
-    [
-      478,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:red_wool_stairs",
-    [
-      479,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:redstone_block",
-    [
-      480,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:redstone_lamp",
-    [
-      481,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:redstone_ore",
-    [
-      482,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:reinforced_deepslate",
-    [
-      483,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:repeating_command_block",
-    [
-      484,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:resin_block",
-    [
-      485,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:resin_brick_slab",
-    [
-      486,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:resin_brick_stairs",
-    [
-      487,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:resin_bricks",
-    [
-      488,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:respawn_anchor",
-    [
-      489,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:rooted_dirt",
-    [
-      490,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sand",
-    [
-      491,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sandstone",
-    [
-      492,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sandstone_slab",
-    [
-      493,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:sandstone_stairs",
-    [
-      494,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:sculk",
-    [
-      495,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sculk_catalyst",
-    [
-      496,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sea_lantern",
-    [
-      497,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:shroomlight",
-    [
-      498,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:silver_glazed_terracotta",
-    [
-      499,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:smithing_table",
-    [
-      500,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:smoker",
-    [
-      501,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_basalt",
-    [
-      502,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_quartz",
-    [
-      503,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_quartz_slab",
-    [
-      504,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_quartz_stairs",
-    [
-      505,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_red_sandstone",
-    [
-      506,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_red_sandstone_slab",
-    [
-      507,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_red_sandstone_stairs",
-    [
-      508,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_sandstone",
-    [
-      509,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_sandstone_slab",
-    [
-      510,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_sandstone_stairs",
-    [
-      511,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_stone",
-    [
-      512,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:smooth_stone_slab",
-    [
-      513,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:snow_block",
-    [
-      514,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:soul_sand",
-    [
-      515,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:soul_soil",
-    [
-      516,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sponge",
-    [
-      517,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:spruce_leaves",
-    [
-      518,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:spruce_log",
-    [
-      519,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:spruce_planks",
-    [
-      520,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:spruce_slab",
-    [
-      521,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:spruce_stairs",
-    [
-      522,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:spruce_wood",
-    [
-      523,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sticky_piston",
-    [
-      524,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stone",
-    [
-      525,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stone_brick_slab",
-    [
-      526,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:stone_brick_stairs",
-    [
-      527,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:stone_bricks",
-    [
-      528,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stone_slab",
-    [
-      529,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:stone_stairs",
-    [
-      530,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:stonebrick",
-    [
-      531,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_acacia_log",
-    [
-      532,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_acacia_wood",
-    [
-      533,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_bamboo_block",
-    [
-      534,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_birch_log",
-    [
-      535,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_birch_wood",
-    [
-      536,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_cherry_log",
-    [
-      537,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_cherry_wood",
-    [
-      538,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_crimson_hyphae",
-    [
-      539,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_crimson_stem",
-    [
-      540,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_dark_oak_log",
-    [
-      541,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_dark_oak_wood",
-    [
-      542,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_jungle_log",
-    [
-      543,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_jungle_wood",
-    [
-      544,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_mangrove_log",
-    [
-      545,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_mangrove_wood",
-    [
-      546,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_oak_log",
-    [
-      547,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_oak_wood",
-    [
-      548,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_pale_oak_log",
-    [
-      549,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_pale_oak_wood",
-    [
-      550,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_poplar_log",
-    [
-      551,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_poplar_wood",
-    [
-      552,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_spruce_log",
-    [
-      553,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_spruce_wood",
-    [
-      554,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_warped_hyphae",
-    [
-      555,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:stripped_warped_stem",
-    [
-      556,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:structure_block",
-    [
-      557,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sulfur",
-    [
-      558,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sulfur_brick_slab",
-    [
-      559,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:sulfur_brick_stairs",
-    [
-      560,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:sulfur_bricks",
-    [
-      561,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:sulfur_slab",
-    [
-      562,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:sulfur_stairs",
-    [
-      563,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:suspicious_gravel",
-    [
-      564,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:suspicious_sand",
-    [
-      565,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:target",
-    [
-      566,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:terracotta",
-    [
-      567,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:tinted_glass",
-    [
-      568,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:tnt",
-    [
-      569,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:tube_coral_block",
-    [
-      570,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:tuff",
-    [
-      571,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:tuff_brick_slab",
-    [
-      572,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:tuff_brick_stairs",
-    [
-      573,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:tuff_bricks",
-    [
-      574,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:tuff_slab",
-    [
-      575,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:tuff_stairs",
-    [
-      576,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:verdant_froglight",
-    [
-      577,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:warped_hyphae",
-    [
-      578,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:warped_nylium",
-    [
-      579,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:warped_planks",
-    [
-      580,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:warped_slab",
-    [
-      581,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:warped_stairs",
-    [
-      582,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:warped_stem",
-    [
-      583,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:warped_wart_block",
-    [
-      584,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_chiseled_copper",
-    [
-      585,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_copper_block",
-    [
-      586,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_copper_bulb",
-    [
-      587,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_copper_grate",
-    [
-      588,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_cut_copper",
-    [
-      589,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_cut_copper_slab",
-    [
-      590,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_cut_copper_stairs",
-    [
-      591,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_exposed_chiseled_copper",
-    [
-      592,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_exposed_copper",
-    [
-      593,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_exposed_copper_bulb",
-    [
-      594,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_exposed_copper_grate",
-    [
-      595,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_exposed_cut_copper",
-    [
-      596,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_exposed_cut_copper_slab",
-    [
-      597,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_exposed_cut_copper_stairs",
-    [
-      598,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_oxidized_chiseled_copper",
-    [
-      599,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_oxidized_copper",
-    [
-      600,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_oxidized_copper_bulb",
-    [
-      601,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_oxidized_copper_grate",
-    [
-      602,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_oxidized_cut_copper",
-    [
-      603,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_oxidized_cut_copper_slab",
-    [
-      604,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_oxidized_cut_copper_stairs",
-    [
-      605,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_weathered_chiseled_copper",
-    [
-      606,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_weathered_copper",
-    [
-      607,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_weathered_copper_bulb",
-    [
-      608,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_weathered_copper_grate",
-    [
-      609,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_weathered_cut_copper",
-    [
-      610,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_weathered_cut_copper_slab",
-    [
-      611,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:waxed_weathered_cut_copper_stairs",
-    [
-      612,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:weathered_chiseled_copper",
-    [
-      613,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:weathered_copper",
-    [
-      614,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:weathered_copper_bulb",
-    [
-      615,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:weathered_copper_grate",
-    [
-      616,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:weathered_cut_copper",
-    [
-      617,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:weathered_cut_copper_slab",
-    [
-      618,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:weathered_cut_copper_stairs",
-    [
-      619,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:wet_sponge",
-    [
-      620,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_concrete",
-    [
-      621,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_concrete_powder",
-    [
-      622,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_concrete_slab",
-    [
-      623,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_concrete_stairs",
-    [
-      624,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_glazed_terracotta",
-    [
-      625,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_stained_glass",
-    [
-      626,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:white_terracotta",
-    [
-      627,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_wool",
-    [
-      628,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_wool_slab",
-    [
-      629,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:white_wool_stairs",
-    [
-      630,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:wooden_slab",
-    [
-      631,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_concrete",
-    [
-      632,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_concrete_powder",
-    [
-      633,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_concrete_slab",
-    [
-      634,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_concrete_stairs",
-    [
-      635,
-      2,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_glazed_terracotta",
-    [
-      636,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_poplar_leaves",
-    [
-      637,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_stained_glass",
-    [
-      638,
-      0,
-      true
-    ]
-  ],
-  [
-    "minecraft:yellow_terracotta",
-    [
-      639,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_wool",
-    [
-      640,
-      0,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_wool_slab",
-    [
-      641,
-      1,
-      false
-    ]
-  ],
-  [
-    "minecraft:yellow_wool_stairs",
-    [
-      642,
-      2,
-      false
-    ]
-  ]
+    ["minecraft:acacia_leaves", [0,0,false]],
+    ["minecraft:acacia_log", [1,0,false]],
+    ["minecraft:acacia_planks", [2,0,false]],
+    ["minecraft:acacia_slab", [3,1,false]],
+    ["minecraft:acacia_stairs", [4,2,false]],
+    ["minecraft:acacia_wood", [5,0,false]],
+    ["minecraft:amethyst_block", [6,0,false]],
+    ["minecraft:ancient_debris", [7,0,false]],
+    ["minecraft:andesite", [8,0,false]],
+    ["minecraft:andesite_slab", [9,1,false]],
+    ["minecraft:andesite_stairs", [10,2,false]],
+    ["minecraft:azalea_leaves", [11,0,false]],
+    ["minecraft:azalea_leaves_flowered", [12,0,false]],
+    ["minecraft:bamboo_block", [13,0,false]],
+    ["minecraft:bamboo_mosaic", [14,0,false]],
+    ["minecraft:bamboo_mosaic_slab", [15,1,false]],
+    ["minecraft:bamboo_mosaic_stairs", [16,2,false]],
+    ["minecraft:bamboo_planks", [17,0,false]],
+    ["minecraft:bamboo_slab", [18,1,false]],
+    ["minecraft:bamboo_stairs", [19,2,false]],
+    ["minecraft:barrel", [20,0,false]],
+    ["minecraft:basalt", [21,0,false]],
+    ["minecraft:bedrock", [22,0,false]],
+    ["minecraft:birch_leaves", [23,0,false]],
+    ["minecraft:birch_log", [24,0,false]],
+    ["minecraft:birch_planks", [25,0,false]],
+    ["minecraft:birch_slab", [26,1,false]],
+    ["minecraft:birch_stairs", [27,2,false]],
+    ["minecraft:birch_wood", [28,0,false]],
+    ["minecraft:black_concrete", [29,0,false]],
+    ["minecraft:black_concrete_powder", [30,0,false]],
+    ["minecraft:black_concrete_slab", [31,1,false]],
+    ["minecraft:black_concrete_stairs", [32,2,false]],
+    ["minecraft:black_glazed_terracotta", [33,0,false]],
+    ["minecraft:black_stained_glass", [34,0,true]],
+    ["minecraft:black_terracotta", [35,0,false]],
+    ["minecraft:black_wool", [36,0,false]],
+    ["minecraft:black_wool_slab", [37,1,false]],
+    ["minecraft:black_wool_stairs", [38,2,false]],
+    ["minecraft:blackstone", [39,0,false]],
+    ["minecraft:blackstone_slab", [40,1,false]],
+    ["minecraft:blackstone_stairs", [41,2,false]],
+    ["minecraft:blast_furnace", [42,0,false]],
+    ["minecraft:blue_concrete", [43,0,false]],
+    ["minecraft:blue_concrete_powder", [44,0,false]],
+    ["minecraft:blue_concrete_slab", [45,1,false]],
+    ["minecraft:blue_concrete_stairs", [46,2,false]],
+    ["minecraft:blue_glazed_terracotta", [47,0,false]],
+    ["minecraft:blue_ice", [48,0,false]],
+    ["minecraft:blue_stained_glass", [49,0,true]],
+    ["minecraft:blue_terracotta", [50,0,false]],
+    ["minecraft:blue_wool", [51,0,false]],
+    ["minecraft:blue_wool_slab", [52,1,false]],
+    ["minecraft:blue_wool_stairs", [53,2,false]],
+    ["minecraft:bone_block", [54,0,false]],
+    ["minecraft:bookshelf", [55,0,false]],
+    ["minecraft:brain_coral_block", [56,0,false]],
+    ["minecraft:brick_block", [57,0,false]],
+    ["minecraft:brick_slab", [58,1,false]],
+    ["minecraft:brick_stairs", [59,2,false]],
+    ["minecraft:bricks", [60,0,false]],
+    ["minecraft:brown_concrete", [61,0,false]],
+    ["minecraft:brown_concrete_powder", [62,0,false]],
+    ["minecraft:brown_concrete_slab", [63,1,false]],
+    ["minecraft:brown_concrete_stairs", [64,2,false]],
+    ["minecraft:brown_glazed_terracotta", [65,0,false]],
+    ["minecraft:brown_mushroom_block", [66,0,false]],
+    ["minecraft:brown_stained_glass", [67,0,true]],
+    ["minecraft:brown_terracotta", [68,0,false]],
+    ["minecraft:brown_wool", [69,0,false]],
+    ["minecraft:brown_wool_slab", [70,1,false]],
+    ["minecraft:brown_wool_stairs", [71,2,false]],
+    ["minecraft:bubble_coral_block", [72,0,false]],
+    ["minecraft:budding_amethyst", [73,0,false]],
+    ["minecraft:calcite", [74,0,false]],
+    ["minecraft:cartography_table", [75,0,false]],
+    ["minecraft:carved_pumpkin", [76,0,false]],
+    ["minecraft:chain_command_block", [77,0,false]],
+    ["minecraft:cherry_leaves", [78,0,false]],
+    ["minecraft:cherry_log", [79,0,false]],
+    ["minecraft:cherry_planks", [80,0,false]],
+    ["minecraft:cherry_slab", [81,1,false]],
+    ["minecraft:cherry_stairs", [82,2,false]],
+    ["minecraft:cherry_wood", [83,0,false]],
+    ["minecraft:chiseled_bookshelf", [84,0,false]],
+    ["minecraft:chiseled_cinnabar", [85,0,false]],
+    ["minecraft:chiseled_copper", [86,0,false]],
+    ["minecraft:chiseled_deepslate", [87,0,false]],
+    ["minecraft:chiseled_nether_bricks", [88,0,false]],
+    ["minecraft:chiseled_polished_blackstone", [89,0,false]],
+    ["minecraft:chiseled_quartz_block", [90,0,false]],
+    ["minecraft:chiseled_red_sandstone", [91,0,false]],
+    ["minecraft:chiseled_resin_bricks", [92,0,false]],
+    ["minecraft:chiseled_sandstone", [93,0,false]],
+    ["minecraft:chiseled_stone_bricks", [94,0,false]],
+    ["minecraft:chiseled_sulfur", [95,0,false]],
+    ["minecraft:chiseled_tuff", [96,0,false]],
+    ["minecraft:chiseled_tuff_bricks", [97,0,false]],
+    ["minecraft:cinnabar", [98,0,false]],
+    ["minecraft:cinnabar_brick_slab", [99,1,false]],
+    ["minecraft:cinnabar_brick_stairs", [100,2,false]],
+    ["minecraft:cinnabar_bricks", [101,0,false]],
+    ["minecraft:cinnabar_slab", [102,1,false]],
+    ["minecraft:cinnabar_stairs", [103,2,false]],
+    ["minecraft:clay", [104,0,false]],
+    ["minecraft:coal_block", [105,0,false]],
+    ["minecraft:coal_ore", [106,0,false]],
+    ["minecraft:coarse_dirt", [107,0,false]],
+    ["minecraft:cobbled_deepslate", [108,0,false]],
+    ["minecraft:cobbled_deepslate_slab", [109,1,false]],
+    ["minecraft:cobbled_deepslate_stairs", [110,2,false]],
+    ["minecraft:cobblestone", [111,0,false]],
+    ["minecraft:cobblestone_slab", [112,1,false]],
+    ["minecraft:cobblestone_stairs", [113,2,false]],
+    ["minecraft:command_block", [114,0,false]],
+    ["minecraft:copper_block", [115,0,false]],
+    ["minecraft:copper_bulb", [116,0,false]],
+    ["minecraft:copper_grate", [117,0,false]],
+    ["minecraft:copper_ore", [118,0,false]],
+    ["minecraft:cracked_deepslate_bricks", [119,0,false]],
+    ["minecraft:cracked_deepslate_tiles", [120,0,false]],
+    ["minecraft:cracked_nether_bricks", [121,0,false]],
+    ["minecraft:cracked_polished_blackstone_bricks", [122,0,false]],
+    ["minecraft:cracked_stone_bricks", [123,0,false]],
+    ["minecraft:crafter", [124,0,false]],
+    ["minecraft:crafting_table", [125,0,false]],
+    ["minecraft:creaking_heart", [126,0,false]],
+    ["minecraft:crimson_hyphae", [127,0,false]],
+    ["minecraft:crimson_nylium", [128,0,false]],
+    ["minecraft:crimson_planks", [129,0,false]],
+    ["minecraft:crimson_slab", [130,1,false]],
+    ["minecraft:crimson_stairs", [131,2,false]],
+    ["minecraft:crimson_stem", [132,0,false]],
+    ["minecraft:crying_obsidian", [133,0,false]],
+    ["minecraft:cut_copper", [134,0,false]],
+    ["minecraft:cut_copper_slab", [135,1,false]],
+    ["minecraft:cut_copper_stairs", [136,2,false]],
+    ["minecraft:cut_red_sandstone", [137,0,false]],
+    ["minecraft:cut_red_sandstone_slab", [138,1,false]],
+    ["minecraft:cut_sandstone", [139,0,false]],
+    ["minecraft:cut_sandstone_slab", [140,1,false]],
+    ["minecraft:cyan_concrete", [141,0,false]],
+    ["minecraft:cyan_concrete_powder", [142,0,false]],
+    ["minecraft:cyan_concrete_slab", [143,1,false]],
+    ["minecraft:cyan_concrete_stairs", [144,2,false]],
+    ["minecraft:cyan_glazed_terracotta", [145,0,false]],
+    ["minecraft:cyan_stained_glass", [146,0,true]],
+    ["minecraft:cyan_terracotta", [147,0,false]],
+    ["minecraft:cyan_wool", [148,0,false]],
+    ["minecraft:cyan_wool_slab", [149,1,false]],
+    ["minecraft:cyan_wool_stairs", [150,2,false]],
+    ["minecraft:dark_oak_leaves", [151,0,false]],
+    ["minecraft:dark_oak_log", [152,0,false]],
+    ["minecraft:dark_oak_planks", [153,0,false]],
+    ["minecraft:dark_oak_slab", [154,1,false]],
+    ["minecraft:dark_oak_stairs", [155,2,false]],
+    ["minecraft:dark_oak_wood", [156,0,false]],
+    ["minecraft:dark_prismarine", [157,0,false]],
+    ["minecraft:dark_prismarine_slab", [158,1,false]],
+    ["minecraft:dark_prismarine_stairs", [159,2,false]],
+    ["minecraft:dead_brain_coral_block", [160,0,false]],
+    ["minecraft:dead_bubble_coral_block", [161,0,false]],
+    ["minecraft:dead_fire_coral_block", [162,0,false]],
+    ["minecraft:dead_horn_coral_block", [163,0,false]],
+    ["minecraft:dead_tube_coral_block", [164,0,false]],
+    ["minecraft:deepslate", [165,0,false]],
+    ["minecraft:deepslate_brick_slab", [166,1,false]],
+    ["minecraft:deepslate_brick_stairs", [167,2,false]],
+    ["minecraft:deepslate_bricks", [168,0,false]],
+    ["minecraft:deepslate_coal_ore", [169,0,false]],
+    ["minecraft:deepslate_copper_ore", [170,0,false]],
+    ["minecraft:deepslate_diamond_ore", [171,0,false]],
+    ["minecraft:deepslate_emerald_ore", [172,0,false]],
+    ["minecraft:deepslate_gold_ore", [173,0,false]],
+    ["minecraft:deepslate_iron_ore", [174,0,false]],
+    ["minecraft:deepslate_lapis_ore", [175,0,false]],
+    ["minecraft:deepslate_redstone_ore", [176,0,false]],
+    ["minecraft:deepslate_tile_slab", [177,1,false]],
+    ["minecraft:deepslate_tile_stairs", [178,2,false]],
+    ["minecraft:deepslate_tiles", [179,0,false]],
+    ["minecraft:diamond_block", [180,0,false]],
+    ["minecraft:diamond_ore", [181,0,false]],
+    ["minecraft:diorite", [182,0,false]],
+    ["minecraft:diorite_slab", [183,1,false]],
+    ["minecraft:diorite_stairs", [184,2,false]],
+    ["minecraft:dirt", [185,0,false]],
+    ["minecraft:dirt_with_roots", [186,0,false]],
+    ["minecraft:dispenser", [187,0,false]],
+    ["minecraft:dried_kelp_block", [188,0,false]],
+    ["minecraft:dripstone_block", [189,0,false]],
+    ["minecraft:dropper", [190,0,false]],
+    ["minecraft:emerald_block", [191,0,false]],
+    ["minecraft:emerald_ore", [192,0,false]],
+    ["minecraft:end_brick_stairs", [193,2,false]],
+    ["minecraft:end_bricks", [194,0,false]],
+    ["minecraft:end_stone", [195,0,false]],
+    ["minecraft:end_stone_brick_slab", [196,1,false]],
+    ["minecraft:end_stone_brick_stairs", [197,2,false]],
+    ["minecraft:end_stone_bricks", [198,0,false]],
+    ["minecraft:exposed_chiseled_copper", [199,0,false]],
+    ["minecraft:exposed_copper", [200,0,false]],
+    ["minecraft:exposed_copper_bulb", [201,0,false]],
+    ["minecraft:exposed_copper_grate", [202,0,false]],
+    ["minecraft:exposed_cut_copper", [203,0,false]],
+    ["minecraft:exposed_cut_copper_slab", [204,1,false]],
+    ["minecraft:exposed_cut_copper_stairs", [205,2,false]],
+    ["minecraft:fire_coral_block", [206,0,false]],
+    ["minecraft:fletching_table", [207,0,false]],
+    ["minecraft:flowering_azalea_leaves", [208,0,false]],
+    ["minecraft:furnace", [209,0,false]],
+    ["minecraft:gilded_blackstone", [210,0,false]],
+    ["minecraft:glass", [211,0,true]],
+    ["minecraft:glowstone", [212,0,false]],
+    ["minecraft:gold_block", [213,0,false]],
+    ["minecraft:gold_ore", [214,0,false]],
+    ["minecraft:granite", [215,0,false]],
+    ["minecraft:granite_slab", [216,1,false]],
+    ["minecraft:granite_stairs", [217,2,false]],
+    ["minecraft:grass", [218,0,false]],
+    ["minecraft:grass_block", [219,0,false]],
+    ["minecraft:gravel", [220,0,false]],
+    ["minecraft:gray_concrete", [221,0,false]],
+    ["minecraft:gray_concrete_powder", [222,0,false]],
+    ["minecraft:gray_concrete_slab", [223,1,false]],
+    ["minecraft:gray_concrete_stairs", [224,2,false]],
+    ["minecraft:gray_glazed_terracotta", [225,0,false]],
+    ["minecraft:gray_stained_glass", [226,0,true]],
+    ["minecraft:gray_terracotta", [227,0,false]],
+    ["minecraft:gray_wool", [228,0,false]],
+    ["minecraft:gray_wool_slab", [229,1,false]],
+    ["minecraft:gray_wool_stairs", [230,2,false]],
+    ["minecraft:green_concrete", [231,0,false]],
+    ["minecraft:green_concrete_powder", [232,0,false]],
+    ["minecraft:green_concrete_slab", [233,1,false]],
+    ["minecraft:green_concrete_stairs", [234,2,false]],
+    ["minecraft:green_glazed_terracotta", [235,0,false]],
+    ["minecraft:green_stained_glass", [236,0,true]],
+    ["minecraft:green_terracotta", [237,0,false]],
+    ["minecraft:green_wool", [238,0,false]],
+    ["minecraft:green_wool_slab", [239,1,false]],
+    ["minecraft:green_wool_stairs", [240,2,false]],
+    ["minecraft:hardened_clay", [241,0,false]],
+    ["minecraft:hay_block", [242,0,false]],
+    ["minecraft:honeycomb_block", [243,0,false]],
+    ["minecraft:horn_coral_block", [244,0,false]],
+    ["minecraft:ice", [245,0,true]],
+    ["minecraft:infested_chiseled_stone_bricks", [246,0,false]],
+    ["minecraft:infested_cobblestone", [247,0,false]],
+    ["minecraft:infested_cracked_stone_bricks", [248,0,false]],
+    ["minecraft:infested_deepslate", [249,0,false]],
+    ["minecraft:infested_mossy_stone_bricks", [250,0,false]],
+    ["minecraft:infested_stone", [251,0,false]],
+    ["minecraft:infested_stone_bricks", [252,0,false]],
+    ["minecraft:iron_block", [253,0,false]],
+    ["minecraft:iron_ore", [254,0,false]],
+    ["minecraft:jack_o_lantern", [255,0,false]],
+    ["minecraft:jigsaw", [256,0,false]],
+    ["minecraft:jukebox", [257,0,false]],
+    ["minecraft:jungle_leaves", [258,0,false]],
+    ["minecraft:jungle_log", [259,0,false]],
+    ["minecraft:jungle_planks", [260,0,false]],
+    ["minecraft:jungle_slab", [261,1,false]],
+    ["minecraft:jungle_stairs", [262,2,false]],
+    ["minecraft:jungle_wood", [263,0,false]],
+    ["minecraft:lapis_block", [264,0,false]],
+    ["minecraft:lapis_ore", [265,0,false]],
+    ["minecraft:light_blue_concrete", [266,0,false]],
+    ["minecraft:light_blue_concrete_powder", [267,0,false]],
+    ["minecraft:light_blue_concrete_slab", [268,1,false]],
+    ["minecraft:light_blue_concrete_stairs", [269,2,false]],
+    ["minecraft:light_blue_glazed_terracotta", [270,0,false]],
+    ["minecraft:light_blue_stained_glass", [271,0,true]],
+    ["minecraft:light_blue_terracotta", [272,0,false]],
+    ["minecraft:light_blue_wool", [273,0,false]],
+    ["minecraft:light_blue_wool_slab", [274,1,false]],
+    ["minecraft:light_blue_wool_stairs", [275,2,false]],
+    ["minecraft:light_gray_concrete", [276,0,false]],
+    ["minecraft:light_gray_concrete_powder", [277,0,false]],
+    ["minecraft:light_gray_concrete_slab", [278,1,false]],
+    ["minecraft:light_gray_concrete_stairs", [279,2,false]],
+    ["minecraft:light_gray_glazed_terracotta", [280,0,false]],
+    ["minecraft:light_gray_stained_glass", [281,0,true]],
+    ["minecraft:light_gray_terracotta", [282,0,false]],
+    ["minecraft:light_gray_wool", [283,0,false]],
+    ["minecraft:light_gray_wool_slab", [284,1,false]],
+    ["minecraft:light_gray_wool_stairs", [285,2,false]],
+    ["minecraft:lime_concrete", [286,0,false]],
+    ["minecraft:lime_concrete_powder", [287,0,false]],
+    ["minecraft:lime_concrete_slab", [288,1,false]],
+    ["minecraft:lime_concrete_stairs", [289,2,false]],
+    ["minecraft:lime_glazed_terracotta", [290,0,false]],
+    ["minecraft:lime_stained_glass", [291,0,true]],
+    ["minecraft:lime_terracotta", [292,0,false]],
+    ["minecraft:lime_wool", [293,0,false]],
+    ["minecraft:lime_wool_slab", [294,1,false]],
+    ["minecraft:lime_wool_stairs", [295,2,false]],
+    ["minecraft:lit_pumpkin", [296,0,false]],
+    ["minecraft:lodestone", [297,0,false]],
+    ["minecraft:loom", [298,0,false]],
+    ["minecraft:magenta_concrete", [299,0,false]],
+    ["minecraft:magenta_concrete_powder", [300,0,false]],
+    ["minecraft:magenta_concrete_slab", [301,1,false]],
+    ["minecraft:magenta_concrete_stairs", [302,2,false]],
+    ["minecraft:magenta_glazed_terracotta", [303,0,false]],
+    ["minecraft:magenta_stained_glass", [304,0,true]],
+    ["minecraft:magenta_terracotta", [305,0,false]],
+    ["minecraft:magenta_wool", [306,0,false]],
+    ["minecraft:magenta_wool_slab", [307,1,false]],
+    ["minecraft:magenta_wool_stairs", [308,2,false]],
+    ["minecraft:magma", [309,0,false]],
+    ["minecraft:magma_block", [310,0,false]],
+    ["minecraft:mangrove_leaves", [311,0,false]],
+    ["minecraft:mangrove_log", [312,0,false]],
+    ["minecraft:mangrove_planks", [313,0,false]],
+    ["minecraft:mangrove_slab", [314,1,false]],
+    ["minecraft:mangrove_stairs", [315,2,false]],
+    ["minecraft:mangrove_wood", [316,0,false]],
+    ["minecraft:melon", [317,0,false]],
+    ["minecraft:melon_block", [318,0,false]],
+    ["minecraft:moss_block", [319,0,false]],
+    ["minecraft:mossy_cobblestone", [320,0,false]],
+    ["minecraft:mossy_cobblestone_slab", [321,1,false]],
+    ["minecraft:mossy_cobblestone_stairs", [322,2,false]],
+    ["minecraft:mossy_stone_brick_slab", [323,1,false]],
+    ["minecraft:mossy_stone_brick_stairs", [324,2,false]],
+    ["minecraft:mossy_stone_bricks", [325,0,false]],
+    ["minecraft:mud", [326,0,false]],
+    ["minecraft:mud_brick_slab", [327,1,false]],
+    ["minecraft:mud_brick_stairs", [328,2,false]],
+    ["minecraft:mud_bricks", [329,0,false]],
+    ["minecraft:muddy_mangrove_roots", [330,0,false]],
+    ["minecraft:mushroom_stem", [331,0,false]],
+    ["minecraft:mycelium", [332,0,false]],
+    ["minecraft:nether_brick", [333,0,false]],
+    ["minecraft:nether_brick_slab", [334,1,false]],
+    ["minecraft:nether_brick_stairs", [335,2,false]],
+    ["minecraft:nether_bricks", [336,0,false]],
+    ["minecraft:nether_gold_ore", [337,0,false]],
+    ["minecraft:nether_quartz_ore", [338,0,false]],
+    ["minecraft:nether_wart_block", [339,0,false]],
+    ["minecraft:netherite_block", [340,0,false]],
+    ["minecraft:netherrack", [341,0,false]],
+    ["minecraft:normal_stone_slab", [342,1,false]],
+    ["minecraft:normal_stone_stairs", [343,2,false]],
+    ["minecraft:note_block", [344,0,false]],
+    ["minecraft:noteblock", [345,0,false]],
+    ["minecraft:oak_leaves", [346,0,false]],
+    ["minecraft:oak_log", [347,0,false]],
+    ["minecraft:oak_planks", [348,0,false]],
+    ["minecraft:oak_slab", [349,1,false]],
+    ["minecraft:oak_stairs", [350,2,false]],
+    ["minecraft:oak_wood", [351,0,false]],
+    ["minecraft:observer", [352,0,false]],
+    ["minecraft:obsidian", [353,0,false]],
+    ["minecraft:ochre_froglight", [354,0,false]],
+    ["minecraft:orange_concrete", [355,0,false]],
+    ["minecraft:orange_concrete_powder", [356,0,false]],
+    ["minecraft:orange_concrete_slab", [357,1,false]],
+    ["minecraft:orange_concrete_stairs", [358,2,false]],
+    ["minecraft:orange_glazed_terracotta", [359,0,false]],
+    ["minecraft:orange_poplar_leaves", [360,0,false]],
+    ["minecraft:orange_stained_glass", [361,0,true]],
+    ["minecraft:orange_terracotta", [362,0,false]],
+    ["minecraft:orange_wool", [363,0,false]],
+    ["minecraft:orange_wool_slab", [364,1,false]],
+    ["minecraft:orange_wool_stairs", [365,2,false]],
+    ["minecraft:oxidized_chiseled_copper", [366,0,false]],
+    ["minecraft:oxidized_copper", [367,0,false]],
+    ["minecraft:oxidized_copper_bulb", [368,0,false]],
+    ["minecraft:oxidized_copper_grate", [369,0,false]],
+    ["minecraft:oxidized_cut_copper", [370,0,false]],
+    ["minecraft:oxidized_cut_copper_slab", [371,1,false]],
+    ["minecraft:oxidized_cut_copper_stairs", [372,2,false]],
+    ["minecraft:packed_ice", [373,0,false]],
+    ["minecraft:packed_mud", [374,0,false]],
+    ["minecraft:pale_moss_block", [375,0,false]],
+    ["minecraft:pale_oak_leaves", [376,0,false]],
+    ["minecraft:pale_oak_log", [377,0,false]],
+    ["minecraft:pale_oak_planks", [378,0,false]],
+    ["minecraft:pale_oak_slab", [379,1,false]],
+    ["minecraft:pale_oak_stairs", [380,2,false]],
+    ["minecraft:pale_oak_wood", [381,0,false]],
+    ["minecraft:pearlescent_froglight", [382,0,false]],
+    ["minecraft:petrified_oak_slab", [383,1,false]],
+    ["minecraft:pink_concrete", [384,0,false]],
+    ["minecraft:pink_concrete_powder", [385,0,false]],
+    ["minecraft:pink_concrete_slab", [386,1,false]],
+    ["minecraft:pink_concrete_stairs", [387,2,false]],
+    ["minecraft:pink_glazed_terracotta", [388,0,false]],
+    ["minecraft:pink_stained_glass", [389,0,true]],
+    ["minecraft:pink_terracotta", [390,0,false]],
+    ["minecraft:pink_wool", [391,0,false]],
+    ["minecraft:pink_wool_slab", [392,1,false]],
+    ["minecraft:pink_wool_stairs", [393,2,false]],
+    ["minecraft:piston", [394,0,false]],
+    ["minecraft:podzol", [395,0,false]],
+    ["minecraft:polished_andesite", [396,0,false]],
+    ["minecraft:polished_andesite_slab", [397,1,false]],
+    ["minecraft:polished_andesite_stairs", [398,2,false]],
+    ["minecraft:polished_basalt", [399,0,false]],
+    ["minecraft:polished_blackstone", [400,0,false]],
+    ["minecraft:polished_blackstone_brick_slab", [401,1,false]],
+    ["minecraft:polished_blackstone_brick_stairs", [402,2,false]],
+    ["minecraft:polished_blackstone_bricks", [403,0,false]],
+    ["minecraft:polished_blackstone_slab", [404,1,false]],
+    ["minecraft:polished_blackstone_stairs", [405,2,false]],
+    ["minecraft:polished_cinnabar", [406,0,false]],
+    ["minecraft:polished_cinnabar_slab", [407,1,false]],
+    ["minecraft:polished_cinnabar_stairs", [408,2,false]],
+    ["minecraft:polished_deepslate", [409,0,false]],
+    ["minecraft:polished_deepslate_slab", [410,1,false]],
+    ["minecraft:polished_deepslate_stairs", [411,2,false]],
+    ["minecraft:polished_diorite", [412,0,false]],
+    ["minecraft:polished_diorite_slab", [413,1,false]],
+    ["minecraft:polished_diorite_stairs", [414,2,false]],
+    ["minecraft:polished_granite", [415,0,false]],
+    ["minecraft:polished_granite_slab", [416,1,false]],
+    ["minecraft:polished_granite_stairs", [417,2,false]],
+    ["minecraft:polished_sulfur", [418,0,false]],
+    ["minecraft:polished_sulfur_slab", [419,1,false]],
+    ["minecraft:polished_sulfur_stairs", [420,2,false]],
+    ["minecraft:polished_tuff", [421,0,false]],
+    ["minecraft:polished_tuff_slab", [422,1,false]],
+    ["minecraft:polished_tuff_stairs", [423,2,false]],
+    ["minecraft:poplar_log", [424,0,false]],
+    ["minecraft:poplar_planks", [425,0,false]],
+    ["minecraft:poplar_slab", [426,1,false]],
+    ["minecraft:poplar_stairs", [427,2,false]],
+    ["minecraft:poplar_wood", [428,0,false]],
+    ["minecraft:potent_sulfur", [429,0,false]],
+    ["minecraft:prismarine", [430,0,false]],
+    ["minecraft:prismarine_brick_slab", [431,1,false]],
+    ["minecraft:prismarine_brick_stairs", [432,2,false]],
+    ["minecraft:prismarine_bricks_stairs", [432,2,false]],
+    ["minecraft:prismarine_bricks", [433,0,false]],
+    ["minecraft:prismarine_slab", [434,1,false]],
+    ["minecraft:prismarine_stairs", [435,2,false]],
+    ["minecraft:pumpkin", [436,0,false]],
+    ["minecraft:purple_concrete", [437,0,false]],
+    ["minecraft:purple_concrete_powder", [438,0,false]],
+    ["minecraft:purple_concrete_slab", [439,1,false]],
+    ["minecraft:purple_concrete_stairs", [440,2,false]],
+    ["minecraft:purple_glazed_terracotta", [441,0,false]],
+    ["minecraft:purple_stained_glass", [442,0,true]],
+    ["minecraft:purple_terracotta", [443,0,false]],
+    ["minecraft:purple_wool", [444,0,false]],
+    ["minecraft:purple_wool_slab", [445,1,false]],
+    ["minecraft:purple_wool_stairs", [446,2,false]],
+    ["minecraft:purpur_block", [447,0,false]],
+    ["minecraft:purpur_pillar", [448,0,false]],
+    ["minecraft:purpur_slab", [449,1,false]],
+    ["minecraft:purpur_stairs", [450,2,false]],
+    ["minecraft:quartz_block", [451,0,false]],
+    ["minecraft:quartz_bricks", [452,0,false]],
+    ["minecraft:quartz_ore", [453,0,false]],
+    ["minecraft:quartz_pillar", [454,0,false]],
+    ["minecraft:quartz_slab", [455,1,false]],
+    ["minecraft:quartz_stairs", [456,2,false]],
+    ["minecraft:raw_copper_block", [457,0,false]],
+    ["minecraft:raw_gold_block", [458,0,false]],
+    ["minecraft:raw_iron_block", [459,0,false]],
+    ["minecraft:red_concrete", [460,0,false]],
+    ["minecraft:red_concrete_powder", [461,0,false]],
+    ["minecraft:red_concrete_slab", [462,1,false]],
+    ["minecraft:red_concrete_stairs", [463,2,false]],
+    ["minecraft:red_glazed_terracotta", [464,0,false]],
+    ["minecraft:red_mushroom_block", [465,0,false]],
+    ["minecraft:red_nether_brick", [466,0,false]],
+    ["minecraft:red_nether_brick_slab", [467,1,false]],
+    ["minecraft:red_nether_brick_stairs", [468,2,false]],
+    ["minecraft:red_nether_bricks", [469,0,false]],
+    ["minecraft:red_poplar_leaves", [470,0,false]],
+    ["minecraft:red_sand", [471,0,false]],
+    ["minecraft:red_sandstone", [472,0,false]],
+    ["minecraft:red_sandstone_slab", [473,1,false]],
+    ["minecraft:red_sandstone_stairs", [474,2,false]],
+    ["minecraft:red_stained_glass", [475,0,true]],
+    ["minecraft:red_terracotta", [476,0,false]],
+    ["minecraft:red_wool", [477,0,false]],
+    ["minecraft:red_wool_slab", [478,1,false]],
+    ["minecraft:red_wool_stairs", [479,2,false]],
+    ["minecraft:redstone_block", [480,0,false]],
+    ["minecraft:redstone_lamp", [481,0,false]],
+    ["minecraft:redstone_ore", [482,0,false]],
+    ["minecraft:reinforced_deepslate", [483,0,false]],
+    ["minecraft:repeating_command_block", [484,0,false]],
+    ["minecraft:resin_block", [485,0,false]],
+    ["minecraft:resin_brick_slab", [486,1,false]],
+    ["minecraft:resin_brick_stairs", [487,2,false]],
+    ["minecraft:resin_bricks", [488,0,false]],
+    ["minecraft:respawn_anchor", [489,0,false]],
+    ["minecraft:rooted_dirt", [490,0,false]],
+    ["minecraft:sand", [491,0,false]],
+    ["minecraft:sandstone", [492,0,false]],
+    ["minecraft:sandstone_slab", [493,1,false]],
+    ["minecraft:sandstone_stairs", [494,2,false]],
+    ["minecraft:sculk", [495,0,false]],
+    ["minecraft:sculk_catalyst", [496,0,false]],
+    ["minecraft:sea_lantern", [497,0,false]],
+    ["minecraft:shroomlight", [498,0,false]],
+    ["minecraft:silver_glazed_terracotta", [499,0,false]],
+    ["minecraft:smithing_table", [500,0,false]],
+    ["minecraft:smoker", [501,0,false]],
+    ["minecraft:smooth_basalt", [502,0,false]],
+    ["minecraft:smooth_quartz", [503,0,false]],
+    ["minecraft:smooth_quartz_slab", [504,1,false]],
+    ["minecraft:smooth_quartz_stairs", [505,2,false]],
+    ["minecraft:smooth_red_sandstone", [506,0,false]],
+    ["minecraft:smooth_red_sandstone_slab", [507,1,false]],
+    ["minecraft:smooth_red_sandstone_stairs", [508,2,false]],
+    ["minecraft:smooth_sandstone", [509,0,false]],
+    ["minecraft:smooth_sandstone_slab", [510,1,false]],
+    ["minecraft:smooth_sandstone_stairs", [511,2,false]],
+    ["minecraft:smooth_stone", [512,0,false]],
+    ["minecraft:smooth_stone_slab", [513,1,false]],
+    ["minecraft:snow_block", [514,0,false]],
+    ["minecraft:soul_sand", [515,0,false]],
+    ["minecraft:soul_soil", [516,0,false]],
+    ["minecraft:sponge", [517,0,false]],
+    ["minecraft:spruce_leaves", [518,0,false]],
+    ["minecraft:spruce_log", [519,0,false]],
+    ["minecraft:spruce_planks", [520,0,false]],
+    ["minecraft:spruce_slab", [521,1,false]],
+    ["minecraft:spruce_stairs", [522,2,false]],
+    ["minecraft:spruce_wood", [523,0,false]],
+    ["minecraft:sticky_piston", [524,0,false]],
+    ["minecraft:stone", [525,0,false]],
+    ["minecraft:stone_brick_slab", [526,1,false]],
+    ["minecraft:stone_brick_stairs", [527,2,false]],
+    ["minecraft:stone_bricks", [528,0,false]],
+    ["minecraft:stone_slab", [529,1,false]],
+    ["minecraft:stone_stairs", [530,2,false]],
+    ["minecraft:stonebrick", [531,0,false]],
+    ["minecraft:stripped_acacia_log", [532,0,false]],
+    ["minecraft:stripped_acacia_wood", [533,0,false]],
+    ["minecraft:stripped_bamboo_block", [534,0,false]],
+    ["minecraft:stripped_birch_log", [535,0,false]],
+    ["minecraft:stripped_birch_wood", [536,0,false]],
+    ["minecraft:stripped_cherry_log", [537,0,false]],
+    ["minecraft:stripped_cherry_wood", [538,0,false]],
+    ["minecraft:stripped_crimson_hyphae", [539,0,false]],
+    ["minecraft:stripped_crimson_stem", [540,0,false]],
+    ["minecraft:stripped_dark_oak_log", [541,0,false]],
+    ["minecraft:stripped_dark_oak_wood", [542,0,false]],
+    ["minecraft:stripped_jungle_log", [543,0,false]],
+    ["minecraft:stripped_jungle_wood", [544,0,false]],
+    ["minecraft:stripped_mangrove_log", [545,0,false]],
+    ["minecraft:stripped_mangrove_wood", [546,0,false]],
+    ["minecraft:stripped_oak_log", [547,0,false]],
+    ["minecraft:stripped_oak_wood", [548,0,false]],
+    ["minecraft:stripped_pale_oak_log", [549,0,false]],
+    ["minecraft:stripped_pale_oak_wood", [550,0,false]],
+    ["minecraft:stripped_poplar_log", [551,0,false]],
+    ["minecraft:stripped_poplar_wood", [552,0,false]],
+    ["minecraft:stripped_spruce_log", [553,0,false]],
+    ["minecraft:stripped_spruce_wood", [554,0,false]],
+    ["minecraft:stripped_warped_hyphae", [555,0,false]],
+    ["minecraft:stripped_warped_stem", [556,0,false]],
+    ["minecraft:structure_block", [557,0,false]],
+    ["minecraft:sulfur", [558,0,false]],
+    ["minecraft:sulfur_brick_slab", [559,1,false]],
+    ["minecraft:sulfur_brick_stairs", [560,2,false]],
+    ["minecraft:sulfur_bricks", [561,0,false]],
+    ["minecraft:sulfur_slab", [562,1,false]],
+    ["minecraft:sulfur_stairs", [563,2,false]],
+    ["minecraft:suspicious_gravel", [564,0,false]],
+    ["minecraft:suspicious_sand", [565,0,false]],
+    ["minecraft:target", [566,0,false]],
+    ["minecraft:terracotta", [567,0,false]],
+    ["minecraft:tinted_glass", [568,0,true]],
+    ["minecraft:tnt", [569,0,false]],
+    ["minecraft:tube_coral_block", [570,0,false]],
+    ["minecraft:tuff", [571,0,false]],
+    ["minecraft:tuff_brick_slab", [572,1,false]],
+    ["minecraft:tuff_brick_stairs", [573,2,false]],
+    ["minecraft:tuff_bricks", [574,0,false]],
+    ["minecraft:tuff_slab", [575,1,false]],
+    ["minecraft:tuff_stairs", [576,2,false]],
+    ["minecraft:verdant_froglight", [577,0,false]],
+    ["minecraft:warped_hyphae", [578,0,false]],
+    ["minecraft:warped_nylium", [579,0,false]],
+    ["minecraft:warped_planks", [580,0,false]],
+    ["minecraft:warped_slab", [581,1,false]],
+    ["minecraft:warped_stairs", [582,2,false]],
+    ["minecraft:warped_stem", [583,0,false]],
+    ["minecraft:warped_wart_block", [584,0,false]],
+    ["minecraft:waxed_chiseled_copper", [585,0,false]],
+    ["minecraft:waxed_copper_block", [586,0,false]],
+    ["minecraft:waxed_copper", [586,0,false]],
+    ["minecraft:waxed_copper_bulb", [587,0,false]],
+    ["minecraft:waxed_copper_grate", [588,0,false]],
+    ["minecraft:waxed_cut_copper", [589,0,false]],
+    ["minecraft:waxed_cut_copper_slab", [590,1,false]],
+    ["minecraft:waxed_cut_copper_stairs", [591,2,false]],
+    ["minecraft:waxed_exposed_chiseled_copper", [592,0,false]],
+    ["minecraft:waxed_exposed_copper", [593,0,false]],
+    ["minecraft:waxed_exposed_copper_bulb", [594,0,false]],
+    ["minecraft:waxed_exposed_copper_grate", [595,0,false]],
+    ["minecraft:waxed_exposed_cut_copper", [596,0,false]],
+    ["minecraft:waxed_exposed_cut_copper_slab", [597,1,false]],
+    ["minecraft:waxed_exposed_cut_copper_stairs", [598,2,false]],
+    ["minecraft:waxed_oxidized_chiseled_copper", [599,0,false]],
+    ["minecraft:waxed_oxidized_copper", [600,0,false]],
+    ["minecraft:waxed_oxidized_copper_bulb", [601,0,false]],
+    ["minecraft:waxed_oxidized_copper_grate", [602,0,false]],
+    ["minecraft:waxed_oxidized_cut_copper", [603,0,false]],
+    ["minecraft:waxed_oxidized_cut_copper_slab", [604,1,false]],
+    ["minecraft:waxed_oxidized_cut_copper_stairs", [605,2,false]],
+    ["minecraft:waxed_weathered_chiseled_copper", [606,0,false]],
+    ["minecraft:waxed_weathered_copper", [607,0,false]],
+    ["minecraft:waxed_weathered_copper_bulb", [608,0,false]],
+    ["minecraft:waxed_weathered_copper_grate", [609,0,false]],
+    ["minecraft:waxed_weathered_cut_copper", [610,0,false]],
+    ["minecraft:waxed_weathered_cut_copper_slab", [611,1,false]],
+    ["minecraft:waxed_weathered_cut_copper_stairs", [612,2,false]],
+    ["minecraft:weathered_chiseled_copper", [613,0,false]],
+    ["minecraft:weathered_copper", [614,0,false]],
+    ["minecraft:weathered_copper_bulb", [615,0,false]],
+    ["minecraft:weathered_copper_grate", [616,0,false]],
+    ["minecraft:weathered_cut_copper", [617,0,false]],
+    ["minecraft:weathered_cut_copper_slab", [618,1,false]],
+    ["minecraft:weathered_cut_copper_stairs", [619,2,false]],
+    ["minecraft:wet_sponge", [620,0,false]],
+    ["minecraft:white_concrete", [621,0,false]],
+    ["minecraft:white_concrete_powder", [622,0,false]],
+    ["minecraft:white_concrete_slab", [623,1,false]],
+    ["minecraft:white_concrete_stairs", [624,2,false]],
+    ["minecraft:white_glazed_terracotta", [625,0,false]],
+    ["minecraft:white_stained_glass", [626,0,true]],
+    ["minecraft:white_terracotta", [627,0,false]],
+    ["minecraft:white_wool", [628,0,false]],
+    ["minecraft:white_wool_slab", [629,1,false]],
+    ["minecraft:white_wool_stairs", [630,2,false]],
+    ["minecraft:wooden_slab", [631,1,false]],
+    ["minecraft:yellow_concrete", [632,0,false]],
+    ["minecraft:yellow_concrete_powder", [633,0,false]],
+    ["minecraft:yellow_concrete_slab", [634,1,false]],
+    ["minecraft:yellow_concrete_stairs", [635,2,false]],
+    ["minecraft:yellow_glazed_terracotta", [636,0,false]],
+    ["minecraft:yellow_poplar_leaves", [637,0,false]],
+    ["minecraft:yellow_stained_glass", [638,0,true]],
+    ["minecraft:yellow_terracotta", [639,0,false]],
+    ["minecraft:yellow_wool", [640,0,false]],
+    ["minecraft:yellow_wool_slab", [641,1,false]],
+    ["minecraft:yellow_wool_stairs", [642,2,false]],
 ]);
 
-if (blockModels.has("minecraft:prismarine_brick_stairs")) blockModels.set("minecraft:prismarine_bricks_stairs", blockModels.get("minecraft:prismarine_brick_stairs"));
-if (blockModels.has("minecraft:slime_block")) blockModels.set("minecraft:slime", blockModels.get("minecraft:slime_block"));
-if (blockModels.has("minecraft:waxed_copper_block")) blockModels.set("minecraft:waxed_copper", blockModels.get("minecraft:waxed_copper_block"));
+export const weaponSprites = new Map([
+    ["minecraft:wooden_spear", 0],
+    ["minecraft:stone_spear", 1],
+    ["minecraft:copper_spear", 2],
+    ["minecraft:iron_spear", 3],
+    ["minecraft:golden_spear", 4],
+    ["minecraft:diamond_spear", 5],
+    ["minecraft:netherite_spear", 6],
+    ["minecraft:wooden_sword", 7],
+    ["minecraft:stone_sword", 8],
+    ["minecraft:copper_sword", 9],
+    ["minecraft:iron_sword", 10],
+    ["minecraft:golden_sword", 11],
+    ["minecraft:diamond_sword", 12],
+    ["minecraft:netherite_sword", 13],
+    ["minecraft:wooden_axe", 14],
+    ["minecraft:stone_axe", 15],
+    ["minecraft:copper_axe", 16],
+    ["minecraft:iron_axe", 17],
+    ["minecraft:golden_axe", 18],
+    ["minecraft:diamond_axe", 19],
+    ["minecraft:netherite_axe", 20],
+    ["minecraft:trident", 21],
+    ["minecraft:mace", 22],
+    ["minecraft:bow", 23],
+    ["minecraft:crossbow", 24],
+]);
