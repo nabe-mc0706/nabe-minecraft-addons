@@ -6,7 +6,7 @@ import { cameraMenu } from '../camera/menu.js';
 import { runCameraProgram } from '../camera/playback.js';
 import { begin, returnWithRemote, stop } from '../camera/session.js';
 import { selectCamera } from '../receiver/monitor.js';
-import { onPower } from '../receiver/redstone.js';
+import { onPower, recheckReceiverPower } from '../receiver/redstone.js';
 import { autoSelectSoleCamera } from '../receiver/selection.js';
 import { DEFAULT } from '../receiver/settings.js';
 import { removeTargets } from '../receiver/targets.js';
@@ -17,7 +17,7 @@ import {
 import { openStudio } from '../studio/editor.js';
 import { cameraNumber, open, showReady } from '../ui/forms.js';
 
-function setupCamera(b,p,fresh=false){const k=key(PFX,b);let old=read(k);if(old&&!fresh){if(old.owner===p.id)begin(p,{k,...old},'edit');return}
+function setupCamera(b,p,fresh=false){const k=key(PFX,b);let old=read(k);if(old&&!fresh){if(old.owner===p.id)begin(p, {k,...old}, {kind:'edit'});return}
   const id = reserveCameraId();
   if (old) removeAt(b);
   const dir=b.permutation.getState('minecraft:cardinal_direction')??'north';
@@ -30,7 +30,7 @@ function setupCamera(b,p,fresh=false){const k=key(PFX,b);let old=read(k);if(old&
   c.captureCheck = checkCapture(c, r, sequence);
   write(k,c);
   syncHead({...c,k});
-  begin(p, { ...c, k }, 'edit', DEFAULT, '', undefined, true);
+  begin(p, { ...c, k }, {kind:'edit', isPlacement:true});
 }
 
 function setupReceiver(block, player, fresh = false) {
@@ -87,13 +87,9 @@ export function registerComponents({blockComponentRegistry,itemComponentRegistry
       });
     },
     onRedstoneUpdate(event) { safe(() => onPower(event)); },
-    onTick({block}) {
-      safe(() => {
-        if (block.permutation.getState('cctv:powered') && block.getRedstonePower() === 0) {
-          onPower({block, powerLevel: 0, previousPowerLevel: 1});
-        }
-      });
-    },
+  });
+  blockComponentRegistry.registerCustomComponent('cctv:powered_receiver_check', {
+    onTick({block}) { safe(() => recheckReceiverPower(block)); },
   });
 }
 
