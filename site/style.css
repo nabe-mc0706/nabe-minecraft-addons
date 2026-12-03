@@ -93,6 +93,52 @@ body:has(.hero-zone) .mast nav a:first-child:after,.mast nav a:hover:after { con
 .no-match { padding:2rem; background:white; }
 .no-match button { margin-left:.8rem; color:var(--teal); cursor:pointer; }
 .install,.study { background:#e7eae3; border-block:1px solid #c7cfc3; }
+.install { padding-block:clamp(1.3rem,3.5vw,3rem); }
+.install-link {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(.5rem,2vw,1.45rem);
+  max-width:57rem;
+  min-height:clamp(4.5rem,8vw,6.5rem);
+  margin-inline:auto;
+  padding:clamp(.75rem,1.8vw,1.3rem) clamp(.75rem,3vw,2.5rem);
+  color:#fff;
+  text-decoration:none;
+  font-size:clamp(1rem,2.55vw,2rem);
+  font-weight:800;
+  line-height:1.4;
+  word-break:keep-all;
+}
+.install-link::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  clip-path:var(--cut);
+  background:
+    linear-gradient(123deg,transparent 72%,#ffffff08 72% 81%,transparent 81%),
+    linear-gradient(110deg,#14583b,#163d2e);
+  box-shadow:inset .3rem 0 #39be78;
+}
+.install-book {
+  display:grid;
+  place-items:center;
+  width:clamp(2.1rem,5vw,3.65rem);
+  aspect-ratio:1;
+  color:#c8f5cf;
+  background:#ffffff0e;
+  border:1px solid #ffffff40;
+  border-radius:.25rem;
+}
+.install-book svg { width:65%; height:65%; }
+.install-arrow { width:clamp(1.5rem,3.5vw,2.6rem); height:auto; color:#b9f1c5; }
+.install-link:is(:hover,:focus-visible)::before { filter:brightness(1.15); }
+.install-link:is(:hover,:focus-visible) .install-arrow { color:#fff; }
+.install-link:focus-visible { outline:3px solid #855100; outline-offset:4px; }
+@media (forced-colors:active) { .install-link { border:2px solid LinkText; } }
 .paths { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.2rem; }
 .path { display:flex; align-items:center; gap:1rem; padding:1.1rem; background:#fff; color:var(--ink); text-decoration:none; border:1px solid var(--rule); }
 .path svg { width:2rem; height:2rem; color:var(--teal); }
