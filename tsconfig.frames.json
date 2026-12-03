@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@minecraft/server": [
+        "./node_modules/minecraft-server-frames"
+      ]
+    },
+    "rootDirs": [
+      "addons/stacked-frames/src",
+      "addons/stacked-frames/BP/scripts"
+    ]
+  },
+  "include": [
+    "addons/stacked-frames/BP/scripts/**/*.js",
+    "addons/stacked-frames/src/**/*.ts"
+  ]
+}

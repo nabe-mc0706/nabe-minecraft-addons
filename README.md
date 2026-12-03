@@ -10,7 +10,7 @@
 
 ## アドオンの入れ方
 
-Windowsでは、配布ページから **重ね置き額縁.mcaddon** を保存し、ダブルクリックしてマイクラで開きます。ワールドの設定でビヘイビアパックを有効にしたら、リソースパックも「使用中」に表示されることをご確認ください。
+Windowsでは、使いたいアドオンの配布ページで「ダウンロード」を押し、保存した **.mcaddon** ファイルをダブルクリックしてマイクラで開きます。ワールドの設定でビヘイビアパックを有効にしたら、リソースパックも「使用中」に表示されることをご確認ください。
 
 押す場所は写真の赤い枠で確認できます。[社員向けのダウンロード手順](https://nabe-mc0706.github.io/nabe-minecraft-addons/install/)・[こどもむけの いれかた](https://nabe-mc0706.github.io/nabe-minecraft-addons/kids/install/)
 
@@ -33,7 +33,7 @@ Windowsでは、配布ページから **重ね置き額縁.mcaddon** を保存�
 
 ---
 
-アドオンを追加する方法は [GUIDE.md](GUIDE.md) を見てね（作者用）
+開発する方は、依存パッケージを `npm ci` で入れた後、`npm run build` で型の検査から配布ファイルとサイトの生成まで実行できます。[作者用ガイド](GUIDE.md)
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 このリポジトリは Minecraft 公式とは関係のないファンメイドのアドオン配布ページです。

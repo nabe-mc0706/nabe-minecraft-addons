@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "addons/redstone-cctv/BP/scripts/**/*.js",
+    "addons/redstone-cctv/src/**/*.ts"
+  ],
+  "compilerOptions": {
+    "rootDirs": [
+      "addons/redstone-cctv/src",
+      "addons/redstone-cctv/BP/scripts"
+    ]
+  }
+}
