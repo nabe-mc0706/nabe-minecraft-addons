@@ -103,9 +103,6 @@ def front_page(addons, cards, site_name, kids=False):
     total = f"{count}こ" if kids else f"全 {count} 件"
     missing = "みつかりませんでした。" if kids else "見つかりませんでした。"
     reset = "ぜんぶ みる" if kids else "すべて表示する"
-    about = "このサイトのこと" if kids else "このサイトについて"
-    whos = ("なべが つくった アドオンで あそべます。つくりかたが きになったら、「じぶんで しくみを みる」を おしてみてください。"
-             if kids else "なべが制作したマイクラ統合版のアドオンを無料で配布しています。それぞれの作例から、実際のコードと開発時の工夫をご覧いただけます。")
     guide_link = "アドオンの いれかた" if kids else "ダウンロード<wbr>手順はこちら"
     platform = "マイクラ とうごうばん" if kids else "マインクラフト 統合版"
     cube = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 10 5v10l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v10"/></svg>'
@@ -121,7 +118,6 @@ def front_page(addons, cards, site_name, kids=False):
 <a class="install-link" href="install/"><span class="install-book" aria-hidden="true">{BOOK}</span><span>{guide_link}</span>
 <svg class="install-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
 </div></div>
-<section id="about" class="shell section about"><h2 class="s-title">{about}</h2><p>{whos}</p></section>
 <script src="{asset_root}gallery.js" defer></script>'''
 
 

@@ -1,7 +1,9 @@
 """The Redstone CCTV installation walkthrough and annotated source excerpts."""
 from html import escape
+from pathlib import Path
 
 from frame_guide import source_url
+from install_guide import image_dimensions
 from showroom import download
 
 ACTIVATION = "https://help.minecraft.net/hc/en-us/articles/24120525083533-How-to-activate-Minecraft-Add-On"
@@ -63,11 +65,15 @@ INSTALL_GROUPS = (
 def install_figure(key, root, file_name, kids):
     """Use photos for play and readable visual guides for menus that change."""
     if key.endswith((".webp", ".svg")):
-        url = (root + "guide-media/" if key.endswith(".svg") else root + "addons/redstone-cctv/images/") + key
+        media = "guide-media/" if key.endswith(".svg") else "addons/redstone-cctv/images/"
+        url = root + media + key
+        repo = Path(__file__).resolve().parents[1]
+        directory = repo / "site" if key.endswith(".svg") else repo
+        dimensions = image_dimensions(directory / media / key)
         caption = ("マイクラの しゃしん" if kids else "統合版の実際の画面") if key != "studio.webp" else "カメラスタジオの例（Mac）"
         zoom = "おおきく みる" if kids else "画像を大きく見る"
         return (f'<figure><a href="{url}" target="_blank" rel="noopener" aria-label="{zoom}">'
-                f'<img src="{url}" alt="{caption}" loading="lazy"></a><figcaption>{caption}'
+                f'<img src="{url}" {dimensions} alt="{caption}" loading="lazy"></a><figcaption>{caption}'
                 f'<a href="{url}" target="_blank" rel="noopener">{zoom} ↗</a></figcaption></figure>')
     if key == "receiver-settings":
         caption = "モニターの したの ボタン" if kids else "監視モニターの下段"
