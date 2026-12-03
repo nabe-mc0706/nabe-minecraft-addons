@@ -1,0 +1,1128 @@
+{
+  "namespace": "nabe_cctv_hud",
+  "cctv_view_signal": {
+    "type": "panel",
+    "size": [56, 1],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [0, 0],
+    "layer": 38,
+    "controls": [
+      {"frame_marker@nabe_cctv_hud.cctv_frame_stripe": {}}
+    ]
+  },
+  "cctv_frame_stripe": {
+    "type": "panel",
+    "size": [56, 1],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [0, 0],
+    "layer": 8,
+    "visible": false,
+    "bindings": [
+      {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_title_text_string - 'CCTV_FRAME | ') = #hud_title_text_string)) and (not (#hud_title_text_string = 'CCTV_FRAME | END')))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "background": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/zero",
+          "size": [56, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [0, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 0
+        }
+      },
+      {
+        "start": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/lead",
+          "size": [4, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [0, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1
+        }
+      },
+      {
+        "stop": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/end",
+          "size": [4, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [52, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1
+        }
+      },
+      {
+        "data_0": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [4, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[0]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_1": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [5, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[1]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_2": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [6, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[2]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_3": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [7, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[3]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_4": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [8, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[4]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_5": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [9, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[5]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_6": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [10, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[6]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_7": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [11, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[7]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_8": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [12, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[8]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_9": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [13, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[9]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_10": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [14, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[10]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_11": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [15, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[11]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_12": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [16, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[12]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_13": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [17, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[13]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_14": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [18, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[14]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_15": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [19, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[15]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_16": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [20, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[16]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_17": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [21, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[17]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_18": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [22, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[18]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_19": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [23, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[19]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_20": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [24, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[20]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_21": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [25, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[21]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_22": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [26, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[22]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_23": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [27, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[23]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_24": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [28, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[24]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_25": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [29, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[25]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_26": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [30, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[26]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_27": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [31, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[27]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_28": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [32, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[28]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_29": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [33, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[29]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_30": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [34, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[30]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_31": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [35, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[31]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_32": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [36, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[32]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_33": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [37, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[33]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_34": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [38, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[34]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_35": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [39, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[35]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_36": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [40, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[36]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_37": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [41, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[37]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_38": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [42, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[38]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_39": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [43, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[39]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_40": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [44, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[40]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_41": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [45, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[41]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_42": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [46, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[42]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_43": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [47, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[43]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_44": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [48, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[44]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_45": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [49, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[45]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_46": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [50, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[46]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "data_47": {
+          "type": "image",
+          "texture": "textures/ui/cctv/signals/one",
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [51, 0],
+          "keep_ratio": false,
+          "bilinear": false,
+          "layer": 1,
+          "visible": false,
+          "bindings": [
+            {"binding_name": "#hud_title_text_string", "binding_type": "global"},
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_title_text_string - '[47]') = #hud_title_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
