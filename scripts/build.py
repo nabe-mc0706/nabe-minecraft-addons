@@ -392,8 +392,8 @@ def build_site(config: dict, addons: list[dict]) -> None:
                   "downloadUrl": base_url + "downloads/" + quote(a["download_name"])}, kids, detail + (a["hero"] or "icon.png"))
 
         install_title = "アドオンの いれかた" if kids else "ダウンロード手順"
-        install_desc = ("あかい わくと おなじ ばしょを おして、すきな アドオンを ワールドに いれます。" if kids else
-                        "Windows で好きなアドオンを選び、ダウンロードしてワールドで有効にする手順を、赤枠付きの写真と説明図で紹介します。")
+        install_desc = ("すきな アドオンを えらんで、じぶんの ワールドで あそぶまでの いれかたです。" if kids else
+                        "アドオンをダウンロードし、マイクラ統合版のワールドで使えるようにする手順を紹介します。")
         page("install/", f"{install_title} | {edition_name}", install_desc, render_install(media, kids),
              {"@context": "https://schema.org", "@type": "WebPage", "name": install_title}, kids)
         home_desc = ("なべが つくった アドオンで あそべます。マイクラへの いれかたも、しゃしんで わかります。" if kids else
