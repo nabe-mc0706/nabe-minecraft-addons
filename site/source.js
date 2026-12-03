@@ -6,6 +6,17 @@
   const files = JSON.parse(el("files").textContent);
   const byPath = new Map(files.map(file => [file.path, file]));
   const primary = byPath.has("BP/scripts/main.js") ? "BP/scripts/main.js" : files[0].path;
+  // Keep links to the previous release's script names usable after the reorganization.
+  const renamedScripts = {
+    "camera-appearance": "camera/appearance", "camera-previews": "camera/previews",
+    "camera-program": "camera/program", "camera-recovery": "camera/recovery",
+    "receiver-effects": "receiver/effects", "receiver-list": "receiver/list",
+    "receiver-targets": "receiver/targets", "return-remote": "items/return-remote",
+    "makecode-ui": "ui/makecode-ui", "saved-photos": "photo/saved-photos",
+    "studio-bridge": "studio/bridge", "studio-transfer": "studio/transfer",
+    "block_models": "block-models", "frame_item_variants": "frame-item-variants",
+    "item_sprites": "item-sprites", "scan_existing_frames": "scan-existing-frames",
+  };
   const pageLength = 100;
   const catalog = el("catalog"), tree = el("tree"), status = el("status");
   const narrow = window.matchMedia("(max-width: 740px)");
@@ -227,7 +238,14 @@
     if (latestURL === location.href) return;
     latestURL = location.href;
     const url = new URL(location.href), path = url.searchParams.get("file") || primary;
-    const file = byPath.get(path);
+    const oldName = /^BP\/scripts\/([a-z_-]+)\.js$/.exec(path)?.[1];
+    const renamed = oldName && Object.hasOwn(renamedScripts, oldName) && "BP/scripts/" + renamedScripts[oldName] + ".js";
+    const file = byPath.get(path) || byPath.get(renamed);
+    if (file && path !== file.path) {
+      url.searchParams.set("file", file.path);
+      history.replaceState(null, "", url);
+      latestURL = url.href;
+    }
     const mode = url.searchParams.get("view");
     const pretty = file?.path.endsWith(".json") && (mode === "formatted" || (!mode && !url.hash));
     const fragment = /^#L([1-9]\d*)$/.exec(url.hash);
