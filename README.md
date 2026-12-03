@@ -25,6 +25,10 @@ Windowsでは、使いたいアドオンの配布ページで「ダウンロー�
 | [重ね置き額縁](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/) | かんばんに額縁を重ねて家具づくり。タンスの取っ手、松明の壁かざり、トイレットペーパー、タオルかけの作例を写真で紹介 |
 | [防犯カメラ](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/redstone-cctv/) | 壁に付けたカメラを、受信機とレバーで映せます。カメラを映す順番や秒数をブロックで組めます。 |
 
+## 重ね置き額縁を外すとき
+
+ハサミを持ち、しゃがんで専用額縁を使うと、同じ次元の8ブロック以内にある自分の額縁と中身を持ち物に回収できます。設置者の記録がない旧版の額縁は一つずつ選んでください。各地で回収してから、ワールドを保存して両方のパックを外します。[回収手順](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/#uninstall)
+
 ## 額縁のしくみを知りたい人へ
 
 - 看板に額縁を重ね、石の取っ手を取り付けて回すまでを、統合版で撮影した4枚の写真と配布版のコードで解説します。[社員向けの技術解説](https://nabe-mc0706.github.io/nabe-minecraft-addons/addons/stacked-frames/tech/)

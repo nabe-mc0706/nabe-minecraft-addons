@@ -11,12 +11,16 @@
     "build:packs": "node tools/build-packs.mjs",
     "build:dev": "node tools/build-packs.mjs --dev",
     "build": "npm run build:packs && python3 scripts/build.py",
-    "test": "node --test dev/redstone-cctv/migration.test.mjs"
+    "test": "node --test \"dev/**/*.test.mjs\"",
+    "lint": "eslint addons"
   },
   "devDependencies": {
     "@minecraft/server": "2.11.0",
     "@minecraft/server-ui": "2.3.0",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
     "esbuild": "0.25.12",
+    "eslint": "10.16.0",
     "minecraft-server-frames": "npm:@minecraft/server@2.3.0",
     "sucrase": "3.35.1",
     "typescript": "5.9.3"
