@@ -34,6 +34,7 @@ jobs:
 
       - run: npm ci
       - run: npm run check:packs
+      - run: npm run lint
       - run: npm test
       - name: 画面の参照先と保存写真を照合する
         run: |
