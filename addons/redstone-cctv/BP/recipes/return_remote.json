@@ -1,0 +1,10 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shapeless": {
+    "description": { "identifier": "cctv:return_remote" },
+    "tags": ["crafting_table"],
+    "unlock": [{ "item": "minecraft:redstone" }],
+    "ingredients": [{ "item": "minecraft:redstone" }, { "item": "minecraft:stone_button" }],
+    "result": { "item": "cctv:return_remote", "count": 1 }
+  }
+}
