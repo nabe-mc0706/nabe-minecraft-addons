@@ -19,8 +19,8 @@ PACK_NAMES = {"BP": "ビヘイビアパック", "RP": "リソースパック"}
 TYPES = {".js": "JavaScript", ".json": "JSON", ".mcfunction": "コマンド",
          ".mcstructure": "構造データ", ".png": "画像", ".tga": "画像データ"}
 NOTE_DIR = Path(__file__).resolve().parent
-DECLARATION = re.compile(r"^\s*(?:export\s+)?(?:async\s+)?function\s*\*?\s*(\w+)\s*\(")
-LOCAL_ARROW = re.compile(r"^\s*const\s+(\w+)\s*=\s*(?:async\s+)?(?:\([^)]*\)|\w+)\s*=>")
+DECLARATION = re.compile(r"^\s*(?:export\s+|return\s+)?(?:async\s+)?function\s*\*?\s*(\w+)\s*\(")
+LOCAL_ARROW = re.compile(r"^\s*(?:export\s+)?const\s+(\w+)\s*=\s*(?:async\s+)?(?:\([^)]*\)|\w+)\s*=>")
 
 
 def function_notes(source: list[str], notes: dict, path: str) -> dict:
@@ -175,9 +175,9 @@ def build_source(addon: dict, output_dir: Path, kids: bool = False) -> None:
     name, version = addon["name"], addon["version"]
     raw_list = ''.join(f'<li><a href="{html.escape(e["raw"])}">{html.escape(e["path"])}</a></li>' for e in entries)
     shortcuts = (
-        ("BP/scripts/main.js", say("レバーで映す", "レバーを おすと？")),
-        ("BP/scripts/receiver-targets.js", say("カメラを選んで保存する", "チェックを おぼえる")),
-        ("BP/scripts/camera-program.js", say("映し方の命令を見る", "カメラの めいれい"))
+        ("BP/scripts/receiver/redstone.js", say("レバーで映す", "レバーを おすと？")),
+        ("BP/scripts/receiver/targets.js", say("カメラを選んで保存する", "チェックを おぼえる")),
+        ("BP/scripts/camera/program.js", say("映し方の命令を見る", "カメラの めいれい"))
     ) if camera else (
         ("BP/scripts/main.js", say("操作を受け取る", "がくぶちを おすと？")),
         ("BP/entities/frame.json", say("額縁の状態を決める", "どこに しまう？")),
