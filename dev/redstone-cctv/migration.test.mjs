@@ -55,17 +55,47 @@ function migrate(store) {
 // Exercise the shipped world-facing adapters with a deterministic property store.
 const serverModule = 'data:text/javascript,' + encodeURIComponent(`
   export const world = globalThis.cctvTestWorld;
-  export const system = {currentTick:0};
-  export const GameMode = {Spectator:'spectator'};
-  export const InputPermissionCategory = {LateralMovement:2};
+  export const system = globalThis.cctvTestSystem;
+  export const GameMode = {Spectator:'Spectator', Survival:'Survival', Creative:'Creative', Adventure:'Adventure'};
+  export const InputPermissionCategory = {LateralMovement:4, Jump:6, Sneak:5};
+  export const ButtonState = {Pressed:'Pressed', Released:'Released'};
+  export const InputButton = {Jump:'Jump', Sneak:'Sneak'};
+  export const InputMode = {KeyboardAndMouse:'KeyboardAndMouse'};
+  export const HudElement = {Hotbar:1};
+  export const HudVisibility = {Hide:0, Reset:1};
+  export const EasingType = {};
+  export class ItemStack {}
+`);
+const uiModule = 'data:text/javascript,' + encodeURIComponent(`
+  export class ActionFormData {}
+  export class ModalFormData {}
+  export class MessageFormData {}
+  export const FormCancelationReason = {};
 `);
 const loader = `export function resolve(id, context, next) {
+  if (id === '@minecraft/server-ui') return {url: ${JSON.stringify(uiModule)}, shortCircuit:true};
   if (id === '@minecraft/server') return {url: ${JSON.stringify(serverModule)}, shortCircuit:true};
   return next(id, context);
 }`;
 register('data:text/javascript,' + encodeURIComponent(loader), import.meta.url);
 globalThis.cctvTestWorld = new WorldSave();
-const {RECOVERY, recoverCamera} = await import('../../addons/redstone-cctv/BP/scripts/camera/recovery.js');
+globalThis.cctvTestWorld.afterEvents = {playerInventoryItemChange:{subscribe() {}}};
+globalThis.cctvTestSystem = {
+  currentTick:0, timers:[],
+  runTimeout(callback, delay) { this.timers.push({tick:this.currentTick + delay, callback}); },
+  tick(count) {
+    for (let i = 0; i < count; i++) {
+      this.currentTick++;
+      const due = this.timers.filter(timer => timer.tick <= this.currentTick);
+      this.timers = this.timers.filter(timer => timer.tick > this.currentTick);
+      for (const {callback} of due) callback();
+    }
+  },
+};
+const {
+  RECOVERY, RECOVERY_COPY, RECOVERY_BACKUP, beginRecovery, forgetRecovery,
+  hasRecovery, lockMovement, recoverCamera, recoveryHint, runProgramCommand,
+} = await import('../../addons/redstone-cctv/BP/scripts/camera/recovery.js');
 const {read, records, write} = await import('../../addons/redstone-cctv/BP/scripts/storage/records.js');
 const {readTargets, saveTargets} = await import('../../addons/redstone-cctv/BP/scripts/receiver/targets.js');
 
@@ -259,14 +289,14 @@ test('camera recovery accepts the old markers, old pose and v2, and retains a fu
     assert.ok(recoverCamera(player));
     assert.equal(player.getDynamicProperty(RECOVERY), undefined);
   }
-  assert.equal(permissions.get(2), true);
+  assert.equal(permissions.get(4), true);
   const pose = {dimension, location:{x:3.125, y:61, z:-8.5}, rotation:{x:-17, y:127}, mode:'creative', movement:[4]};
   for (const record of [pose, {...pose, version:1}]) {
     player.setDynamicProperty(RECOVERY, entry(record));
     assert.ok(recoverCamera(player));
     assert.deepEqual(player.location, pose.location);
     assert.deepEqual(player.rotation, pose.rotation);
-    assert.equal(player.mode, 'creative');
+    assert.equal(player.mode, 'Creative');
     assert.equal(permissions.get(4), true);
     assert.equal(player.getDynamicProperty(RECOVERY), undefined);
   }
@@ -276,4 +306,315 @@ test('camera recovery accepts the old markers, old pose and v2, and retains a fu
   assert.equal(recoverCamera(player), false);
   assert.equal(warning.mock.callCount(), 1);
   assert.equal(player.getDynamicProperty(RECOVERY), future);
+});
+
+const {runCameraProgram} = await import('../../addons/redstone-cctv/BP/scripts/camera/playback.js');
+const {returnWithRemote} = await import('../../addons/redstone-cctv/BP/scripts/camera/session.js');
+const {directExitAction, sessionRules} = await import('../../addons/redstone-cctv/BP/scripts/camera/session-rules.js');
+const {onPower, recheckReceiverPower} = await import('../../addons/redstone-cctv/BP/scripts/receiver/redstone.js');
+const {sessions} = await import('../../addons/redstone-cctv/BP/scripts/runtime/state.js');
+
+function makePlayer(id) {
+  const store = new WorldSave();
+  const permissions = new Map([[4,true], [5,false], [6,false]]);
+  const history = {permissions:[], messages:[], commands:[], clears:0, fovClears:0, teleports:0};
+  const player = {
+    id, isValid:true, dimension:{id:dimension}, location:{x:1,y:63,z:-6},
+    rotation:{x:-15,y:159}, mode:'Adventure', store, history, permissions, selectedSlotIndex:0,
+    getDynamicProperty: key => store.getDynamicProperty(key),
+    setDynamicProperty: (key, value) => store.setDynamicProperty(key, value),
+    getGameMode() { return this.mode; },
+    setGameMode(value) { this.mode = value; },
+    getRotation() { return {...this.rotation}; },
+    teleport(location, options) {
+      history.teleports++;
+      this.location = {...location};
+      if (options.dimension) this.dimension = options.dimension;
+      if (options.rotation) this.rotation = {...options.rotation};
+    },
+    inputInfo:{lastInputModeUsed:'KeyboardAndMouse', getButtonState() { return 'Released'; }},
+    inputPermissions:{
+      isPermissionCategoryEnabled: category => permissions.get(category),
+      setPermissionCategory(category, enabled) {
+        history.permissions.push([category,enabled]);
+        permissions.set(category,enabled);
+      },
+    },
+    camera:{clear() { history.clears++; }, setFov() { history.fovClears++; }},
+    runCommand(command) {
+      history.commands.push(command);
+      if (command.startsWith('tp @s')) {
+        const [yaw, pitch] = command.split(' ').slice(-2).map(Number);
+        this.rotation = {x:pitch,y:yaw};
+      }
+      return {successCount:1};
+    },
+    onScreenDisplay:{setActionBar() {}, setTitle() {}},
+    sendMessage(message) { history.messages.push(message); },
+    getComponent() { return {container:{size:1, getItem:() => ({typeId:'cctv:return_remote'})}}; },
+  };
+  return player;
+}
+
+test('a corrupt primary is archived and the independent copy restores the original pose after a delayed dimension turn', () => {
+  const player = makePlayer('dimensional-recovery');
+  const original = {dimension, location:player.location, rotation:player.getRotation()};
+  beginRecovery(player, {position:original, mode:player.mode, camera:true});
+  lockMovement(player, 4);
+  lockMovement(player, 5);
+  lockMovement(player, 6);
+  const mirror = from(player.store, RECOVERY_COPY).pending;
+  assert.equal(mirror['movement:4'], true);
+  assert.ok(!('movement:5' in mirror) && !('movement:6' in mirror));
+  player.mode = 'Spectator';
+  player.teleport({x:12,y:78,z:3}, {dimension:{id:'minecraft:nether'}, rotation:{x:0,y:20}});
+  player.setDynamicProperty(RECOVERY, 'truncated{');
+  assert.equal(recoverCamera(player), false);
+  assert.equal(player.getDynamicProperty(RECOVERY_BACKUP), 'truncated{');
+  assert.equal(player.mode, 'Adventure');
+  assert.equal(player.dimension.id, dimension);
+  assert.deepEqual(player.location, original.location);
+  assert.deepEqual([...player.permissions], [[4,true],[5,false],[6,false]]);
+  assert.deepEqual(player.history.permissions, [[4,false],[4,true]]);
+  const clock = globalThis.cctvTestSystem;
+  clock.tick(24);
+  player.rotation = {x:0,y:20}; // A late client packet from the loading screen.
+  clock.tick(7);
+  assert.equal(recoverCamera(player), false);
+  assert.deepEqual(player.rotation, {x:0,y:20});
+  clock.tick(1);
+  assert.deepEqual(player.rotation, original.rotation);
+  assert.ok(hasRecovery(player));
+  clock.tick(10);
+  assert.ok(!hasRecovery(player));
+  assert.equal(player.history.clears, 1);
+  assert.deepEqual(player.history.commands, ['tp @s ~ ~ ~ 159 -15']);
+});
+
+test('future envelope, pending operation or nested pose stays byte-for-byte intact before touching any known step', t => {
+  const warning = t.mock.method(console, 'warn', () => {});
+  const extended = [
+    {version:8, pending:{camera:true}, future:[]},
+    {version:2, pending:{camera:true}, nextVersionMetadata:[1]},
+    {version:2, pending:{camera:true, nextOperation:{enabled:true}}},
+    {version:2, pending:{camera:true, position:{dimension, location:{x:0,y:0,z:0,height:24}, rotation:{x:0,y:0}}}},
+    {version:2, pending:{camera:true, 'movement:999':true}},
+  ];
+  for (const [id, record] of extended.entries()) {
+    const player = makePlayer('future-' + id);
+    const raw = JSON.stringify(record, null, 2);
+    const previous = entry({version:2, pending:{camera:true}});
+    player.setDynamicProperty(RECOVERY, raw);
+    player.setDynamicProperty(RECOVERY_COPY, previous);
+    player.store.writes.length = 0;
+    for (let attempt = 0; attempt < 12; attempt++) assert.equal(recoverCamera(player, true), false);
+    assert.deepEqual(player.store.writes, []);
+    assert.equal(player.getDynamicProperty(RECOVERY), raw);
+    assert.equal(player.getDynamicProperty(RECOVERY_COPY), previous);
+    assert.equal(player.history.clears, 0);
+    assert.match(player.history.messages[0], /新しい版/);
+    assert.equal(player.history.messages.length, 1);
+    assert.throws(() => beginRecovery(player, {}), /pending/);
+  }
+  assert.equal(warning.mock.callCount(), extended.length);
+});
+
+test('old damaged data is retained before resuming, reports a partial return, and only changes documented permissions', t => {
+  t.mock.method(console, 'warn', () => {});
+  const player = makePlayer('legacy-damage');
+  const existingBackup = 'first broken record';
+  player.setDynamicProperty(RECOVERY_BACKUP, existingBackup);
+  const bad = entry({version:2, pending:{camera:true, mode:null, 'movement:5':false, 'movement:6':true}});
+  player.setDynamicProperty(RECOVERY, bad);
+  player.store.reject = key => key.startsWith(RECOVERY_BACKUP);
+  assert.equal(recoverCamera(player), false);
+  assert.equal(player.getDynamicProperty(RECOVERY), bad);
+  assert.equal(player.history.clears, 0);
+  assert.deepEqual(player.history.permissions, []);
+  player.store.reject = () => false;
+  globalThis.cctvTestSystem.tick(20);
+  assert.equal(recoverCamera(player), false); // Original mode cannot be confirmed.
+  assert.ok(!hasRecovery(player));
+  assert.equal(player.getDynamicProperty(RECOVERY_BACKUP), existingBackup);
+  assert.equal(player.getDynamicProperty(RECOVERY_BACKUP + '_1'), bad);
+  assert.equal(player.history.clears, 1);
+  assert.deepEqual(player.history.permissions, [[6,true]]);
+  assert.equal(player.mode, 'Adventure');
+  assert.equal(player.history.teleports, 0);
+  assert.ok(player.history.messages.some(message => message.includes('すべて確認できない')));
+  beginRecovery(player, {});
+  assert.ok(recoverCamera(player));
+});
+
+test('failed restoration pauses after bounded retries and can be resumed without discarding the remaining duty', t => {
+  const warning = t.mock.method(console, 'warn', () => {});
+  const player = makePlayer('paused-recovery');
+  let changes = 0;
+  const set = player.inputPermissions.setPermissionCategory;
+  player.inputPermissions.setPermissionCategory = () => { changes++; throw Error('Not loaded'); };
+  beginRecovery(player, {camera:true, 'movement:4':true});
+  for (let i = 0; i < 130; i++) {
+    assert.equal(recoverCamera(player), false);
+    globalThis.cctvTestSystem.tick(20);
+  }
+  assert.equal(changes, 6);
+  assert.equal(warning.mock.callCount(), 1);
+  assert.equal(player.history.messages.length, 1);
+  assert.match(recoveryHint(player), /一時停止/);
+  assert.deepEqual(from(player.store, RECOVERY).pending, {'movement:4':true});
+  assert.deepEqual(from(player.store, RECOVERY_COPY).pending, {'movement:4':true});
+  player.inputPermissions.setPermissionCategory = set;
+  assert.ok(recoverCamera(player, true));
+  assert.equal(player.history.clears, 1);
+  assert.ok(!hasRecovery(player));
+});
+
+test('session kinds route remote, input, redstone restart and manual/timed patrol exits', () => {
+  const expectations = {
+    edit:['angle', false, false], capture:['none', false, false],
+    preview:['view', true, false], red:['view', true, true], pick:['view', true, true],
+    inspect:['view', true, false], program:['program', true, true],
+  };
+  for (const [kind, expected] of Object.entries(expectations)) {
+    const rules = sessionRules(kind);
+    assert.deepEqual([rules.input, rules.remote, rules.signalRestart], expected);
+  }
+  for (const [kind, patrol, manual, timed] of [
+    ['red',false,'endRed','endRed'], ['red',true,'captureAndStop','endRed'],
+    ['pick',false,'grid','grid'], ['pick',true,'captureAndGrid','captureAndFinish'],
+    ['inspect',false,'finishQuietly','finishQuietly'], ['inspect',true,'captureAndStopQuietly','captureAndStopQuietly'],
+    ['capture',false,'stopQuietly','stopQuietly'], ['preview',false,'captureAndStop','captureAndStop'],
+  ]) {
+    const session = {kind, receiverKey, queue:patrol ? [{},{}] : undefined};
+    assert.equal(directExitAction(session, false), manual);
+    assert.equal(directExitAction(session, true), timed);
+  }
+});
+
+function makeReceiverBlock() {
+  let powered = false;
+  let reads = 0;
+  let power = 0;
+  return {
+    dimension:{id:dimension}, location:receiver.pos,
+    permutation:{getState:() => powered, withState:(_key, next) => next},
+    setPermutation(next) { powered = next; },
+    getRedstonePower() { reads++; return power; },
+    supply(level) { power = level; },
+    get reads() { return reads; },
+  };
+}
+
+test('redstone awaits failed selection, never owns a session on preparation errors, and catches a rejected scheduler after acquiring FOV', async t => {
+  const warning = t.mock.method(console, 'warn', () => {});
+  const world = globalThis.cctvTestWorld;
+  const player = makePlayer(receiver.owner);
+  player.location = receiver.pos;
+  world.getAllPlayers = () => [player];
+  const block = makeReceiverBlock();
+  const zoom = {enabled:true, blocks:[{type:'zoom', mode:'set', easeTime:0}], exit:{exitFade:false, autoEndAtFinish:true}};
+  write(receiverKey, {...receiver, targets:{revision:20,pages:1}, program:zoom});
+  await onPower({block, previousPowerLevel:0, powerLevel:12});
+  assert.match(warning.mock.calls[0].arguments[0], /Missing CCTV target page/);
+  assert.ok(!sessions.has(player.id) && !hasRecovery(player));
+  assert.equal(player.history.clears, 0);
+
+  write(receiverKey, {...receiver, program:zoom});
+  await onPower({block, previousPowerLevel:12, powerLevel:0});
+  globalThis.cctvTestSystem.waitTicks = () => Promise.reject(Error('Timer rejected'));
+  const task = onPower({block, previousPowerLevel:0, powerLevel:12});
+  assert.equal(sessions.get(player.id)?.kind, 'program');
+  assert.deepEqual(from(player.store, RECOVERY_COPY).pending, {fov:true, 'keepDisabled:6':true, 'keepDisabled:5':true});
+  await task;
+  assert.ok(!sessions.has(player.id) && !hasRecovery(player));
+  assert.equal(player.history.fovClears, 1);
+  assert.equal(player.history.clears, 0);
+  assert.equal(warning.mock.callCount(), 2);
+  assert.match(warning.mock.calls[1].arguments[0], /Timer rejected/);
+});
+
+test('a stale playback rejection cannot stop the replacement session', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const player = makePlayer('replacement-program');
+  let rejectTimer;
+  globalThis.cctvTestSystem.waitTicks = () => new Promise((_resolve, reject) => { rejectTimer = reject; });
+  const program = {blocks:[{type:'zoom',mode:'set',easeTime:0}], exit:{exitFade:false}};
+  const old = runCameraProgram(player, '', program, true);
+  assert.ok(sessions.has(player.id));
+  returnWithRemote(player);
+  const replacement = {kind:'preview'};
+  beginRecovery(player, {camera:true});
+  sessions.set(player.id, replacement);
+  rejectTimer(Error('Late timer'));
+  await old;
+  assert.equal(sessions.get(player.id), replacement);
+  assert.deepEqual(from(player.store, RECOVERY).pending, {camera:true});
+  returnWithRemote(player);
+});
+
+test('powered-only polling reconciles a missed fall, and distinct short pulses start exactly once', async t => {
+  const world = globalThis.cctvTestWorld;
+  const player = makePlayer(receiver.owner);
+  player.location = receiver.pos;
+  world.getAllPlayers = () => [player];
+  const block = makeReceiverBlock();
+  // Count preparation attempts through a missing selection page. No view or item changes.
+  const warning = t.mock.method(console, 'warn', () => {});
+  const program = {enabled:true, blocks:[{type:'wait',seconds:2}]};
+  write(receiverKey, {...receiver, targets:{revision:28,pages:1}, program});
+  for (let i = 0; i < 100; i++) recheckReceiverPower(block);
+  assert.equal(block.reads, 0);
+  globalThis.cctvTestSystem.tick(1);
+  block.supply(15);
+  await onPower({block, previousPowerLevel:0, powerLevel:15});
+  await onPower({block, previousPowerLevel:0, powerLevel:15});
+  await onPower({block, previousPowerLevel:15, powerLevel:8});
+  assert.equal(warning.mock.callCount(), 1);
+  globalThis.cctvTestSystem.tick(1);
+  await onPower({block, previousPowerLevel:0, powerLevel:15}); // Brief low between scheduled checks.
+  assert.equal(warning.mock.callCount(), 2);
+  block.supply(0);
+  recheckReceiverPower(block);
+  assert.equal(block.reads, 1);
+  assert.equal(block.permutation.getState(), false);
+  recheckReceiverPower(block);
+  assert.equal(block.reads, 1);
+});
+
+test('only acquired effects remain journalled across rejected commands and an in-progress FOV clear', () => {
+  const player = makePlayer('camera-effect-ownership');
+  beginRecovery(player, {});
+  assert.equal(runProgramCommand(player,'attach_to_entity @e', () => false), false);
+  assert.deepEqual(from(player.store, RECOVERY).pending, {});
+  assert.equal(runProgramCommand(player,'fov_set 45', () => true), true);
+  assert.equal(runProgramCommand(player,'fov_set 25', () => false), false);
+  assert.equal(runProgramCommand(player,'fov_clear ease 3 in_out_sine', () => true), true);
+  assert.deepEqual(from(player.store, RECOVERY_COPY).pending, {fov:true});
+  assert.ok(recoverCamera(player));
+  assert.equal(player.history.fovClears, 1);
+  assert.equal(player.history.clears, 0);
+});
+
+test('only login recovery reinstates previously disabled bedside controls when Bedrock resets them', () => {
+  for (const rejoin of [false, true]) {
+    const player = makePlayer('input-login-' + rejoin);
+    beginRecovery(player, {camera:true}, true);
+    const record = from(player.store, RECOVERY);
+    assert.equal(record.version, 3);
+    assert.equal(record.inputPolicy,'preserve-disabled');
+    assert.deepEqual(record.pending, {camera:true,'keepDisabled:6':true,'keepDisabled:5':true});
+    lockMovement(player, 4);
+    // In an uninterrupted session an external system may grant its own keys.
+    // Bedrock also re-enables the same keys automatically at the next login.
+    player.permissions.set(5, true);
+    player.permissions.set(6, true);
+    if (rejoin) forgetRecovery(player.id);
+    player.setDynamicProperty(RECOVERY,'damaged at logout');
+    assert.ok(recoverCamera(player));
+    assert.equal(player.permissions.get(4), true);
+    assert.equal(player.permissions.get(5), !rejoin);
+    assert.equal(player.permissions.get(6), !rejoin);
+    assert.equal(player.getDynamicProperty(RECOVERY_BACKUP), 'damaged at logout');
+    assert.ok(!hasRecovery(player));
+  }
 });
