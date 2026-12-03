@@ -7,10 +7,11 @@ import {
   handleButtonInput, handlePlayerLeave, handlePlayerSpawn, tickSessions, useRemoteOnTarget,
 } from './runtime/player.js';
 import { migrateWorldRecords } from './storage/migration.js';
+import { invalidateRecord } from './storage/records.js';
 
 function startCctv() {
   world.afterEvents.worldLoad.subscribe(() => {
-    system.runJob(migrateWorldRecords(world, (key, error) => console.warn('[CCTV] ' + key + ': ' + error)));
+    system.runJob(migrateWorldRecords(world, (key, error) => console.warn('[CCTV] ' + key + ': ' + error), invalidateRecord));
   });
   system.beforeEvents.startup.subscribe(registerComponents);
   world.beforeEvents.playerInteractWithBlock.subscribe(useRemoteOnTarget);
