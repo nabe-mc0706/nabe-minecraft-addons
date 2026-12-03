@@ -1,5 +1,5 @@
 import { world } from '@minecraft/server';
-import { LENS_OFFSET, forward, lens, pivot } from './geometry.js';
+import { CAMERA_VIEW_RANGE, LENS_OFFSET, forward, lens, pivot } from './geometry.js';
 import { syncHead } from './heads.js';
 import { read, write } from '../storage/records.js';
 
@@ -22,7 +22,7 @@ export function checkCapture(camera, rotation, sequence) {
   const offset = Math.max(LENS_OFFSET, blockExit + .001);
   try {
     const hit = world.getDimension(camera.dim).getBlockFromRay(lens(camera,rotation,offset),direction,{
-      maxDistance: 48 - (offset - LENS_OFFSET), includeLiquidBlocks: true, includePassableBlocks: true,
+      maxDistance: CAMERA_VIEW_RANGE - (offset - LENS_OFFSET), includeLiquidBlocks: true, includePassableBlocks: true,
     });
     if (hit) {
       result.sight = 'block';

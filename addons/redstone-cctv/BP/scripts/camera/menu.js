@@ -4,7 +4,6 @@ import { saveCameraRotation } from './capture.js';
 import { syncHead } from './heads.js';
 import { begin } from './session.js';
 import { cameraLabel } from '../receiver/list.js';
-import { DEFAULT } from '../receiver/settings.js';
 import { readTargets } from '../receiver/targets.js';
 import { msg, sfx } from '../runtime/state.js';
 import { CAM, blockStatus, cameraList, read, rxOwned, stillOwn, write } from '../storage/records.js';
@@ -20,9 +19,12 @@ async function promptPlacementThumbnail(player, camera) {
   const form = af(
     `サムネイルを設定（${cameraNumber(camera.id)}）`,
     `カメラの向きを合わせて撮影しよう！\n撮影画面で「${keys}」を押すと決定＆撮影できるよ。\n\n自分と手持ちのアイテムを映さずに撮る？`
-  )
-    .button('自分を映さずに撮る\n撮ったら元の視点に戻る', 'textures/ui/cctv/designs/transparent')
-    .button('そのまま撮影する\n今の姿のまま撮影する', ICON);
+  );
+  const subjects = [
+    {hidePlayer:true, label:'自分を映さずに撮る\n撮ったら元の視点に戻る', icon:'textures/ui/cctv/designs/transparent'},
+    {hidePlayer:false, label:'そのまま撮影する\n今の姿のまま撮影する', icon:ICON},
+  ];
+  for (const subject of subjects) form.button(subject.label, subject.icon);
   const response = await showReady(player, form, () => player.isValid);
   if (!player.isValid) return;
   const current = stillOwn(player, camera.k, camera.id);
@@ -31,12 +33,9 @@ async function promptPlacementThumbnail(player, camera) {
     msg(player, `${cameraNumber(camera.id)}を置いたよ。カメラを右クリックしていつでもサムネイルを撮り直せるよ！`);
     return;
   }
-  begin(player, { ...current, k: camera.k }, 'edit', DEFAULT, '', undefined, true, response.selection === 0);
+  const subject = subjects[response.selection];
+  if (subject) begin(player, { ...current, k: camera.k }, {kind:'edit', isPlacement:true, hidePlayer:subject.hidePlayer});
 }
-
-// ---------------------------------------------------------------------------
-// Vanilla Minecraft Stonecutter x Smithing Table Design Selection Studio
-// ---------------------------------------------------------------------------
 
 function resolveDesignScope(player, scope, receiverKey, checkedSet) {
   const all = cameraList(player);
@@ -97,8 +96,8 @@ async function pickDesignTarget(player, receiverKey, checkedSet, currentScope, v
   return picked ?? currentScope;
 }
 
-// Zero-blink Design Studio: all 12 slot selections run 100% client-side via radio_toggle_group!
-// Buttons 0..11 are submitted ONLY when clicking "このデザインで決定！" -> apply & close immediately!
+// 見本の切り替えは画面内で行い、「このデザインで決定！」が押されたときに外観番号を受け取る。
+export const DESIGN_ACTIONS = Object.freeze({back: CAMERA_DESIGNS.length, target: CAMERA_DESIGNS.length + 1});
 
 /** @param {import('@minecraft/server').Player} player
  * @param {{ receiverKey?: string, initialScope?: import('./program-types.js').DesignScope,
@@ -121,10 +120,7 @@ export async function designStudio(player, { receiverKey = '', initialScope = { 
     const firstDesign = cameraFinish(resolved.targets[0]);
     const initIdx = Math.max(0, CAMERA_DESIGNS.findIndex(d => d.id === firstDesign.id));
 
-    // Title tokens:
-    //   §r§d00..11§r  = initial preview slot when form opens
-    //   §r§q00..11§r  = single design shared by ALL target cameras (else §r§qmx§r)
-    //   §r§e00..11§r  = each design equipped by at least one target camera (shows green '使用中' badge!)
+    // タイトルの目印で、最初の見本、全台で同じ外観か、どの外観が装着済みかを画面に伝える。
     let tokens = `§r§d${String(initIdx).padStart(2, '0')}§r`;
     if (equippedIds.size === 1) {
       tokens += `§r§q${String(initIdx).padStart(2, '0')}§r`;
@@ -138,20 +134,16 @@ export async function designStudio(player, { receiverKey = '', initialScope = { 
     }
 
     const form = af(`デザイン変更｜${tokens}`, '');
-    for (let i = 0; i < CAMERA_DESIGNS.length; i++) {
-      form.button(CAMERA_DESIGNS[i].label); // 0..11 (submitted by "このデザインで決定！")
-    }
-    form.button('戻る');             // 12
-    form.button(resolved.label);     // 13 (header target camera switcher)
+    for (const design of CAMERA_DESIGNS) form.button(design.label);
+    form.button('戻る').button(resolved.label);
 
     const response = await showReady(player, form, valid);
     if (!valid() || !response || response.canceled) return 'closed';
     const choice = response.selection ?? -1;
     if (choice < 0) return 'closed';
 
-    // 0..11: User pressed "このデザインで決定！" with design `choice` selected -> apply & close immediately!
-    if (choice < CAMERA_DESIGNS.length) {
-      const pickedDesign = CAMERA_DESIGNS[choice];
+    const pickedDesign = CAMERA_DESIGNS[choice];
+    if (pickedDesign) {
       let applied = 0;
       for (const target of resolved.targets) {
         const current = read(target.k);
@@ -173,12 +165,12 @@ export async function designStudio(player, { receiverKey = '', initialScope = { 
       return 'applied';
     }
 
-    if (choice === 12) {
+    if (choice === DESIGN_ACTIONS.back) {
       sfx(player, 'random.click', 0.5, 0.95);
       return 'back';
     }
 
-    if (choice === 13) {
+    if (choice === DESIGN_ACTIONS.target) {
       sfx(player, 'random.click', 0.5, 1.1);
       scope = await pickDesignTarget(player, receiverKey, checkedSet, scope, valid);
       continue;
@@ -187,33 +179,49 @@ export async function designStudio(player, { receiverKey = '', initialScope = { 
   return 'closed';
 }
 
-export async function cameraMenu(p,k){
-  const c=read(k);
-  if(!c||c.owner!==p.id){msg(p,'このカメラを置いた人が設定できるよ。');return}
-  const design = cameraFinish(c);
-  const a=await choose(p,af(cameraLabel(c),`座標 ${c.pos.x}, ${c.pos.y}, ${c.pos.z}\n横の角度 ${Math.round(c.yaw)}度  縦の角度 ${Math.round(c.pitch)}度\nデザイン ${design.label}\n映像を見ているときは、${eitherViewKey(p)}で自分の視点に戻れるよ。`)
-    .button('実映像を見る',ICON)
-    .button('デザインを変更',`textures/ui/cctv/designs/${design.id}`)
-    .button('視点を調整する（マウス）',ICON)
-    .button('角度を数字で決める')
-    .button('名前を変更')
-    .button('サムネイルを撮り直す', ICON)
-    .button('閉じる'));
-  const current=stillOwn(p,k,c.id);if(!current)return;const rec={k,...current};
-  if(a===0)begin(p,rec,'preview');
-  if(a===1)await designStudio(p,{initialScope:{mode:'single',cameraKey:k,cameraId:current.id}});
-  if(a===2)begin(p,rec,'edit');
-  if (a === 3) {
-    const form = new ModalFormData().title(TAG_EDITOR_FORM + '角度を設定');
-    slide(form,'横の角度（左右）',-180,180,1,Math.round(rec.yaw));
-    slide(form,'縦の角度（大きいほど下向き）',-85,85,1,Math.round(rec.pitch));
-    const angles = await values(p,form);
-    const camera = stillOwn(p,k,c.id);
-    if (angles && camera) {
-      const saved = saveCameraRotation(k,camera,{x:Number(angles[1]),y:Number(angles[0])});
-      begin(p,{k,...saved},'preview');
-    }
+export async function cameraMenu(player, key) {
+  const initial = read(key);
+  if (!initial || initial.owner !== player.id) {
+    msg(player, 'このカメラを置いた人が設定できるよ。');
+    return;
   }
-  if(a===4)await editName(p,rec,()=>!!stillOwn(p,k,c.id));
-  if(a===5)await promptPlacementThumbnail(p,rec);
+  const design = cameraFinish(initial);
+  const {pos, yaw, pitch} = initial;
+  const form = af(cameraLabel(initial),
+    `座標 ${pos.x}, ${pos.y}, ${pos.z}\n横の角度 ${Math.round(yaw)}度  縦の角度 ${Math.round(pitch)}度\nデザイン ${design.label}\n映像を見ているときは、${eitherViewKey(player)}で自分の視点に戻れるよ。`);
+  const options = [
+    {id:'watch', label:'実映像を見る', icon:ICON},
+    {id:'design', label:'デザインを変更', icon:`textures/ui/cctv/designs/${design.id}`},
+    {id:'aim', label:'視点を調整する（マウス）', icon:ICON},
+    {id:'angles', label:'角度を数字で決める'},
+    {id:'name', label:'名前を変更'},
+    {id:'thumbnail', label:'サムネイルを撮り直す', icon:ICON},
+    {id:'close', label:'閉じる'},
+  ];
+  for (const option of options) form.button(option.label, option.icon);
+  const action = options[await choose(player, form)]?.id;
+  const current = stillOwn(player, key, initial.id);
+  if (!current) return;
+  const camera = {...current, k:key};
+  switch (action) {
+    case 'watch': begin(player, camera, {kind:'preview'}); break;
+    case 'aim': begin(player, camera, {kind:'edit'}); break;
+    case 'design':
+      await designStudio(player, {initialScope:{mode:'single', cameraKey:key, cameraId:current.id}});
+      break;
+    case 'angles': {
+      const anglesForm = new ModalFormData().title(TAG_EDITOR_FORM + '角度を設定');
+      slide(anglesForm, '横の角度（左右）', -180, 180, 1, Math.round(camera.yaw));
+      slide(anglesForm, '縦の角度（大きいほど下向き）', -85, 85, 1, Math.round(camera.pitch));
+      const angles = await values(player, anglesForm);
+      const latest = stillOwn(player, key, initial.id);
+      if (angles && latest) {
+        const saved = saveCameraRotation(key, latest, {x:Number(angles[1]), y:Number(angles[0])});
+        begin(player, {...saved, k:key}, {kind:'preview'});
+      }
+      break;
+    }
+    case 'name': await editName(player, camera, () => !!stillOwn(player, key, initial.id)); break;
+    case 'thumbnail': await promptPlacementThumbnail(player, camera); break;
+  }
 }

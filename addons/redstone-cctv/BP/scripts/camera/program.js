@@ -1,3 +1,6 @@
+import { receiverFadeColor, receiverFadeRgb } from '../receiver/fade-colors.js';
+import { receiverReturnsOnPowerOff } from '../receiver/return-condition.js';
+
 // MakeCode風カメラブロックのデータ構造・おてほん・ひらがな/漢字切替・全/cameraコマンド実行エンジン
 
 export const PROGRAM_TITLE = 'カメラプログラム｜';
@@ -284,7 +287,7 @@ export const ALL_EASE_TYPES = [
   { id: 'in_out_elastic', hira: 'りょうほうビヨーン', kan: '両端ゴム弾性' },
 ];
 
-export const FADE_COLORS = [
+export const PROGRAM_FADE_PRESETS = [
   { id: 'black', hira: 'まっくろ', kan: '真っ黒', r: 0, g: 0, b: 0, icon: 'textures/ui/cctv/icons/fade_black' },
   { id: 'white', hira: 'まっしろ（フラッシュ）', kan: '真っ白（フラッシュ）', r: 255, g: 255, b: 255, icon: 'textures/ui/cctv/icons/fade_white' },
   { id: 'blue', hira: 'よるのあお', kan: '夜の青', r: 20, g: 38, b: 78, icon: 'textures/ui/cctv/icons/fade_blue' },
@@ -320,7 +323,8 @@ export function normalizeExit(exit) {
 
 export function defaultProgramFromReceiver(rx, selectedTargetCount) {
   const single = selectedTargetCount === undefined ? !rx?.targets : selectedTargetCount <= 1;
-  if (single && rx?.mode !== 1) {
+  const onPowerOff = receiverReturnsOnPowerOff(rx);
+  if (single && !onPowerOff) {
     const seconds = Number(rx?.seconds ?? DEFAULT_WATCH_SECONDS);
     const duration = Number.isFinite(seconds) ? Math.max(0.05, Math.min(180, seconds)) : DEFAULT_WATCH_SECONDS;
     const id = Number(rx?.cameraId);
@@ -330,9 +334,8 @@ export function defaultProgramFromReceiver(rx, selectedTargetCount) {
     const blocks = [returnKeyBlock()];
     const fadeAtSwitch = rx?.transition === 1;
     if (fadeAtSwitch) {
-      const color = rx?.color === 2 ? { id: 'custom', r: 26, g: 38, b: 51 }
-        : FADE_COLORS[rx?.color === 1 ? 1 : 0];
-      blocks.push(sceneFade(color.id, [color.r, color.g, color.b],
+      const color = receiverFadeColor(rx?.color);
+      blocks.push(sceneFade(color.programId, receiverFadeRgb(color),
         rx?.fadeIn ?? CELL_BLACK_TRANSITION.fadeIn, rx?.hold ?? CELL_BLACK_TRANSITION.hold, rx?.fadeOut ?? CELL_BLACK_TRANSITION.fadeOut));
     } else if (rx?.transition === 2) {
       camera.easeTime = rx.ease ?? 0.8;
@@ -355,7 +358,7 @@ export function defaultProgramFromReceiver(rx, selectedTargetCount) {
     seconds: sec,
     easeTime: rx?.transition === 2 ? Number(rx?.ease ?? 0.8) : 0,
     easeType: 'in_out_cubic',
-    loops: rx?.mode === 1 ? 0 : 1,
+    loops: onPowerOff ? 0 : 1,
   });
   blocks.push({ type: 'reset' });
   return withProgramDefaults({
@@ -364,9 +367,9 @@ export function defaultProgramFromReceiver(rx, selectedTargetCount) {
     exit: {
       ...DEFAULT_EXIT,
       cancelSneak: true,
-      cancelPowerOff: rx?.mode === 1,
+      cancelPowerOff: onPowerOff,
       autoEndAtFinish: true,
-      maxSeconds: rx?.mode === 1 ? 120 : 60,
+      maxSeconds: onPowerOff ? 120 : 60,
       exitFade: rx?.transition === 1,
     },
   });
@@ -630,7 +633,7 @@ export function blockIcon(block) {
       return p?.icon ?? 'textures/ui/cctv/icons/ico_camera';
     }
     case 'fade': {
-      const c = FADE_COLORS.find(o => o.id === block.colorId);
+      const c = PROGRAM_FADE_PRESETS.find(o => o.id === block.colorId);
       if (c) return c.icon;
       return previewSwatchTexture(block.r ?? 0, block.g ?? 0, block.b ?? 0);
     }
@@ -674,7 +677,7 @@ export function formatBlockPills(block, index, kanji = false) {
       return { verb: `${n}${tx(kanji, 'うつす', '映す')}`, pill1: targetStr, pill2: move };
     }
     case 'fade': {
-      const colObj = FADE_COLORS.find(c => c.id === block.colorId);
+      const colObj = PROGRAM_FADE_PRESETS.find(c => c.id === block.colorId);
       const quickObj = QUICK_RGB_SWATCHES.find(q => q.r === block.r && q.g === block.g && q.b === block.b);
       const col = colObj
         ? tx(kanji, colObj.hira, colObj.kan)
@@ -809,13 +812,16 @@ function runCamCmd(player, args) {
   }
 }
 
+// プログラムが追いかけるプレイヤーや動物を探す半径（ブロック）。
+const PROGRAM_TARGET_RADIUS = 48;
+
 function targetSelectorFor(who) {
   switch (who) {
     case 'self': return '@s';
-    case 'player': return '@p[rm=0.1,r=48]';
-    case 'animal': return '@e[family=animal,c=1,r=48]';
+    case 'player': return `@p[rm=0.1,r=${PROGRAM_TARGET_RADIUS}]`;
+    case 'animal': return `@e[family=animal,c=1,r=${PROGRAM_TARGET_RADIUS}]`;
     case 'mob':
-    default: return '@e[type=!player,type=!item,type=!cctv:camera_head,c=1,r=48]';
+    default: return `@e[type=!player,type=!item,type=!cctv:camera_head,c=1,r=${PROGRAM_TARGET_RADIUS}]`;
   }
 }
 

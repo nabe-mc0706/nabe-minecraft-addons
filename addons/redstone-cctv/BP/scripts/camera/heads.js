@@ -74,7 +74,7 @@ let repairingHeads = false;
 function* refreshHeads() {
   try {
     const cameras = records(PFX);
-    const editing = new Map([...sessions.values()].filter(s => s.mode === 'edit').map(s => [s.c.k, s]));
+    const editing = new Map([...sessions.values()].filter(s => s.kind === 'edit').map(s => [s.c.k, s]));
     const dimensions = new Set(['minecraft:overworld','minecraft:nether','minecraft:the_end']);
     for (const camera of cameras) {
       const latest = read(camera.k);
@@ -89,7 +89,9 @@ function* refreshHeads() {
       try {
         for (const entity of world.getDimension(id).getEntities({type:HEAD})) {
           let camera;
-          try { camera = read(entity.getDynamicProperty(HEAD_KEY)); }
+          const parent = entity.getDynamicProperty(HEAD_KEY);
+          if (typeof parent !== 'string' || !parent.startsWith(PFX)) { entity.remove(); yield; continue; }
+          try { camera = read(parent); }
           catch { yield; continue; } // Leave a newer or unreadable camera's head alone.
           if (!camera || camera.dim !== id || blockStatus(camera,CAM) === false) entity.remove();
           yield;

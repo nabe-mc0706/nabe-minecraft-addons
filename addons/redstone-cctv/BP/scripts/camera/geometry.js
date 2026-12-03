@@ -14,6 +14,10 @@ export function pivot(c){return {x:c.pos.x+.5,y:c.pos.y+9.5/16,z:c.pos.z+.5}}
 
 export function forward(rot){const x=rot.x*Math.PI/180,y=rot.y*Math.PI/180;return {x:-Math.sin(y)*Math.cos(x),y:-Math.sin(x),z:Math.cos(y)*Math.cos(x)}}
 
+// Distances are in blocks. Viewing checks use the lens, while the receiver
+// listens for players around the receiver block itself.
+export const CAMERA_VIEW_RANGE = 48;
+export const RECEIVER_POWER_RANGE = 24;
 export const LENS_OFFSET = .56;
 
 export function lens(c,rot={x:c.pitch,y:c.yaw},offset=LENS_OFFSET){const p=pivot(c),d=forward(rot);return {x:p.x+offset*d.x,y:p.y+offset*d.y,z:p.z+offset*d.z}}
