@@ -2,6 +2,9 @@
 import json
 from html import escape
 from pathlib import Path
+from xml.etree import ElementTree
+
+from PIL import Image
 
 DOWNLOAD_NAME = "重ね置き額縁.mcaddon"
 
@@ -33,6 +36,18 @@ KIDS_STEPS = {
 }
 
 
+def image_dimensions(path: Path) -> str:
+    """画像の読み込み前から手順の高さが決まるように、原寸を HTML に書き出します。"""
+    if path.suffix == ".svg":
+        with path.open("rb") as stream:
+            _, svg = next(ElementTree.iterparse(stream, events=("start",)))
+        _, _, width, height = svg.attrib["viewBox"].split()
+    else:
+        with Image.open(path) as image:
+            width, height = image.size
+    return f'width="{int(width)}" height="{int(height)}"'
+
+
 def render_install(media: Path, kids=False) -> str:
     root = "../../" if kids else "../"
     title = "アドオンの いれかた" if kids else "ダウンロード手順"
@@ -47,8 +62,7 @@ def render_install(media: Path, kids=False) -> str:
     for key, label in groups:
         body.append(f'<section class="instruction-group" id="{key}"><h2>{label}</h2><ol start="{number + 1}">')
         for filename, heading, text, alt, source in steps[key]:
-            if not (media / filename).is_file():
-                raise FileNotFoundError(media / filename)
+            dimensions = image_dimensions(media / filename)
             number += 1
             if kids:
                 heading, text, alt = KIDS_STEPS[filename]
@@ -59,7 +73,7 @@ def render_install(media: Path, kids=False) -> str:
             zoom = "おおきく みる" if kids else "画像を大きく見る"
             body.append(f'''<li class="instruction" id="step-{number}"><div class="instruction-text"><p class="step-number">{step}</p>
 <h3>{escape(heading)}</h3><p>{escape(text)}</p></div>
-<figure><a href="{url}" target="_blank" rel="noopener" aria-label="{step}　{zoom}"><img src="{url}" alt="{escape(alt, quote=True)}" loading="lazy"></a>
+<figure><a href="{url}" target="_blank" rel="noopener" aria-label="{step}　{zoom}"><img src="{url}" {dimensions} alt="{escape(alt, quote=True)}" loading="lazy"></a>
 <figcaption><span>{source}</span><a href="{url}" target="_blank" rel="noopener">{zoom} ↗</a></figcaption></figure></li>''')
         body.append('</ol></section>')
     done = "あそぶ じゅんびが できました！" if kids else "これで準備完了です！"
