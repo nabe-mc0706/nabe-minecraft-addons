@@ -9,7 +9,7 @@
 <meta property="og:title" content="{{TITLE}}"><meta property="og:description" content="{{DESCRIPTION}}">
 <meta property="og:url" content="{{CANONICAL}}"><meta property="og:site_name" content="{{SITE_NAME}}">
 <meta property="og:image" content="{{SOCIAL_IMAGE}}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{{ASSETS}}frame-mark.svg"><link rel="stylesheet" href="{{ASSETS}}style.css">{{HEAD_EXTRA}}
+<link rel="icon" href="{{ASSETS}}frame-mark.svg"><link rel="stylesheet" href="{{ASSETS}}style.css?v=2">{{HEAD_EXTRA}}
 <script type="application/ld+json">{{JSONLD}}</script>
 <script src="{{ASSETS}}audience.js" defer></script>
 </head>
@@ -20,7 +20,12 @@
 <a href="{{ROOT}}index.html#list"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v10"/></svg>{{CATALOGUE}}</a>
 <a href="{{ROOT}}install/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4q5-2 10 2 5-4 10-2v15q-5-2-10 2-5-4-10-2z M12 6v15"/></svg>{{HOW}}</a>
 <a href="{{ROOT}}index.html#about"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0z M12 11v6 M12 7v1"/></svg>{{ABOUT}}</a></nav></div></header>
-<div class="reading-band"><div class="shell reading-inner"><span>{{READ_AS}}</span><nav aria-label="{{READ_AS}}"><a data-edition="staff" href="{{STAFF_LINK}}" {{STAFF_ACTIVE}}>社員向け</a><a data-edition="kids" href="{{KIDS_LINK}}" {{KIDS_ACTIVE}}>こどもむけ（ひらがな）</a></nav></div></div>
+<div class="reading-band">
+  <nav class="reading-switch" aria-label="{{READ_AS}}">
+    <a data-edition="staff" href="{{STAFF_LINK}}" {{STAFF_ACTIVE}}>漢字</a>
+    <a data-edition="kids" href="{{KIDS_LINK}}" {{KIDS_ACTIVE}}>ひらがな</a>
+  </nav>
+</div>
 <main id="content">{{BODY}}</main>
 <footer class="site-foot"><div><a class="brand" href="{{ROOT}}index.html"><img src="{{ASSETS}}frame-mark.svg" width="31" height="31" alt="">{{BRAND}}</a><a href="https://github.com/nabe-mc0706/nabe-minecraft-addons">{{GITHUB}} ↗</a></div><p>{{FOOT}}</p><small>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</small></footer>
 </body></html>
