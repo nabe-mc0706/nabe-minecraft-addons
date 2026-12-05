@@ -233,7 +233,7 @@ def build_source(addon: dict, output_dir: Path, kids: bool = False) -> None:
                   SOCIAL_IMAGE=esc(f"{base}/addons/{quote(addon_dir.name)}/icon.png"),
                   JSONLD=json.dumps({"@context":"https://schema.org","@type":"WebPage","name":title,"url":canonical},
                                     ensure_ascii=False).replace("<", "\\u003c"))
-    layout = page_layout(kids, f"addons/{addon_dir.name}/source/")
+    layout = page_layout(kids, f"addons/{addon_dir.name}/source/", config)
     if "{{HEAD_EXTRA}}" not in layout:
         layout = layout.replace("</head>", "{{HEAD_EXTRA}}</head>")
     page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda match: values[match[1]], layout)

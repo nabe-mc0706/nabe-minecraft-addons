@@ -318,7 +318,7 @@ def build_site(config: dict, addons: list[dict]) -> None:
 
     def page(route: str, title: str, description: str, body: str, jsonld: dict, kids: bool,
              social_image="addons/stacked-frames/images/hero.webp") -> None:
-        layout = page_layout(kids, route)
+        layout = page_layout(kids, route, config)
         path = ("kids/" if kids else "") + route
         root = "../" * len(Path(route).parts)
         out = render(
