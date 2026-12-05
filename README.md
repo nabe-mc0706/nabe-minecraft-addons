@@ -39,6 +39,8 @@ Windowsでは、使いたいアドオンの配布ページで「ダウンロー�
 
 開発する方は、依存パッケージを `npm ci` で入れた後、`npm run build` で型の検査から配布ファイルとサイトの生成まで実行できます。[作者用ガイド](GUIDE.md)
 
+管理者の方は、[アクセス数と閲覧履歴の確認方法](GUIDE.md#配布サイトのアクセス数を見る)をご覧ください。
+
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 このリポジトリは Minecraft 公式とは関係のないファンメイドのアドオン配布ページです。
 

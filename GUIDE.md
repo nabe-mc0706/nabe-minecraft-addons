@@ -21,6 +21,20 @@
   - 登録できたら「サイトマップ」に `sitemap.xml` を送信
 - 検索に出るまでは数日〜数週間かかるよ。Xやブログでリンクを貼ると早くなりやすい
 
+### 配布サイトのアクセス数を見る
+
+[Cloudflare Web Analytics の管理画面](https://dash.cloudflare.com/?to=/:account/web-analytics) にログインし、`nabe-mc0706.github.io` を選びます。管理画面はCloudflareアカウントの閲覧権限を持つ人だけが開けます。
+
+- 期間を選ぶと、訪問数（Visits）とページを開いた回数（Page views）の推移を確認できます。訪問数は外部サイトや直接のリンクから入った回数です。同じ人が別の機会に来た場合も数に入ります。
+- 「Path」でページ別に絞れます。たとえば `/nabe-minecraft-addons/install/` は漢字版の入れ方、`/nabe-minecraft-addons/kids/install/` はひらがな版の入れ方です。
+- 履歴は計測開始後のものです。計測をブロックしたブラウザーの閲覧は集計に含まれません。アドオンのダウンロード数や、個々の読者の行動履歴は集計していません。
+
+**初回の設定**　管理画面で「Add a site」を選び、ホスト名に `nabe-mc0706.github.io` を入力します。「Manage site」の設置コードにある `token` の値（32桁の16進数）を `site.config.json` の `cloudflare_site_token` に保存し、通常どおり公開します。ここに使うのはサイトに埋め込む公開用の値です。管理画面のパスワードやAPIキーを入力しないでください。
+
+公開後は配布ページを一度開き、数分後に管理画面でそのページの閲覧が届くことを確認します。手元のプレビューと、ブラウザーでGPCまたはDo Not Trackを有効にした場合は計測をスキップします。計測を停止するときは値を空文字列に戻して再公開します。詳しくは[公式の設置手順](https://developers.cloudflare.com/web-analytics/get-started/)をご覧ください。
+
+GitHubでコードやREADMEを見た回数は、リポジトリの [Insights → Traffic](https://github.com/nabe-mc0706/nabe-minecraft-addons/graphs/traffic) で確認できます。こちらには直近14日分の履歴がUTCで表示されます。
+
 ---
 
 ## ➕ アドオンを追加する
